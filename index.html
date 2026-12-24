@@ -455,6 +455,59 @@ dialog, #termsDialog{width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 
   #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
   body:has(dialog[open]) .quickbar,body:has(#lightbox:not([hidden])) .quickbar{display:none}
 }
+
+/* v3.2.3 background scan bar: a warm paper strip that stays at the top while the album is browsed */
+.bg-scan{position:sticky;top:0;z-index:12;padding:6px 0;margin-bottom:6px}
+.bg-scan-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 18px -10px var(--shade),0 1px 0 var(--shade)}
+.bg-scan-phase{flex:none;display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fdefd2;color:#8a5410;border:1px solid #ecc98a}
+.bg-scan-phase::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:currentColor;animation:bgPulse 1.6s ease-in-out infinite}
+.bg-scan-phase[data-phase="faces"]{background:#e3f0fb;color:#1f5a8a;border-color:#a9cbe8}
+.bg-scan-phase[data-phase="paused"]{background:var(--well);color:var(--muted);border-color:var(--line)}
+.bg-scan-phase[data-phase="paused"]::before{animation:none;border-radius:1px}
+.bg-scan-meter{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:3px}
+.bg-scan-track{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bg-scan-track i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--cloth),var(--amber));transition:width .3s ease}
+.bg-scan-meta{display:flex;justify-content:space-between;gap:8px;min-width:0;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bg-scan-meta span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bgScanCount{color:var(--ink);font-weight:700}
+.bg-scan-pill{flex:0 1 auto;min-width:0;max-width:100%;min-height:34px;padding:4px 12px;border-radius:999px;border:1px dashed #a9cbe8;background:#eef6fd;color:#1f5a8a;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-scan-pill:hover{background:#e3f0fb}
+.bg-scan-actions{flex:none;display:flex;gap:6px;min-width:0}
+.bg-scan-actions .btn{min-height:36px;padding:5px 12px;font-size:13.5px;border-radius:999px;white-space:nowrap}
+:root[data-theme="dark"] .bg-scan-phase{background:#3a2a12;color:#f5cd84;border-color:#7a5726}
+:root[data-theme="dark"] .bg-scan-phase[data-phase="faces"]{background:#1c2f40;color:#b9daf5;border-color:#3b6487}
+:root[data-theme="dark"] .bg-scan-phase[data-phase="paused"]{background:var(--well);color:var(--muted);border-color:var(--line)}
+:root[data-theme="dark"] .bg-scan-pill{background:#1c2f40;color:#b9daf5;border-color:#3b6487}
+[data-album-theme="walnut"] .bg-scan-in,[data-album-theme="walnut"] .bg-scan-actions .btn,[data-album-theme="walnut"] .bg-scan-pill,[data-album-theme="walnut"] .bg-scan-phase{border-radius:4px}
+[data-album-theme="walnut"] .bg-scan-in{box-shadow:none;border-top:2px solid var(--amber)}
+[data-album-theme="linen"] .bg-scan-in{border-radius:10px;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--line)}
+[data-album-theme="darkroom"] .bg-scan-track i{background:linear-gradient(90deg,#b8642a,#D98A36)}
+[data-album-theme="polaroid"] .bg-scan-in{border-radius:22px;background:var(--well)}
+@keyframes bgPulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.bg-scan-phase::before{animation:none}.bg-scan-track i{transition:none}}
+@media(max-width:600px){
+  .bg-scan{padding-left:16px;padding-right:16px}
+  .bg-scan-in{gap:6px 8px;padding:8px 10px}
+  .bg-scan-meter{flex-basis:100%;order:2}
+  .bg-scan-pill{order:3;flex:1 1 100%}
+  .bg-scan-actions{order:4;flex:1 1 100%}
+  .bg-scan-actions .btn{flex:1 1 0;min-width:0;padding:5px 6px;overflow:hidden;text-overflow:ellipsis}
+}
+/* next batch banner, below the project bar */
+.next-batch{margin-bottom:12px}
+.next-batch-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;min-width:0;padding:10px 12px;background:var(--warn-bg);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:14px;color:var(--ink)}
+.next-batch-in strong{flex:1 1 auto;font-size:14px;color:var(--warn)}
+.next-batch-in .btn{min-height:40px;padding:7px 14px;font-size:14px;max-width:100%;white-space:normal;text-align:center}
+[data-album-theme="polaroid"] .next-batch-in{border-radius:22px}
+[data-album-theme="polaroid"] .next-batch-in .btn{border-radius:999px}
+[data-album-theme="walnut"] .next-batch-in{border-radius:4px}
+@media(max-width:600px){.next-batch-in .btn{flex:1 1 100%}}
+/* options card: batch size select, and the scanning screen buttons */
+.opts .opt-select{align-items:center;flex-wrap:wrap}
+.opts .opt-select select{margin-left:auto;min-height:40px;max-width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.scan-controls{flex-wrap:wrap}
+.scan-controls .btn{max-width:100%;white-space:normal}
+#bgScanBtn{flex:1 1 100%}
 </style>
 </head>
 <body>
@@ -479,6 +532,18 @@ dialog, #termsDialog{width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 
 </header>
 <div class="wrap new-controls" id="topExportBar" hidden><button class="btn exportCsv" type="button" data-i18n="exportCsv">匯出原路徑 → 新路徑對照表（CSV）</button><button class="btn exportMd" type="button" data-i18n="exportMd">匯出整理統計報告（Markdown）</button></div>
 <div id="projectBar" class="wrap action-bar" hidden><strong id="projectName"></strong><button id="reselectBtn" class="btn btn-cloud" type="button" data-i18n="reselectProject">重新選取</button><button id="clearProjectBtn" class="btn btn-danger" type="button" data-i18n="clearProject">清空現有專案</button><button id="restartProjectBtn" class="btn btn-util" type="button" data-i18n="restartProject">重新開始</button></div>
+<div id="bgScanBar" class="wrap bg-scan" role="region" aria-label="背景掃描進度" data-i18n-aria="bgBarAria" hidden>
+ <div class="bg-scan-in">
+  <span id="bgScanPhase" class="bg-scan-phase" data-phase="fast" aria-live="polite">快速掃描中</span>
+  <div class="bg-scan-meter">
+   <div id="bgScanTrack" class="bg-scan-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="分析進度" data-i18n-aria="scanProgress"><i id="bgScanFill"></i></div>
+   <div class="bg-scan-meta"><span id="bgScanCount">0 / 0</span><span id="bgScanEta"></span></div>
+  </div>
+  <button id="bgScanRefreshBtn" class="bg-scan-pill" type="button" hidden></button>
+  <div class="bg-scan-actions"><button id="bgPauseBtn" class="btn btn-util" type="button" aria-pressed="false" data-i18n="pause">暫停</button><button id="bgExpandBtn" class="btn btn-cloud" type="button" data-i18n="bgExpand">檢視進度</button><button id="bgStopBtn" class="btn btn-danger" type="button" data-i18n="bgStop">停止</button></div>
+ </div>
+</div>
+<div id="nextBatchBanner" class="wrap next-batch" hidden><div class="next-batch-in"><strong data-i18n="nextBatchLead">分批掃描</strong><button id="scanNextBatchBtn" class="btn btn-primary" type="button"></button><button id="resumeFacesBtn" class="btn btn-cloud" type="button" hidden></button></div></div>
 <nav class="wrap steps" aria-label="Views">
   <button type="button" data-step="pick" data-i18n="st1">選取</button><button type="button" data-step="scan" disabled data-i18n="st2">分析</button>
   <button type="button" data-step="timeline" disabled data-i18n="timeline">時間軸</button><button type="button" data-step="places" disabled data-i18n="places">地點與活動</button><button type="button" data-step="people" disabled data-i18n="st4">人物</button><button type="button" data-step="categories" disabled data-i18n="categories">智慧分類</button><button type="button" data-step="similar" disabled data-i18n="cleanup">相似與清理</button><button type="button" data-step="search" disabled data-i18n="imageSearch">以圖搜相簿</button><button type="button" data-step="done" disabled data-i18n="history">完成／紀錄</button>
@@ -519,6 +584,8 @@ dialog, #termsDialog{width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 
         <label for="optSub"><input type="checkbox" id="optSub" checked><span data-i18n="optSub"></span></label>
         <label for="optVideos"><input type="checkbox" id="optVideos" checked><span data-i18n="optVideos"></span></label>
         <label for="optFaces"><input type="checkbox" id="optFaces" checked><span data-i18n="optFaces"></span></label>
+        <label for="optBatchSize" class="opt-select"><span data-i18n="optBatchSize">每次掃描張數</span><select id="optBatchSize"><option value="0" data-i18n="batchAll">全部照片</option><option value="200" data-i18n="batch200">先掃前 200 張</option><option value="500" data-i18n="batch500">先掃前 500 張</option><option value="1000" data-i18n="batch1000">先掃前 1000 張</option></select></label>
+        <label for="optNotify"><input type="checkbox" id="optNotify"><span data-i18n="optNotify">完成時提醒（提示音與瀏覽器通知）</span></label>
       </fieldset>
       <div class="known"><span id="knownCount"></span><button id="knownBtn" class="link" type="button" data-i18n="manage">管理</button></div>
       <div class="cache"><span id="cacheInfo"></span><button id="clearCache" class="link" type="button" data-i18n="clearCache">清除分析快取</button></div>
@@ -536,7 +603,8 @@ dialog, #termsDialog{width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 
   <div class="scanline" id="scanLine"></div>
   <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-aria="scanProgress" aria-label="分析進度" id="scanBarBox"><i id="scanBar"></i></div>
   <p class="scanfile" id="scanFile"></p><p id="scanEta"></p>
-  <div class="new-controls"><button id="pauseBtn" class="btn" type="button" aria-pressed="false" data-i18n="pause">暫停</button>
+  <div class="new-controls scan-controls"><button id="bgScanBtn" class="btn btn-cloud" type="button" data-i18n="bgScanBtn">縮小到背景，先逛已掃好的照片</button>
+  <button id="pauseBtn" class="btn" type="button" aria-pressed="false" data-i18n="pause">暫停</button>
   <button id="stopBtn" class="btn" type="button" data-i18n="stop"></button></div>
 </section>
 <section id="s-timeline" class="panel" hidden>
@@ -664,6 +732,7 @@ dialog, #termsDialog{width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 
 <script src="photo-studio.js"></script>
 <script src="timeline-views.js"></script>
 <script src="platform-guides.js"></script>
+<script src="scan-engine.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 'use strict';
 /* 相簿收納大師 Album Keeper — everything runs on the device; nothing is uploaded. */
-const VERSION = '3.2.2';
+const VERSION = '3.2.3';
 const CACHE_V = 2;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -179,12 +179,19 @@ Object.assign(I18N.zh,{albumThemeLabel:'佈景主題',themeLinen:'典藏亞麻',
 Object.assign(I18N['zh-Hans'],{albumThemeLabel:'布景主题',themeLinen:'典藏亚麻',themePolaroid:'暖阳拍立得墙',themeWalnut:'胡桃木艺廊',themeDarkroom:'暗房底片室',reselectProject:'重新选择',clearProject:'清空现有项目',restartProject:'重新开始',selectMode:'选择模式',deselectAll:'取消全选',batchFavorite:'加入收藏',batchDelete:'移至待删除',selectPhoto:'选择',selectedPhoto:'已选择',selectedCount:'已选 {n} 张',projectCount:'{name} · {n} 张',deleteProjectPhotos:'将 {n} 张照片从当前项目移至待删除。原始文件不会被删除或移动。',removedProjectPhotos:'已从项目移除 {n} 张；原始文件保留。',resetProjectConfirm:'清空当前项目并停止分析？原始文件不会改变。',projectFiles:'已选文件'});
 Object.assign(I18N.en,{albumThemeLabel:'Album theme',themeLinen:'Archival Linen',themePolaroid:'Sunlit Polaroid Wall',themeWalnut:'Walnut Gallery',themeDarkroom:'Warm Darkroom',reselectProject:'Choose again',clearProject:'Clear project',restartProject:'Start over',selectMode:'Select mode',deselectAll:'Deselect all',batchFavorite:'Add to collection',batchDelete:'Move to trash',selectPhoto:'Select',selectedPhoto:'Selected',selectedCount:'{n} selected',projectCount:'{name} · {n} photos',deleteProjectPhotos:'Remove {n} photos from this project and mark them pending deletion. Original files will not be deleted or moved.',removedProjectPhotos:'Removed {n} photos from the project; original files remain.',resetProjectConfirm:'Clear this project and stop analysis? Original files will not change.',projectFiles:'Selected files'});
 
+/* v3.2.3: background scan bar, two-phase scan, batches and the finish reminder. */
+Object.assign(I18N.zh,{bgScanBtn:'縮小到背景，先逛已掃好的照片',bgBarAria:'背景掃描進度',bgPhaseFast:'快速掃描中',bgPhaseFaces:'背景人臉辨識中',bgPhasePaused:'已暫停',bgExpand:'檢視進度',bgStop:'停止',bgNewItems:'有 {n} 張新分析完成 · 重新整理',bgFacesLine:'背景人臉辨識中：{i} / {n}',bgFacesModelFail:'人臉模型載入失敗，先略過人臉辨識；其他整理功能照常可用。',bgPeopleWaiting:'正在背景辨識人臉，人物會陸續出現在這裡。',bgResumeFaces:'繼續辨識人臉（還有 {n} 張）',nextBatchLead:'分批掃描',nextBatchBtn:'還有 {n} 張未掃描 · 繼續掃下一批（最多 {m} 張）',optBatchSize:'每次掃描張數',batchAll:'全部照片',batch200:'先掃前 200 張',batch500:'先掃前 500 張',batch1000:'先掃前 1000 張',optNotify:'完成時提醒（提示音與瀏覽器通知）',notifyFastTitle:'快速掃描完成',notifyFastBody:'已分析 {n} 張，可以開始整理了。',notifyFacesTitle:'人臉辨識完成',notifyFacesBody:'已為 {n} 張辨識人臉，人物分組已更新。'});
+Object.assign(I18N['zh-Hans'],{bgScanBtn:'缩小到背景，先逛已扫好的照片',bgBarAria:'背景扫描进度',bgPhaseFast:'快速扫描中',bgPhaseFaces:'背景人脸识别中',bgPhasePaused:'已暂停',bgExpand:'查看进度',bgStop:'停止',bgNewItems:'有 {n} 张新分析完成 · 刷新',bgFacesLine:'背景人脸识别中：{i} / {n}',bgFacesModelFail:'人脸模型加载失败，先跳过人脸识别；其他整理功能照常可用。',bgPeopleWaiting:'正在背景识别人脸，人物会陆续出现在这里。',bgResumeFaces:'继续识别人脸（还有 {n} 张）',nextBatchLead:'分批扫描',nextBatchBtn:'还有 {n} 张未扫描 · 继续扫下一批（最多 {m} 张）',optBatchSize:'每次扫描张数',batchAll:'全部照片',batch200:'先扫前 200 张',batch500:'先扫前 500 张',batch1000:'先扫前 1000 张',optNotify:'完成时提醒（提示音与浏览器通知）',notifyFastTitle:'快速扫描完成',notifyFastBody:'已分析 {n} 张，可以开始整理了。',notifyFacesTitle:'人脸识别完成',notifyFacesBody:'已为 {n} 张识别人脸，人物分组已更新。'});
+Object.assign(I18N.en,{bgScanBtn:'Shrink to background and browse what is ready',bgBarAria:'Background scan progress',bgPhaseFast:'Quick scan',bgPhaseFaces:'Finding faces',bgPhasePaused:'Paused',bgExpand:'View progress',bgStop:'Stop',bgNewItems:'{n} new items ready · Refresh',bgFacesLine:'Finding faces in the background: {i} / {n}',bgFacesModelFail:'The face model failed to load, so faces are skipped. Everything else still works.',bgPeopleWaiting:'Faces are being found in the background; people will appear here as they are ready.',bgResumeFaces:'Continue finding faces ({n} left)',nextBatchLead:'Batch scan',nextBatchBtn:'{n} not scanned yet · Scan next batch (up to {m})',optBatchSize:'Photos per scan',batchAll:'All photos',batch200:'First 200 photos',batch500:'First 500 photos',batch1000:'First 1000 photos',optNotify:'Let me know when done (chime and browser notification)',notifyFastTitle:'Quick scan finished',notifyFastBody:'{n} items analysed. You can start tidying now.',notifyFacesTitle:'Face finding finished',notifyFacesBody:'Faces checked in {n} items; people groups are updated.'});
+
 /* ---------- state ---------- */
 const S = {
   lang: 'zh', step: 'pick', source: null, items: [], selected: new Set(), pendingDelete: new Set(), selectMode: false, byId: new Map(), analyzed: false, cancel: false, faceReady: false,
   engine: null, manualOverrides: new Map(), dirBlocked: false, groups: [], del: new Set(), reviewedDel: new Set(), shownGroups: 0, faces: [], clusters: [], showSingles: false, scanning: false, picking: false,
   log: [], stats: { del: 0, ppl: 0, copies: 0, err: 0 }, known: [],
-  set: { sim: 'std', face: 'std', multi: 'group', sub: true, vids: true, faces: true },
+  set: { sim: 'std', face: 'std', multi: 'group', sub: true, vids: true, faces: true, batchSize: 0, notify: false },
+  // large albums: the discovered files, how far the batches have got, the background bar and the face pass
+  allFiles: [], batchOffset: 0, scanGen: 0, bg: AlbumScan.createScanState(), facePass: null, faceItems: new Set(),
 };
 const store = {
   get(k, d) { try { const v = localStorage.getItem('pt.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -238,24 +245,30 @@ const DB = {
 let wakeLock = null;
 async function acquireWake() { try { if (navigator.wakeLock && !document.hidden) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { /* optional */ } }
 async function releaseWake() { const lock = wakeLock; wakeLock = null; if (lock) try { await lock.release(); } catch (e) { /* already released */ } }
-async function waitPaused() { while (S.paused && !S.cancel) await new Promise(r => setTimeout(r, 150)); }
-let analysisWorker, workerSeq = 0;
-async function fingerprintAsync(it) {
-  fingerprint(it);
-  const pixels = ctxOf(small).getImageData(0, 0, small.width, small.height);
+async function waitPaused(gen, pass) { while (S.paused && !S.cancel && (gen === undefined || gen === S.scanGen) && !(pass && pass.cancel)) await new Promise(r => setTimeout(r, 150)); }
+/* Pixel statistics go to a small pool of workers; every task sends its own copy of the pixels, so tasks running
+   side by side never share a buffer. If workers cannot start, the same numbers are worked out here. */
+let workerPool;                       // undefined: not tried yet; null: unavailable
+function getWorkerPool() {
+  if (workerPool === undefined) {
+    try { workerPool = typeof Worker === 'function' ? AlbumScan.createWorkerPool({ size: AlbumScan.poolSize(navigator.hardwareConcurrency), create: () => new Worker('worker.js') }) : null; }
+    catch (e) { workerPool = null; }
+    if (workerPool && !workerPool.size) workerPool = null;
+  }
+  return workerPool;
+}
+function closeWorkerPool() { if (workerPool) workerPool.terminate(); workerPool = undefined; }
+async function fingerprintAsync(it, lane = MAIN_LANE) {
+  fingerprint(it, lane);
+  // read this task's pixels before the first await, so no other task can draw over them
+  const pixels = ctxOf(lane.small).getImageData(0, 0, lane.small.width, lane.small.height), d = pixels.data;
   try {
-    if (analysisWorker === undefined) analysisWorker = new Worker('worker.js');
-    if (!analysisWorker) throw new Error('unavailable');
-    const result = await new Promise((resolve, reject) => {
-      const id = ++workerSeq, timer = setTimeout(() => reject(new Error('worker timeout')), 10000);
-      analysisWorker.onmessage = e => { if (e.data.id !== id) return; clearTimeout(timer); e.data.error ? reject(new Error(e.data.error)) : resolve(e.data.result); };
-      analysisWorker.onerror = e => { clearTimeout(timer); reject(e); };
-      analysisWorker.postMessage({ id, type: 'analyze', width: pixels.width, height: pixels.height, pixels: pixels.data });
-    });
-    Object.assign(it, result);
+    const pool = getWorkerPool(); if (!pool) throw new Error('unavailable');
+    const copy = new Uint8ClampedArray(d);
+    Object.assign(it, await pool.run({ type: 'analyze', width: pixels.width, height: pixels.height, pixels: copy }, [copy.buffer]));
   } catch (e) {
-    if (analysisWorker) analysisWorker.terminate(); analysisWorker = null;
-    let total = 0; const hist = Array(24).fill(0), d = pixels.data;
+    if (workerPool && !workerPool.size) workerPool = null;
+    let total = 0; const hist = Array(24).fill(0);
     for (let i = 0; i < d.length; i += 4) { total += .299*d[i] + .587*d[i+1] + .114*d[i+2]; for (let c = 0; c < 3; c++) hist[c*8+(d[i+c]>>5)]++; }
     it.luminance = total / (d.length / 4); it.histogram = hist.map(x => x / (d.length / 4));
   }
@@ -387,10 +400,15 @@ async function videoFrames(file, fracs) {
   } finally { v.removeAttribute('src'); try { v.load(); } catch (e) { /* ignore */ } URL.revokeObjectURL(url); }
 }
 const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-const work = cv(8, 8), small = cv(8, 8), tA = cv(72, 64), tB = cv(64, 64), faceC = cv(96, 96), padC = cv(8, 8), posterC = cv(8, 8);
+const faceC = cv(96, 96), padC = cv(8, 8), posterC = cv(8, 8);
+/* A lane is one set of working canvases. Each scan task draws only into its own lane, so tasks running at the
+   same time never overwrite each other's pixels: lanes 1..n for the fast scan, FACE_LANE for the face pass. */
+const newLane = () => ({ work: cv(8, 8), small: cv(8, 8), tA: cv(72, 64), tB: cv(64, 64) });
+const MAIN_LANE = newLane(), FACE_LANE = newLane(), scanLanes = [];
+const scanLane = n => scanLanes[n] || (scanLanes[n] = newLane());
 const ctxOf = c => c.getContext('2d', { willReadFrequently: true });
-function intoWork(source, w, h) {
-  const sc = Math.min(1, 1024 / Math.max(w, h));
+function intoWork(source, w, h, lane = MAIN_LANE) {
+  const work = lane.work, sc = Math.min(1, 1024 / Math.max(w, h));
   work.width = Math.max(8, Math.round(w * sc)); work.height = Math.max(8, Math.round(h * sc));
   ctxOf(work).drawImage(source, 0, 0, work.width, work.height);
 }
@@ -401,12 +419,14 @@ function posterFrom(source, w, h) {
   return posterC.toDataURL('image/jpeg', 0.72);
 }
 
-function showScan() {               // the photo being looked at, on the scanning screen
-  const c = $('#scanCv'), s = c.width, r = Math.max(s / work.width, s / work.height), w = work.width * r, h = work.height * r;
+function showScan(lane = MAIN_LANE) {   // the photo being looked at, on the scanning screen
+  if (S.step !== 'scan') return;
+  const work = lane.work, c = $('#scanCv'), s = c.width, r = Math.max(s / work.width, s / work.height), w = work.width * r, h = work.height * r;
   c.getContext('2d').drawImage(work, (s - w) / 2, (s - h) / 2, w, h);
 }
-function fingerprint(it) {
-  showScan();
+function fingerprint(it, lane = MAIN_LANE) {
+  const { work, small, tA, tB } = lane;
+  showScan(lane);
   // sharpness: variance of the Laplacian on a small grey copy
   const sc = Math.min(1, 256 / Math.max(work.width, work.height));
   small.width = Math.max(8, Math.round(work.width * sc)); small.height = Math.max(8, Math.round(work.height * sc));
@@ -438,7 +458,8 @@ function fingerprint(it) {
   }
   it.gray = gr;
 }
-async function findFaces() {
+async function findFaces(lane = MAIN_LANE) {
+  const work = lane.work;
   if (S.engine === 'insightface') return AlbumInsightFace.detect(work);
   const out = [], run = (src, conf) => faceapi.detectAllFaces(src, new faceapi.SsdMobilenetv1Options({ minConfidence: conf, maxResults: 40 })).withFaceLandmarks().withFaceDescriptors();
   let src = work, dets = await run(work, 0.15);
@@ -465,39 +486,65 @@ function dedupeFaces(list) {                 // one video shows the same person 
   for (const f of list.sort((a, b) => b.area - a.area)) { if (kept.some(k => dist(k.desc, f.desc) < (S.engine === 'insightface' ? 0.5 : 0.4))) continue; kept.push(f); }   // cosine distance (InsightFace) vs. euclidean distance (face-api)
   return kept;
 }
-async function analyze(it, wantFaces) {
+/* Cache records are keyed by face engine, because face descriptors from different engines cannot be compared. */
+const cacheKeyFor = (it, engine) => (engine === 'insightface' ? 'face_v2_if_' : 'face_v2_fa_') + it.kind + '|' + it.path + '|' + it.size + '|' + it.mtime;
+const engineDim = () => S.engine === 'insightface' ? 512 : 128;
+/* Cached faces count only when they came from the engine that is loaded now. */
+const usableFaces = c => S.set.faces && S.faceReady && c && c.engine === S.engine && Array.isArray(c.faces) ? c.faces : null;
+function fastFields(it) { return { v: CACHE_V, engine: S.engine, dim: engineDim(), w: it.w, h: it.h, sharp: it.sharp, luminance: it.luminance, histogram: it.histogram, hi: it.hi, lo: it.lo, gray: it.gray, dur: it.dur, poster: it.poster }; }
+/* Phase 1 (wantFaces false): date, place, size, sharpness, colour and hashes. Faces come later in the background. */
+async function analyze(it, wantFaces, lane = MAIN_LANE) {
   let file;
   try { file = await getFile(it); } catch (e) { it.err = true; return; }
   it.size = file.size; it.mtime = file.lastModified; it.kind = kindOf(it, file);
   it.exif = /\.jpe?g$/i.test(file.name) ? await readExif(file) : {};
   it.dateTime = it.exif.dateTime || file.lastModified;
-  const key = it.cacheKey = (S.engine === 'insightface' ? 'face_v2_if_' : 'face_v2_fa_') + it.kind + '|' + it.path + '|' + file.size + '|' + file.lastModified;
-  const c = await DB.get('cache', key);
-  if (c && c.v === CACHE_V && (c.faces || !wantFaces)) {
+  const key = it.cacheKey = cacheKeyFor(it, S.engine);
+  const c = await DB.get('cache', key), current = c && c.v === CACHE_V ? c : null;
+  if (current && (current.faces || !wantFaces)) {
     it.w = c.w; it.h = c.h; it.sharp = c.sharp; it.hi = c.hi; it.lo = c.lo; it.gray = c.gray; it.dur = c.dur; it.poster = c.poster;
-    it.luminance = c.luminance; it.histogram = c.histogram; it.categories = c.categories; it.sceneVec = c.sceneVec; it.faces = wantFaces ? c.faces : null; return;
+    it.luminance = c.luminance; it.histogram = c.histogram; it.categories = c.categories; it.sceneVec = c.sceneVec; it.faces = usableFaces(c); return;
   }
   if (it.kind === 'video') {
     let info;
     try { info = await videoFrames(file, wantFaces ? [0.1, 0.35, 0.6, 0.85] : [0.5]); } catch (e) { it.err = true; return; }
     const { W, H, dur, frames } = info, mid = frames[Math.floor(frames.length / 2)] || frames[0];
     it.w = W; it.h = H; it.dur = dur;
-    intoWork(mid, W, H); await fingerprintAsync(it); it.poster = posterFrom(mid, W, H);
+    intoWork(mid, W, H, lane); await fingerprintAsync(it, lane); it.poster = posterFrom(mid, W, H);
     it.faces = null;
     if (wantFaces) {
       const got = [];
-      for (const fr of frames) { intoWork(fr, W, H); try { for (const f of await findFaces()) got.push(f); } catch (e) { /* skip frame */ } }
+      for (const fr of frames) { intoWork(fr, W, H, lane); try { for (const f of await findFaces(lane)) got.push(f); } catch (e) { /* skip frame */ } }
       it.faces = dedupeFaces(got);
     }
   } else {
     let bmp;
     try { const dims = await readDims(file); bmp = await decode(file, 1280, dims); it.w = dims ? dims.w : bmp.width; it.h = dims ? dims.h : bmp.height; }
     catch (e) { it.err = true; return; }
-    intoWork(bmp, bmp.width, bmp.height); if (bmp.close) bmp.close();
-    await fingerprintAsync(it); it.dur = 0; it.poster = null; it.faces = null;
-    if (wantFaces) { try { it.faces = await findFaces(); } catch (e) { it.faces = []; } }
+    intoWork(bmp, bmp.width, bmp.height, lane); if (bmp.close) bmp.close();
+    await fingerprintAsync(it, lane); it.dur = 0; it.poster = null; it.faces = null;
+    if (wantFaces) { try { it.faces = await findFaces(lane); } catch (e) { it.faces = []; } }
   }
-  DB.put('cache', key, { ...(c || {}), v: CACHE_V, engine: S.engine, dim: S.engine === 'insightface' ? 512 : 128, w: it.w, h: it.h, sharp: it.sharp, luminance: it.luminance, histogram: it.histogram, hi: it.hi, lo: it.lo, gray: it.gray, dur: it.dur, poster: it.poster, faces: it.faces });
+  // keep faces already in the cache: a fast pass must never throw away earlier face work
+  const kept = it.faces == null && current && current.faces ? current : null;
+  if (it.faces == null && kept) it.faces = usableFaces(kept);
+  DB.put('cache', key, { ...(c || {}), ...fastFields(it), engine: kept ? kept.engine : S.engine, dim: kept ? kept.dim : engineDim(), faces: it.faces != null ? it.faces : kept ? kept.faces : null });
+}
+/* Phase 2: faces for one item already analysed by Phase 1, saved straight into the cache. */
+async function analyzeFaces(it) {
+  const key = cacheKeyFor(it, S.engine), c = await DB.get('cache', key), current = c && c.v === CACHE_V ? c : null;
+  if (current && current.engine === S.engine && Array.isArray(current.faces)) { it.faces = current.faces; return; }
+  const file = await getFile(it);
+  if (it.kind === 'video') {
+    const { W, H, frames } = await videoFrames(file, [0.1, 0.35, 0.6, 0.85]), got = [];
+    for (const fr of frames) { intoWork(fr, W, H, FACE_LANE); try { for (const f of await findFaces(FACE_LANE)) got.push(f); } catch (e) { /* skip frame */ } }
+    it.faces = dedupeFaces(got);
+  } else {
+    const bmp = await decode(file, 1280, await readDims(file));
+    intoWork(bmp, bmp.width, bmp.height, FACE_LANE); if (bmp.close) bmp.close();
+    try { it.faces = await findFaces(FACE_LANE); } catch (e) { it.faces = []; }
+  }
+  await DB.put('cache', key, { ...fastFields(it), ...(current || {}), v: CACHE_V, engine: S.engine, dim: engineDim(), faces: it.faces });
 }
 
 /* Read EXIF from a bounded JPEG header; malformed metadata is ignored. */
@@ -589,60 +636,271 @@ function scanProgress(frac, line, file) {
   $('#scanBar').style.width = Math.round(frac * 100) + '%'; $('#scanBarBox').setAttribute('aria-valuenow', Math.round(frac * 100));
   $('#scanLine').textContent = line; $('#scanFile').textContent = file || ''; updateProjectControls();
 }
-function setPaused(on) { S.paused = on; const b = $('#pauseBtn'); b.textContent = t(on ? 'resume' : 'pause'); b.setAttribute('aria-pressed', String(on)); }
+function setPaused(on) {
+  S.paused = on;
+  for (const b of [$('#pauseBtn'), $('#bgPauseBtn')]) { b.textContent = t(on ? 'resume' : 'pause'); b.setAttribute('aria-pressed', String(on)); }
+  renderBgBar();
+}
+function togglePause() { const on = !S.paused; if (on) S.pausedAt = Date.now(); else S.pauseTime += Date.now() - (S.pausedAt || Date.now()); setPaused(on); }
+/* Stop button: in Phase 1 keep what is scanned so far (the rest waits as a next batch); in Phase 2 stop the face pass. */
+function stopActive() { if (S.scanning) S.cancel = true; else if (S.facePass) S.facePass.cancel = true; if (S.paused) togglePause(); }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const liveGen = gen => gen === S.scanGen;
+/* Cancel both phases and wait until neither touches the project any more. */
+async function stopBackground() {
+  S.cancel = true; S.paused = false; if (S.facePass) S.facePass.cancel = true;
+  while (S.scanning || S.facePass) await sleep(50);
+  S.cancel = false; setPaused(false);
+}
 async function startScan() {
+  if (S.scanning || S.starting) return;
+  S.starting = true;
+  try { if (S.facePass) { S.scanGen++; await stopBackground(); } } finally { S.starting = false; }
   if (S.scanning) return;
-  S.scanning = true;
-  resetRun(); S.cancel = false; setPaused(false); S.scanStarted = Date.now(); S.pauseTime = 0; S.etaAt = 0; $('#scanEta').textContent = '';
-  acquireWake(); go('scan'); scanProgress(0, t('collecting', { n: 0 }));
+  S.scanning = true; const gen = ++S.scanGen;
+  resetRun(); S.cancel = false; setPaused(false); S.bg = { ...AlbumScan.createScanState(), phase: 'fast', found: 0 }; S.scanStarted = Date.now(); S.pauseTime = 0; S.etaAt = 0; $('#scanEta').textContent = '';
+  acquireWake(); primeChime(); go('scan'); scanProgress(0, t('collecting', { n: 0 }));
   try {
     const items = [];
     if (S.source.type === 'dir') {
-      try { for await (const it of walk(S.source.root, '')) { await waitPaused(); it.pathKind = 'dir'; items.push(it); if (items.length % 25 === 0) scanProgress(0, t('collecting', { n: items.length })); if (S.cancel) break; } }
+      try { for await (const it of walk(S.source.root, '')) { await waitPaused(); it.pathKind = 'dir'; items.push(it); if (items.length % 25 === 0) { S.bg.found = items.length; scanProgress(0, t('collecting', { n: items.length })); renderBgBar(); } if (S.cancel || !liveGen(gen)) break; } }
       catch (e) { console.warn('walk', e); }
     } else {
       const seen = new Map();
       for (const f of S.source.files) { const k = seen.get(f.name) || 0; seen.set(f.name, k + 1); items.push({ name: f.name, file: f, path: f.webkitRelativePath || (k ? f.name + '#' + k : f.name), pathKind: f.webkitRelativePath ? 'relative' : k ? 'synthetic' : 'name' }); }
     }
-    const stopped = () => { go('pick'); toast(t('scanStopped')); };
-    if (S.cancel) { stopped(); return; }
+    if (!liveGen(gen)) return;
+    if (S.cancel) { go('pick'); toast(t('scanStopped')); return; }
     items.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
-    items.forEach((it, i) => { it.id = i; S.byId.set(i, it); });
-    S.items = items;
+    items.forEach((it, i) => { it.id = i; });
+    S.allFiles = items; S.batchOffset = 0;
     if (!items.length) { go('pick'); await tell(t('scanTitle'), t('scanNone')); return; }
-    let wantFaces = S.set.faces;
-    if (wantFaces) { scanProgress(0, t('loadingModel')); wantFaces = await loadFaceApi(); if (!wantFaces) toast(t('modelFail')); }
-    if (S.cancel) { S.items = []; S.byId = new Map(); stopped(); return; }
-    S.facesDone = wantFaces;
-    for (let i = 0; i < items.length; i++) {
-      await waitPaused(); if (S.cancel) { items.length = i; S.items = items; break; }
-      if (i && Date.now() - S.etaAt > 2000) {          // update the estimate every 2 s, not on every photo
-        S.etaAt = Date.now(); const sec = Math.round((Date.now() - S.scanStarted - S.pauseTime) / i * (items.length - i) / 1000);
-        $('#scanEta').textContent = t('eta', { m: Math.floor(sec / 60), s: sec % 60 });
-      }
-      scanProgress(i / items.length, t('scanning', { i: i + 1, n: items.length }), items[i].path);
-      await analyze(items[i], wantFaces);
-      if (i % 8 === 7) await new Promise(r => setTimeout(r));
-    }
-    if (S.cancel) { stopped(); return; }
-    scanProgress(1, t('grouping'));
-    await buildGroups();
-    S.faces = [];
-    for (const it of S.items) if (it.faces) for (const f of it.faces) { S.faces.push({ fid: S.faces.length, itemId: it.id, desc: f.desc, thumb: f.thumb, area: f.area, off: false }); }
-    await loadKnown(); buildClusters();
-    S.analyzed = true;
-    if (!S.items.some(it => !it.err)) { go('pick'); await tell(t('scanTitle'), t('scanNone')); return; }
-    go('timeline');
+    await scanBatch(gen);
   } catch (e) {
-    console.warn('scan', e); toast(t('scanError'));
+    console.warn('scan', e); if (liveGen(gen)) toast(t('scanError'));
   } finally {
-    S.scanning = false; S.cancel = false; setPaused(false); releaseWake();
-    if (S.step === 'scan') go(S.analyzed ? 'timeline' : 'pick');     // never leave the step buttons disabled
+    S.scanning = false;
+    if (liveGen(gen)) { S.cancel = false; if (S.bg.phase === 'fast') { S.bg.phase = null; stopBgTimer(); } if (!S.facePass) { setPaused(false); releaseWake(); } if (S.step === 'scan' && !S.facePass) go(S.analyzed ? 'timeline' : 'pick'); renderBgBar(); }
   }
 }
+/* "Scan the next batch": add the next slice of the discovered files to the open project. */
+async function scanNextBatch() {
+  if (S.scanning || S.starting || S.batchOffset >= S.allFiles.length) return;
+  S.starting = true;
+  try { if (S.facePass) await stopBackground(); } finally { S.starting = false; }
+  if (S.scanning) return;
+  S.scanning = true; const gen = S.scanGen;
+  S.cancel = false; setPaused(false); S.bg = { ...AlbumScan.createScanState(), minimized: S.step !== 'scan' && S.step !== 'pick' };
+  acquireWake(); primeChime(); if (!S.bg.minimized) go('scan'); renderNextBatch();
+  try { await scanBatch(gen); }
+  catch (e) { console.warn('scan batch', e); if (liveGen(gen)) toast(t('scanError')); }
+  finally {
+    S.scanning = false;
+    if (liveGen(gen)) { S.cancel = false; if (S.bg.phase === 'fast') { S.bg.phase = null; stopBgTimer(); } if (!S.facePass) { setPaused(false); releaseWake(); } if (S.step === 'scan' && !S.facePass) go('timeline'); renderBgBar(); }
+  }
+}
+/* Phase 1 over the next slice, then groups, places, timeline and similar right away; faces follow in Phase 2. */
+async function scanBatch(gen) {
+  const range = AlbumScan.batchRange(S.allFiles.length, S.batchOffset, S.set.batchSize), batch = S.allFiles.slice(range.start, range.end);
+  const bg = S.bg; Object.assign(bg, { phase: 'fast', done: 0, total: batch.length, started: Date.now(), fresh: 0, lastRefresh: Date.now() }); S.pauseTime = 0;
+  const videoLock = AlbumScan.createMutex(), isVideo = it => isVideoName(it.name) || (it.file && (it.file.type || '').startsWith('video/'));
+  bgProgress(); startBgTimer();
+  const done = new Set();
+  await AlbumScan.runBounded(batch.length, AlbumScan.poolSize(navigator.hardwareConcurrency), async (i, n) => {
+    await waitPaused(gen); if (S.cancel || !liveGen(gen)) return;
+    const it = batch[i], lane = scanLane(n); done.add(i);
+    try { await (isVideo(it) ? videoLock.run(() => analyze(it, false, lane)) : analyze(it, false, lane)); } catch (e) { console.warn('analyze', e); it.err = true; }
+    if (!liveGen(gen)) return;
+    S.items.push(it); S.byId.set(it.id, it); bg.done++; bg.fresh++; bg.file = it.path;
+    bgProgress(); if (bg.done % 8 === 0) await sleep(0);
+  }, { shouldStop: () => S.cancel || !liveGen(gen) });
+  if (!liveGen(gen)) return;
+  // whatever a stop left unscanned moves to the front of what is left, ready for the next batch
+  const left = batch.filter((_, i) => !done.has(i));
+  if (left.length) S.allFiles.splice(range.start, batch.length, ...batch.filter((_, i) => done.has(i)), ...left);
+  S.batchOffset = range.start + done.size;
+  const stopped = S.cancel;
+  S.items.sort((a, b) => a.id - b.id);
+  if (S.step === 'scan') scanProgress(1, t('grouping'));
+  await buildGroups(); if (!liveGen(gen)) return;
+  syncFaces(); await loadKnown(); if (!liveGen(gen)) return;
+  buildClusters();
+  S.facesDone = !!S.set.faces;
+  bg.phase = null; bg.fresh = 0; stopBgTimer();
+  S.analyzed = S.items.some(it => !it.err);
+  if (!S.analyzed) {
+    if (stopped && !S.items.length) { S.allFiles = []; S.batchOffset = 0; go('pick'); toast(t('scanStopped')); return; }
+    go('pick'); await tell(t('scanTitle'), t('scanNone')); return;
+  }
+  if (S.step === 'scan') go('timeline'); else refreshViews(true);
+  if (!stopped) notifyDone('fast', bg.done);
+  if (!stopped && S.set.faces) startFacePass();
+  renderNextBatch();
+}
+/* Phase 2: one item at a time so memory and GPU stay steady; the People view updates as faces arrive. */
+async function startFacePass() {
+  if (S.facePass || !S.set.faces) return;
+  const gen = S.scanGen, pass = S.facePass = { gen, cancel: false }, bg = S.bg;
+  Object.assign(bg, { phase: 'faces', done: 0, total: 0, started: Date.now(), fresh: 0, file: '' }); S.pauseTime = 0;
+  acquireWake(); bgProgress(); startBgTimer();
+  let finished = false;
+  try {
+    if (!S.faceReady) {
+      // the model can take a while to download; a stop or reset must not wait for it
+      let loaded = false; const load = loadFaceApi().finally(() => { loaded = true; });
+      const ok = await Promise.race([load, (async () => { while (!loaded && !pass.cancel && liveGen(gen)) await sleep(100); return false; })()]);
+      if (!liveGen(gen) || pass.cancel) return;
+      if (!ok) { S.facesDone = false; toast(t('bgFacesModelFail')); return; }
+    }
+    S.facesDone = true;
+    const todo = S.items.filter(it => it.faces == null && !it.err && !it.gone);
+    bg.total = todo.length; bg.started = Date.now(); bgProgress();
+    for (let i = 0; i < todo.length; i++) {
+      await waitPaused(gen, pass); if (pass.cancel || !liveGen(gen)) break;
+      const it = todo[i]; bg.file = it.path;
+      try { await analyzeFaces(it); } catch (e) { console.warn('faces', e); it.faces = []; }
+      if (!liveGen(gen)) return;
+      bg.done++; bg.fresh++; bgProgress();
+      if (bg.done % 12 === 0) reclusterPeople();
+      if (i % 4 === 3) await sleep(0);
+    }
+    if (!liveGen(gen)) return;
+    reclusterPeople(true); finished = !pass.cancel;
+  } catch (e) { console.warn('face pass', e); }
+  finally {
+    if (S.facePass === pass) S.facePass = null;
+    if (liveGen(gen)) {
+      bg.phase = null; bg.fresh = 0; stopBgTimer(); if (!S.scanning) { setPaused(false); releaseWake(); }
+      if (S.step === 'scan' && !S.scanning) go(S.clusters.length ? 'people' : 'timeline'); else refreshViews(true);
+      if (finished) notifyDone('faces', bg.done);
+      renderNextBatch();
+    }
+  }
+}
+/* Faces join S.faces in arrival order, so face ids (and the names typed for them) stay put between re-clusters. */
+function syncFaces() {
+  let added = 0;
+  for (const it of S.items) {
+    if (!it.faces || S.faceItems.has(it.id)) continue;
+    S.faceItems.add(it.id);
+    for (const f of it.faces) { S.faces.push({ fid: S.faces.length, itemId: it.id, desc: f.desc, thumb: f.thumb, area: f.area, off: false }); added++; }
+  }
+  return added;
+}
+function reclusterPeople(force) {
+  if (!syncFaces() && !force) return;
+  buildClusters(); renderKnownCount();
+  if (S.step === 'people' && viewIsCalm()) { renderPeople(); S.bg.fresh = 0; S.bg.lastRefresh = Date.now(); }
+  renderBgBar();
+}
 function resetRun() {
-  S.manualOverrides.clear(); S.selected.clear(); S.pendingDelete.clear(); S.selectMode = false; S.items = []; S.byId = new Map(); S.groups = []; S.del = new Set(); S.reviewedDel = new Set(); S.faces = []; S.clusters = []; S.analyzed = false; S.showSingles = false;
-  S.log = []; S.stats = { del: 0, ppl: 0, copies: 0, err: 0 }; S.shownGroups = 0;
+  S.manualOverrides.clear(); S.selected.clear(); S.pendingDelete.clear(); S.selectMode = false; S.items = []; S.byId = new Map(); S.groups = []; S.del = new Set(); S.reviewedDel = new Set(); S.faces = []; S.faceItems = new Set(); S.clusters = []; S.analyzed = false; S.showSingles = false;
+  S.log = []; S.stats = { del: 0, ppl: 0, copies: 0, err: 0 }; S.shownGroups = 0; S.allFiles = []; S.batchOffset = 0;
+}
+
+/* ---------- background scan bar, refresh and finish reminder ---------- */
+const bgActive = () => !!(S.bg && S.bg.phase);
+/* Nothing open on top of the view and nobody typing: safe to redraw it. */
+function viewIsCalm() {
+  const a = document.activeElement, tag = a && a.tagName;
+  return $('#lightbox').hidden && !$$('dialog').some(d => d.open) && !(a && a.closest && a.closest('main') && (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA'));
+}
+/* Redraw the open view with what is analysed so far, keeping the scroll position and any open lightbox. */
+async function refreshViews(force) {
+  const bg = S.bg; if (bg) { bg.fresh = 0; bg.lastRefresh = Date.now(); }
+  if (S.step === 'scan' || S.step === 'pick') { renderBgBar(); return; }
+  if (force || S.step === 'similar' || S.step === 'organize') await buildGroups();
+  if (syncFaces() || force) buildClusters();
+  const y = window.scrollY; render(); if (y) window.scrollTo(0, y);
+  renderBgBar();
+}
+function maybeAutoRefresh() {
+  const bg = S.bg; if (!bgActive() || S.step === 'scan' || S.step === 'pick') return;
+  const due = AlbumScan.shouldAutoRefresh({ fresh: bg.fresh, sinceMs: Date.now() - bg.lastRefresh, lightboxOpen: !$('#lightbox').hidden, modalOpen: $$('dialog').some(d => d.open), typing: !viewIsCalm(), scrolled: window.scrollY > 240 });
+  if (due) refreshViews(false);
+}
+let bgTimer = 0;
+function startBgTimer() { stopBgTimer(); bgTimer = setInterval(maybeAutoRefresh, AlbumScan.REFRESH_EVERY_MS); }
+function stopBgTimer() { clearInterval(bgTimer); bgTimer = 0; }
+/* One place updates both the scanning screen and the background bar. */
+function bgProgress() {
+  const bg = S.bg; if (!bg) return;
+  const frac = bg.total ? bg.done / bg.total : 0;
+  if (S.step === 'scan') {
+    const line = bg.phase === 'faces' ? (bg.total ? t('bgFacesLine', { i: Math.min(bg.done + 1, bg.total), n: bg.total }) : t('loadingModel')) : t('scanning', { i: Math.min(bg.done + 1, bg.total), n: bg.total });
+    scanProgress(frac, line, bg.file || '');
+    if (bg.done && Date.now() - S.etaAt > 2000) { S.etaAt = Date.now(); $('#scanEta').textContent = etaText(); }
+  }
+  renderBgBar();
+  if (bg.fresh >= AlbumScan.REFRESH_EVERY_ITEMS) maybeAutoRefresh();
+}
+function etaText() {
+  const bg = S.bg, sec = AlbumScan.etaSeconds(Date.now() - bg.started - (S.pauseTime || 0), bg.done, bg.total);
+  return bg.done && sec ? t('eta', { m: Math.floor(sec / 60), s: sec % 60 }) : '';
+}
+function renderBgBar() {
+  const bar = $('#bgScanBar'); if (!bar) return;
+  const bg = S.bg, show = bgActive() && S.step !== 'scan';
+  bar.hidden = !show; if (!show) return;
+  const pct = bg.total ? Math.round(bg.done / bg.total * 100) : 0;
+  $('#bgScanPhase').textContent = t(AlbumScan.phaseKey(bg.phase, S.paused));
+  $('#bgScanPhase').dataset.phase = S.paused ? 'paused' : bg.phase;
+  $('#bgScanFill').style.width = pct + '%'; $('#bgScanTrack').setAttribute('aria-valuenow', String(pct));
+  $('#bgScanCount').textContent = !bg.total ? t(bg.phase === 'faces' ? 'loadingModel' : 'collecting', { n: bg.found || 0 }) : bg.done + ' / ' + bg.total;
+  $('#bgScanEta').textContent = S.paused ? '' : etaText();
+  const pill = $('#bgScanRefreshBtn'); pill.hidden = !(bg.fresh > 0); if (bg.fresh > 0) pill.textContent = t('bgNewItems', { n: bg.fresh });
+}
+function minimizeScan() {
+  const bg = S.bg; if (!bgActive() && !S.scanning) return;
+  bg.minimized = true;
+  // open the album with everything analysed so far; the scan keeps going underneath
+  S.analyzed = true;
+  syncFaces(); buildClusters();
+  bg.fresh = 0; bg.lastRefresh = Date.now();
+  go('timeline'); renderBgBar();
+}
+function expandScan() { if (!bgActive() && !S.scanning) return; S.bg.minimized = false; go('scan'); bgProgress(); }
+/* Show "N photos still unscanned" on the album views once a batch is done. */
+function renderNextBatch() {
+  const box = $('#nextBatchBanner'); if (!box) return;
+  const remaining = Math.max(0, (S.allFiles || []).length - (S.batchOffset || 0));
+  const albumView = S.analyzed && S.step !== 'pick' && S.step !== 'scan';
+  const missingFaces = S.set.faces && !S.facePass && !S.scanning && S.facesDone !== false ? S.items.filter(it => it.faces == null && !it.err && !it.gone).length : 0;
+  box.hidden = !(albumView && !S.scanning && (remaining > 0 || missingFaces > 0));
+  if (box.hidden) return;
+  const next = $('#scanNextBatchBtn'); next.hidden = !remaining;
+  next.textContent = t('nextBatchBtn', { n: remaining, m: AlbumScan.nextBatchCount(remaining, S.set.batchSize) });
+  const faces = $('#resumeFacesBtn'); faces.hidden = !missingFaces;
+  faces.textContent = t('bgResumeFaces', { n: missingFaces });
+}
+let chimeCtx = null;
+/* Create the audio context during a click so the chime may play later. */
+function primeChime() {
+  if (!S.set.notify) return;
+  try { const AC = window.AudioContext || window.webkitAudioContext; if (AC && !chimeCtx) chimeCtx = new AC(); if (chimeCtx && chimeCtx.state === 'suspended') chimeCtx.resume().catch(() => {}); } catch (e) { chimeCtx = null; }
+}
+/* A soft two-note chime made on the spot: no audio file to fetch. */
+function playChime() {
+  try {
+    primeChime(); const ac = chimeCtx; if (!ac) return;
+    const now = ac.currentTime + 0.02;
+    for (const [freq, at] of [[659.25, 0], [880, 0.2]]) {
+      const osc = ac.createOscillator(), gain = ac.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now + at);
+      gain.gain.setValueAtTime(0.0001, now + at); gain.gain.exponentialRampToValueAtTime(0.16, now + at + 0.04); gain.gain.exponentialRampToValueAtTime(0.0001, now + at + 1.1);
+      osc.connect(gain); gain.connect(ac.destination); osc.start(now + at); osc.stop(now + at + 1.15);
+    }
+  } catch (e) { /* sound is optional */ }
+}
+function notifyDone(kind, n) {
+  if (!S.set.notify) return;
+  playChime();
+  try {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted' || !document.hidden) return;
+    const title = t(kind === 'faces' ? 'notifyFacesTitle' : 'notifyFastTitle'), body = t(kind === 'faces' ? 'notifyFacesBody' : 'notifyFastBody', { n });
+    try { new Notification(title, { body, icon: 'icons/icon-192.png', tag: 'album-keeper-scan' }); }
+    catch (e) { navigator.serviceWorker?.getRegistration?.().then(r => r && r.showNotification(title, { body, icon: 'icons/icon-192.png', tag: 'album-keeper-scan' })).catch(() => {}); }
+  } catch (e) { /* notifications are optional */ }
 }
 
 /* ---------- similar photos and videos ---------- */
@@ -1117,7 +1375,7 @@ function renderPeople() {
   const list = $('#pplList'); list.replaceChildren();
   const has = S.facesDone && S.clusters.length > 0;
   $('#pplCtrl').hidden = !has; $('#pplAct').hidden = !has; $('#pplRemember').hidden = !has;
-  if (!has) { $('#pplSum').textContent = S.facesDone ? t('peopleNone') : t('peopleOff'); $('#pplSingles').hidden = true; return; }
+  if (!has) { $('#pplSum').textContent = S.facePass ? t('bgPeopleWaiting') : S.facesDone ? t('peopleNone') : t('peopleOff'); $('#pplSingles').hidden = true; return; }
   const query = $('#pplSearch').value.trim().toLocaleLowerCase();
   const matches = c => !query || c.name.toLocaleLowerCase().includes(query) || c.fids.some(fid => (S.byId.get(S.faces[fid].itemId)?.path || '').toLocaleLowerCase().includes(query));
   const multi = S.clusters.filter(c => matches(c) && photosOf(c).size >= 2), single = S.clusters.filter(c => matches(c) && photosOf(c).size < 2 && photosOf(c).size > 0);
@@ -1556,6 +1814,7 @@ function updateProjectControls(){
   $('#batchCount').textContent=t('selectedCount',{n:S.selected.size});
   $('#batchDeleteBtn').disabled=$('#batchFavBtn').disabled=!S.selected.size;
   $('#batchSelectModeBtn').setAttribute('aria-pressed',String(S.selectMode));
+  renderBgBar(); renderNextBatch();
 }
 function syncSelection(){
   document.querySelectorAll('.selection-wrap').forEach(w=>{const selected=S.selected.has(+w.dataset.photoId);w.classList.toggle('is-selected',selected);const c=w.querySelector('.selection-check input');if(c)c.checked=selected;}); updateProjectControls();
@@ -1583,12 +1842,13 @@ async function deleteProjectItems(ids){
   render();toast(t('removedProjectPhotos',{n:items.length}));return true;
 }
 async function resetProject(){
-  if((S.items.length||S.scanning)&&!await ask({title:t('clearProject'),body:t('resetProjectConfirm'),okText:t('clearProject')}))return false;
-  if(S.scanning){S.cancel=true;S.paused=false;while(S.scanning)await new Promise(r=>setTimeout(r,50));}
+  if((S.items.length||S.scanning||S.facePass)&&!await ask({title:t('clearProject'),body:t('resetProjectConfirm'),okText:t('clearProject')}))return false;
+  // a new generation makes every unfinished scan task drop its result; then wait for both phases to wind down
+  S.scanGen++; await stopBackground(); stopBgTimer(); closeWorkerPool(); S.bg=AlbumScan.createScanState();
   if(!$('#lightbox').hidden)closeLightbox();else releaseLightboxMedia();
   resetRun(); S.source=null; S.dir=null; S.folderName=''; S.known=[]; S.people=[]; S.dups=[]; S.moved=[]; S.facesDone=false; extra.category=null;extra.query=null;timelineState.matched=[]; selectionAnchor=null;
   for(const id of ['timelineDate','timelinePlace','timelinePerson','timelineCategory','timelineQuery','searchKeyword','searchFrom','searchTo'])$('#'+id).value='';
-  scanProgress(0,'','');$('#scanEta').textContent='';go('pick');return true;
+  scanProgress(0,'','');$('#scanEta').textContent='';go('pick');renderBgBar();renderNextBatch();return true;
 }
 function initProjectControls(){
   $('#batchSelectModeBtn').onclick=()=>{S.selectMode=!S.selectMode;updateProjectControls();};
@@ -1625,7 +1885,14 @@ function start(saved) {
   $('#optSub').onchange = e => { S.set.sub = e.target.checked; saveSet(); };
   $('#optVideos').onchange = e => { S.set.vids = e.target.checked; saveSet(); };
   $('#optFaces').onchange = e => { S.set.faces = e.target.checked; saveSet(); };
-  $$('#langSeg button').forEach(b => { b.onclick = () => setLang(b.dataset.lang); });
+  S.set.batchSize = AlbumScan.normalizeBatchSize(S.set.batchSize); S.set.notify = !!S.set.notify;
+  $('#optBatchSize').value = String(S.set.batchSize); $('#optNotify').checked = S.set.notify;
+  $('#optBatchSize').onchange = e => { S.set.batchSize = AlbumScan.normalizeBatchSize(e.target.value); saveSet(); renderNextBatch(); };
+  $('#optNotify').onchange = e => {
+    S.set.notify = e.target.checked; saveSet(); primeChime();
+    if (S.set.notify && typeof Notification !== 'undefined' && Notification.permission === 'default') { try { Notification.requestPermission().catch(() => {}); } catch (err) { /* older browsers take a callback; skip */ } }
+  };
+  $('#langSeg button').forEach(b => { b.onclick = () => setLang(b.dataset.lang); });
   applyAlbumTheme(false);
   const themeDlg=$('#themePickerDlg');
   $('#themePickerBtn').onclick=()=>themeDlg.showModal();
@@ -1640,10 +1907,13 @@ function start(saved) {
   $('#pickDir').onclick = pickDir;
   $('#pickFiles').onclick = () => $('#fileInput').click();
   $('#fileInput').onchange = e => { const list = e.target.files; pickFiles(list); e.target.value = ''; };
-  $('#stopBtn').onclick = () => { S.cancel = true; S.paused = false; };
-  $('#pauseBtn').onclick = () => { const on = !S.paused; if (on) S.pausedAt = Date.now(); else S.pauseTime += Date.now() - S.pausedAt; setPaused(on); };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) releaseWake(); else if (S.step === 'scan') acquireWake(); });
-  window.addEventListener('beforeunload', e => { if (S.step === 'scan' || S.log.length) { e.preventDefault(); e.returnValue = ''; } });
+  $('#stopBtn').onclick = stopActive; $('#bgStopBtn').onclick = stopActive;
+  $('#pauseBtn').onclick = togglePause; $('#bgPauseBtn').onclick = togglePause;
+  $('#bgScanBtn').onclick = minimizeScan; $('#bgExpandBtn').onclick = expandScan;
+  $('#bgScanRefreshBtn').onclick = () => refreshViews(true);
+  $('#scanNextBatchBtn').onclick = scanNextBatch; $('#resumeFacesBtn').onclick = () => { S.cancel = false; startFacePass(); renderNextBatch(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) releaseWake(); else if (S.step === 'scan' || S.scanning || S.facePass) acquireWake(); });
+  window.addEventListener('beforeunload', e => { if (S.step === 'scan' || S.scanning || S.facePass || S.log.length) { e.preventDefault(); e.returnValue = ''; } });
   $('#knownBtn').onclick = manageKnown; $('#clearCache').onclick = async () => { await DB.clear('cache'); await refreshHome(); toast(t('cacheCleared')); };
   const teb = $('#topExportBar'); if (teb) teb.hidden = (!S.items.length && !S.log.length);
   $$('.steps button').forEach(b => { b.onclick = () => { if (!b.disabled) go(b.dataset.step); }; });
