@@ -1,3 +1,7 @@
+# v3.2.0
+
+- Add offline timeline, activity and place views with filters and archive plans.
+
 # 工作日誌（CHANGELOG）
 
 ## v3.0.0 — 2026-12-23
