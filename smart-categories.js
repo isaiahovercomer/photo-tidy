@@ -1,7 +1,16 @@
 /* Local image classification. No image leaves the browser. */
 (function () {
   'use strict';
-  const labels = { group_photo:'合照', gathering:'聚會', selfie:'自拍', portrait:'人像獨照', landscape:'風景', food:'美食', plant:'植物', animal:'動物', transport:'交通', study_doc:'學習／文件／白板', card_receipt:'卡證／票據', qrcode:'QR 碼／條碼', digital_screen:'數位／螢幕', screenshot:'截圖', night_lowlight:'夜景／低光', long_poster:'長圖／海報', blurry_accidental:'模糊／誤拍', gps_travel:'含 GPS 旅遊照', video_size:'大體積影片／短影音', child:'兒童（輔助標記）' };
+  // Only categories that classify() can actually produce are listed.
+  const labels = {
+    'zh-Hant': { group_photo:'合照', gathering:'聚會', selfie:'自拍', portrait:'人像獨照', landscape:'風景', food:'美食', plant:'植物', animal:'動物', transport:'交通', qrcode:'QR 碼／條碼', screenshot:'截圖', night_lowlight:'夜景／低光', long_poster:'長圖／海報', blurry_accidental:'模糊／誤拍', gps_travel:'含 GPS 旅遊照', video_size:'大體積影片／短影音' },
+    'zh-Hans': { group_photo:'合照', gathering:'聚会', selfie:'自拍', portrait:'人像独照', landscape:'风景', food:'美食', plant:'植物', animal:'动物', transport:'交通', qrcode:'二维码／条码', screenshot:'截图', night_lowlight:'夜景／低光', long_poster:'长图／海报', blurry_accidental:'模糊／误拍', gps_travel:'含 GPS 旅行照', video_size:'大体积视频／短视频' },
+    en: { group_photo:'Group photos', gathering:'Gatherings', selfie:'Selfies', portrait:'Portraits', landscape:'Landscapes', food:'Food', plant:'Plants', animal:'Animals', transport:'Transport', qrcode:'QR codes / barcodes', screenshot:'Screenshots', night_lowlight:'Night / low light', long_poster:'Long images / posters', blurry_accidental:'Blurry / accidental', gps_travel:'Travel (with GPS)', video_size:'Large videos / clips' }
+  };
+  const keys = Object.keys(labels['zh-Hant']);
+  const langKey = lang => lang === 'en' ? 'en' : lang === 'zh-Hans' || lang === 'zh-CN' ? 'zh-Hans' : 'zh-Hant';
+  const labelsFor = lang => labels[langKey(lang)];
+  const label = (key, lang) => labelsFor(lang)[key] || labels['zh-Hant'][key] || key;
   let session, loading, qrLoading;
   function script(src) { return new Promise((resolve, reject) => { const s = document.createElement('script'); s.src = src; s.onload = resolve; s.onerror = reject; document.head.append(s); }); }
   async function init() {
@@ -39,7 +48,7 @@
     if (pools[0] > .25) add('animal');
     if (probs.slice(404, 408).reduce((a,b)=>a+b,0) + probs.slice(817, 829).reduce((a,b)=>a+b,0) > .15) add('transport');
     if (probs.slice(924, 970).reduce((a,b)=>a+b,0) > .15) add('food');
-    if (probs.slice(970, 995).reduce((a,b)=>a+b,0) > .15) add('plant');
+    if (probs.slice(984, 998).reduce((a,b)=>a+b,0) > .15) add('plant');   // 984-997: flowers, crops, fungi
     if (probs.slice(970, 981).reduce((a,b)=>a+b,0) > .15) add('landscape');
     const faces = item.faces || [];
     if (faces.length > 1) { add('group_photo'); add('gathering'); }
@@ -53,5 +62,5 @@
     if (await hasCode(canvas).catch(() => false)) add('qrcode');
     return { categories, sceneVec: sceneVector(pools, hist.map(x => x / (224*224))) };
   }
-  window.AlbumSmartCategories = { labels, init, classify, sceneVector };
+  window.AlbumSmartCategories = { labels, keys, labelsFor, label, init, classify, sceneVector };
 })();

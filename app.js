@@ -1,6 +1,6 @@
 'use strict';
 /* 相簿收納大師 Album Keeper — everything runs on the device; nothing is uploaded. */
-const VERSION = '3.2.1';
+const VERSION = '3.2.2';
 const CACHE_V = 2;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -64,53 +64,53 @@ const I18N = {
   'zh-Hans': {
     appName: '相簿收纳大师', st1: '选取', st2: '分析', st3: '相似', st4: '人物', st5: '完成',
     pickTitle: '把重要的照片，好好收进相簿',
-    pickLead: '清掉重复的照片和影片，再依人物分好资料夹。先从一个资料夹开始。',
-    pickDir: '选择资料夹', pickFiles: '选择档案',
-    noteDirOk: '选资料夹才能搬移档案（例如手机的 DCIM／Camera）。只有在你按下搬移时，才会要求写入权限。',
-    noteNoDir: '这个浏览器不能开启资料夹，所以这里只提供建议。要直接搬移照片，请在 Android 手机或电脑上改用 Chrome 开启。', noteIos: 'iPhone 和 iPad 的浏览器不能开启资料夹，所以这里只提供建议，请照清单到「照片」App 整理。', noteBrave: '你正在用 Brave，它预设关闭资料夹存取。改用 Chrome 开启这一页，就能直接搬移照片；留在 Brave 仍可以看建议。',
-    coverAlt: '一本打开的相簿，照片用相角贴好', tr1: '未登录纯本机处理', tr1b: '未登录时照片仅于设备运算；登录后可同步记录与云端预览备份，随时可于设置关闭', tr2: '你确认了才动手', tr2b: '搬移前先列出清单。重复的只移到待删除资料夹，不直接删除。', tr3: '搬错了可以复原', tr3b: '离开这一页之前，这次的搬移都能一键放回原处。', howTitle: '整理的顺序', themeLabel: '外观', thLight: '浅色', thDark: '深色', thAuto: '跟随系统', themeAria: '切换深色或浅色',
-    noteBlocked: '这个页面不允许存取资料夹，请改用「选择档案」。这里可以看建议，但不能搬移档案。',
-    optLegend: '分析选项', optSub: '包含子资料夹', optVideos: '影片也一起整理',
+    pickLead: '清掉重复的照片和视频，再依人物分好文件夹。先从一个文件夹开始。',
+    pickDir: '选择文件夹', pickFiles: '选择文件',
+    noteDirOk: '选文件夹才能搬移文件（例如手机的 DCIM／Camera）。只有在你按下搬移时，才会要求写入权限。',
+    noteNoDir: '这个浏览器不能开启文件夹，所以这里只提供建议。要直接搬移照片，请在 Android 手机或电脑上改用 Chrome 开启。', noteIos: 'iPhone 和 iPad 的浏览器不能开启文件夹，所以这里只提供建议，请照清单到「照片」App 整理。', noteBrave: '你正在用 Brave，它默认关闭文件夹存取。改用 Chrome 开启这一页，就能直接搬移照片；留在 Brave 仍可以看建议。',
+    coverAlt: '一本打开的相簿，照片用相角贴好', tr1: '未登录纯本机处理', tr1b: '未登录时照片仅于设备运算；登录后可同步记录与云端预览备份，随时可于设置关闭', tr2: '你确认了才动手', tr2b: '搬移前先列出清单。重复的只移到待删除文件夹，不直接删除。', tr3: '搬错了可以复原', tr3b: '离开这一页之前，这次的搬移都能一键放回原处。', howTitle: '整理的顺序', themeLabel: '外观', thLight: '浅色', thDark: '深色', thAuto: '跟随系统', themeAria: '切换深色或浅色',
+    noteBlocked: '这个页面不允许存取文件夹，请改用「选择文件」。这里可以看建议，但不能搬移文件。',
+    optLegend: '分析选项', optSub: '包含子文件夹', optVideos: '视频也一起整理',
     optFaces: '辨识人脸并分群（第一次会下载约 12 MB 的模型）',
     known: '已记住 {n} 位人物', manage: '管理',
-    how1: '找出相似或重复的照片和影片，建议留下最清楚的一个。',
-    how2: '把同一张脸的照片和影片归在一起，你替每一群输入一次名字。',
-    how3: '确认后搬进以名字命名的资料夹；下次同一个人会自动带入名字。',
-    scanTitle: '正在分析', collecting: '正在寻找… 已找到 {n} 个', loadingModel: '正在载入人脸模型…',
+    how1: '找出相似或重复的照片和视频，建议留下最清楚的一个。',
+    how2: '把同一张脸的照片和视频归在一起，你替每一群输入一次名字。',
+    how3: '确认后搬进以名字命名的文件夹；下次同一个人会自动带入名字。',
+    scanTitle: '正在分析', collecting: '正在寻找… 已找到 {n} 个', loadingModel: '正在加载人脸模型…',
     scanning: '第 {i}／{n} 个', grouping: '正在比对…', stop: '停止，先看目前的结果',
-    scanNone: '没有找到可以读取的照片或影片。', modelFail: '人脸模型载入失败，这次只比对相似内容。',
-    simTitle: '相似的照片和影片', simNone: '没有找到相似的项目。', simSummary: '找到 {g} 组相似项目，共 {n} 个。',
+    scanNone: '没有找到可以读取的照片或视频。', modelFail: '人脸模型加载失败，这次只比对相似内容。',
+    simTitle: '相似的照片和视频', simNone: '没有找到相似的项目。', simSummary: '找到 {g} 组相似项目，共 {n} 个。',
     sens: '比对标准', strict: '严格', std: '标准', loose: '宽松',
     grp: '第 {i} 组 · {n} 个', exact: '完全相同', keepAll: '这组全部保留', keepBadge: '建议保留', moveOut: '移走',
     more: '再显示 {n} 组', simAct: '把勾选的 {n} 个移到「{f}」', simActNone: '没有勾选要移走的项目',
-    next: '下一步', copyList: '复制要移走的档名（{n}）', copied: '已复制', copyManual: '请长按选取后复制：',
-    unreadable: '有 {n} 个档案无法读取（多半是 HEIC、浏览器不支援的影片格式或损毁），已略过。',
+    next: '下一步', copyList: '复制要移走的文件名（{n}）', copied: '已复制', copyManual: '请长按选取后复制：',
+    unreadable: '有 {n} 个文件无法读取（多半是 HEIC、浏览器不支持的视频格式或损毁），已略过。',
     confirmSimTitle: '确认搬移',
-    confirmSimBody: '会把 {n} 个档案（{s}）移到「{f}」资料夹。档案不会被删除；你检查过后，再自己删掉那个资料夹。',
+    confirmSimBody: '会把 {n} 个文件（{s}）移到「{f}」文件夹。文件不会被删除；你检查过后，再自己删掉那个文件夹。',
     allDropWarn: '注意：有 {n} 组一个都没有保留。',
     ok: '确定搬移', cancel: '取消', gotIt: '知道了',
-    needPerm: '没有取得写入权限，没有搬移任何档案。', moving: '正在搬移 {i}／{n}',
+    needPerm: '没有取得写入权限，没有搬移任何文件。', moving: '正在搬移 {i}／{n}',
     peopleTitle: '人物分类', peopleNone: '没有找到人脸。',
     peopleOff: '这次没有做人脸辨识。回到第一步勾选「辨识人脸并分群」，再分析一次。',
     peopleSummary: '找到 {f} 张脸，其中 {c} 位出现在两个以上的项目。',
     faceSens: '分群标准', multiRule: '一个项目有好几位已命名的人时',
-    mGroup: '放进「合照」资料夹', mCopy: '每个人的资料夹各放一份', mLargest: '只放进脸最大的那个人的资料夹',
+    mGroup: '放进「合照」文件夹', mCopy: '每个人的文件夹各放一份', mLargest: '只放进脸最大的那个人的文件夹',
     nameLabel: '名字', namePh: '输入名字', inPhotos: '出现在 {n} 个项目', autoChip: '依上次记住的名字带入',
     check: '检查这些脸', hide: '收起', belongs: '是这个人',
     showSingles: '显示只出现一次的脸（{n}）',
     pplAct: '依名字搬移 {n} 个项目', pplActNone: '先替至少一群脸输入名字', pplRemember: '只记住名字，不搬移',
     pplCopy: '复制分类清单',
-    confirmPplTitle: '确认搬移到人物资料夹',
-    confirmPplBody: '会建立下列资料夹并搬移照片和影片；没有名字的脸不会动。',
-    planRow: '{f} ← {n} 个', planCopy: '另外复制 {n} 份到其他人的资料夹',
+    confirmPplTitle: '确认搬移到人物文件夹',
+    confirmPplBody: '会建立下列文件夹并搬移照片和视频；没有名字的脸不会动。',
+    planRow: '{f} ← {n} 个', planCopy: '另外复制 {n} 份到其他人的文件夹',
     remembered: '已记住 {n} 位人物，下次会自动带入名字。',
-    doneTitle: '完成', doneNothing: '这次没有搬移任何档案。',
-    doneDel: '移到「{f}」：{n} 个', donePpl: '搬进人物资料夹：{n} 个', doneCopies: '另外复制：{n} 份',
-    doneErr: '{n} 个档案搬移失败，留在原处。',
-    undo: '复原这次的全部搬移', undoing: '正在复原 {i}／{n}', undone: '已复原 {n} 个档案。', restart: '整理另一批',
+    doneTitle: '完成', doneNothing: '这次没有搬移任何文件。',
+    doneDel: '移到「{f}」：{n} 个', donePpl: '搬进人物文件夹：{n} 个', doneCopies: '另外复制：{n} 份',
+    doneErr: '{n} 个文件搬移失败，留在原处。',
+    undo: '复原这次的全部搬移', undoing: '正在复原 {i}／{n}', undone: '已复原 {n} 个文件。', restart: '整理另一批',
     privacy: '未登录时在本机处理；登录后可选择同步云端预览或备份至 Google Drive。', version: '版本 v{v}',
     knownTitle: '已记住的人物', knownEmpty: '还没有记住任何人。', forget: '忘记', forgetAll: '全部忘记', close: '关闭',
-    video: '影片', lbVideo: '影片在此只显示一个画面',
+    video: '视频', lbVideo: '视频在此只显示一个画面',
     langBtn: 'EN', langAria: 'Switch to English', stepsAria: '步骤'
   },
   en: {
@@ -167,9 +167,9 @@ const I18N = {
   }
 };
 Object.assign(I18N.zh,{viewPerson:'查看人物時間軸',copyPerson:'複製一份到資料夾（不破壞原時間軸）',copyCategory:'複製一份到資料夾',timeline:'時間軸',places:'地點與活動',categories:'智慧分類',cleanup:'相似與清理',imageSearch:'以圖搜相簿',history:'完成／紀錄',events:'活動',months:'月份',years:'年份',filters:'多條件篩選',yearMonth:'年份／月份',keyword:'檔名／路徑',clearFilters:'清除篩選',copyResults:'複製篩選結果到資料夾',collect:'加入收藏夾',archive:'按時間／活動歸檔資料夾',archiveEvent:'依活動：YYYY-MM-DD_活動名稱',archiveMonth:'依年月：YYYY-MM',all:'全部',unnamed:'未命名',itemCount:'{n} 張',matched:'符合 {n} 個項目',renameEvent:'重新命名活動',noGps:'依活動時段',noItems:'沒有項目',needFolder:'請先選取可寫入的資料夾',copiedCount:'已複製 {n} 個項目',archiveConfirm:'確定歸檔 {n} 個項目？',archivedCount:'已歸檔 {n} 個項目'});
-Object.assign(I18N['zh-Hans'],{viewPerson:'查看人物时间轴',copyPerson:'复制一份到资料夹（不破坏原时间轴）',copyCategory:'复制一份到资料夹',timeline:'时间轴',places:'地点与活动',categories:'智慧分类',cleanup:'相似与清理',imageSearch:'以图搜相簿',history:'完成／记录',events:'活动',months:'月份',years:'年份',filters:'多条件筛选',yearMonth:'年份／月份',keyword:'档名／路径',clearFilters:'清除筛选',copyResults:'复制筛选结果到资料夹',collect:'加入收藏夹',archive:'按时间／活动归档资料夹',archiveEvent:'依活动：YYYY-MM-DD_活动名称',archiveMonth:'依年月：YYYY-MM',all:'全部',unnamed:'未命名',itemCount:'{n} 张',matched:'符合 {n} 个项目',renameEvent:'重命名活动',noGps:'依活动时段',noItems:'没有项目',needFolder:'请先选择可写入的资料夹',copiedCount:'已复制 {n} 个项目',archiveConfirm:'确定归档 {n} 个项目？',archivedCount:'已归档 {n} 个项目'});
+Object.assign(I18N['zh-Hans'],{viewPerson:'查看人物时间轴',copyPerson:'复制一份到文件夹（不破坏原时间轴）',copyCategory:'复制一份到文件夹',timeline:'时间轴',places:'地点与活动',categories:'智能分类',cleanup:'相似与清理',imageSearch:'以图搜相簿',history:'完成／记录',events:'活动',months:'月份',years:'年份',filters:'多条件筛选',yearMonth:'年份／月份',keyword:'文件名／路径',clearFilters:'清除筛选',copyResults:'复制筛选结果到文件夹',collect:'加入收藏夹',archive:'按时间／活动归档文件夹',archiveEvent:'依活动：YYYY-MM-DD_活动名称',archiveMonth:'依年月：YYYY-MM',all:'全部',unnamed:'未命名',itemCount:'{n} 张',matched:'符合 {n} 个项目',renameEvent:'重命名活动',noGps:'依活动时段',noItems:'没有项目',needFolder:'请先选择可写入的文件夹',copiedCount:'已复制 {n} 个项目',archiveConfirm:'确定归档 {n} 个项目？',archivedCount:'已归档 {n} 个项目'});
 Object.assign(I18N.en,{viewPerson:'View person timeline',copyPerson:'Copy to folder (keep original timeline)',copyCategory:'Copy to folder',timeline:'Timeline',places:'Places & Activities',categories:'Smart Categories',cleanup:'Similar & Cleanup',imageSearch:'Search by Image',history:'Done / History',events:'Events',months:'Months',years:'Years',filters:'Filters',yearMonth:'Year / Month',keyword:'Filename / path',clearFilters:'Clear filters',copyResults:'Copy filtered results to folder',collect:'Add to collection',archive:'Archive by time / event',archiveEvent:'By event: YYYY-MM-DD_name',archiveMonth:'By month: YYYY-MM',all:'All',unnamed:'Unnamed',itemCount:'{n} items',matched:'{n} matches',renameEvent:'Rename event',noGps:'By activity period',noItems:'No items',needFolder:'Choose a writable folder first',copiedCount:'Copied {n} items',archiveConfirm:'Archive {n} items?',archivedCount:'Archived {n} items'});
-const FOLDERS = { 'zh-Hans': { del: '_待删除', people: '人物', group: '合照' }, zh: { del: '_待刪除', people: '人物', group: '合照' }, en: { del: '_to_delete', people: 'People', group: 'Group photos' } };
+const FOLDERS = { 'zh-Hans': { del: '_待删除', people: '人物', group: '合照', month: '按年月', cat: '分类', fav: '收藏' }, zh: { del: '_待刪除', people: '人物', group: '合照', month: '依年月', cat: '分類', fav: '收藏' }, en: { del: '_to_delete', people: 'People', group: 'Group photos', month: 'By month', cat: 'Categories', fav: 'Collections' } };
 const SKIP_ROOT = new Set(['_待刪除', '_待删除', '人物', '_to_delete', 'People']);
 const SIM_T = { strict: [5, 7], std: [9, 11], loose: [13, 16] };     // [max hamming distance, max mean grey difference]
 const FACE_T = { strict: 0.42, std: 0.5, loose: 0.56 };              // max descriptor distance
@@ -177,7 +177,7 @@ const FACE_T = { strict: 0.42, std: 0.5, loose: 0.56 };              // max desc
 /* ---------- state ---------- */
 const S = {
   lang: 'zh', step: 'pick', source: null, items: [], byId: new Map(), analyzed: false, cancel: false, faceReady: false,
-  engine: null, manualOverrides: new Map(), dirBlocked: false, groups: [], del: new Set(), shownGroups: 0, faces: [], clusters: [], showSingles: false,
+  engine: null, manualOverrides: new Map(), dirBlocked: false, groups: [], del: new Set(), reviewedDel: new Set(), shownGroups: 0, faces: [], clusters: [], showSingles: false, scanning: false, picking: false,
   log: [], stats: { del: 0, ppl: 0, copies: 0, err: 0 }, known: [],
   set: { sim: 'std', face: 'std', multi: 'group', sub: true, vids: true, faces: true },
 };
@@ -255,15 +255,23 @@ async function fingerprintAsync(it) {
     it.luminance = total / (d.length / 4); it.histogram = hist.map(x => x / (d.length / 4));
   }
 }
+const dirApi = () => typeof window.showDirectoryPicker === 'function';
+const canDir = () => dirApi() && !S.dirBlocked;
 async function refreshHome() {
   const handle = await DB.get('app_state', 'lastDirHandle'), name = await DB.get('app_state', 'lastDirName');
   const saved = await DB.get('app_state', 'lastUndo');
   $('#undoBanner').hidden = !saved;
-  if (saved) $('#undoBannerText').textContent = '上次整理（' + saved.folderName + '）有 ' + saved.log.length + ' 筆可復原紀錄';
-  const b = $('#lastDir'); b.hidden = !handle; b.textContent = '繼續整理上次的資料夾（' + (name || '') + '）';
-  b.onclick = async () => { try { if (await handle.requestPermission({ mode: 'readwrite' }) !== 'granted') return; S.source = { type: 'dir', root: handle }; startScan(); } catch (e) { toast('無法開啟上次的資料夾'); } };
+  if (saved) $('#undoBannerText').textContent = t('undoBanner', { f: saved.folderName, n: saved.log.length });
+  const b = $('#lastDir'); b.hidden = !handle || !canDir(); b.textContent = t('lastDir', { f: name || '' });
+  // Resuming only needs to read; write access is asked for when a move button is pressed.
+  b.onclick = async () => {
+    try {
+      if (await handle.queryPermission({ mode: 'read' }) !== 'granted' && await handle.requestPermission({ mode: 'read' }) !== 'granted') { toast(t('needRead')); return; }
+      S.source = { type: 'dir', root: handle }; startScan();
+    } catch (e) { toast(t('lastDirFail')); }
+  };
   const entries = await DB.all('cache'); let bytes = 0; for (const entry of entries) { try { bytes += JSON.stringify(entry).length * 2; } catch (e) {} }
-  $('#cacheInfo').textContent = '分析快取：' + entries.length + ' 筆，約 ' + fmtBytes(bytes);
+  $('#cacheInfo').textContent = t('cacheInfo', { n: entries.length, s: fmtBytes(bytes) });
 }
 
 /* ---------- dialogs ---------- */
@@ -283,7 +291,7 @@ function ask({ title, body, okText, cancelText }) {
 const tell = (title, body) => ask({ title, body, okText: t('gotIt'), cancelText: null });
 const busy = {
   show(text) { $('#busyText').textContent = text; $('#busyBar').style.width = '0%'; const d = $('#busy'); d.oncancel = e => e.preventDefault(); if (!d.open) d.showModal(); },
-  set(text, frac) { $('#busyText').textContent = text; $('#busyBar').style.width = Math.round(frac * 100) + '%'; },
+  set(text, frac) { $('#busyText').textContent = text; $('#busyBar').style.width = Math.round(frac * 100) + '%'; $('#busyBarBox').setAttribute('aria-valuenow', Math.round(frac * 100)); },
   hide() { const d = $('#busy'); if (d.open) d.close(); }
 };
 let toastTimer = 0;
@@ -449,7 +457,7 @@ async function findFaces() {
 }
 function dedupeFaces(list) {                 // one video shows the same person in many frames: keep one per person
   const kept = [];
-  for (const f of list.sort((a, b) => b.area - a.area)) { if (kept.some(k => dist(k.desc, f.desc) < (S.engine === 'insightface' ? 0.4 : 0.4))) continue; kept.push(f); }
+  for (const f of list.sort((a, b) => b.area - a.area)) { if (kept.some(k => dist(k.desc, f.desc) < (S.engine === 'insightface' ? 0.5 : 0.4))) continue; kept.push(f); }   // cosine distance (InsightFace) vs. euclidean distance (face-api)
   return kept;
 }
 async function analyze(it, wantFaces) {
@@ -553,10 +561,19 @@ async function* walk(dir, path) {
   }
 }
 async function pickDir() {
-  let root;
+  if (S.picking) return;                 // a second click while the picker is open would throw NotAllowedError
+  S.picking = true; let root;
   try { root = await window.showDirectoryPicker({ mode: 'read' }); }
-  catch (e) { if (e && e.name === 'AbortError') return; S.dirBlocked = true; renderPick(); return; }
-  S.source = { type: 'dir', root }; await DB.put('app_state', 'lastDirHandle', root); await DB.put('app_state', 'lastDirName', root.name); startScan();
+  catch (e) {
+    const name = e && e.name;
+    if (name === 'AbortError') return;
+    let framed = false; try { framed = window.top !== window; } catch (err) { framed = true; }
+    if (name === 'SecurityError' && framed) { S.dirBlocked = true; renderPick(); return; }
+    toast(t(name === 'NotAllowedError' ? 'pickNotAllowed' : 'pickFailed')); return;
+  } finally { S.picking = false; }
+  S.source = { type: 'dir', root };
+  try { await DB.put('app_state', 'lastDirHandle', root); await DB.put('app_state', 'lastDirName', root.name); } catch (e) { console.warn('remember folder', e); }
+  startScan();
 }
 function pickFiles(list) {
   const files = [...list].filter(f => { const ty = f.type || ''; return ty.startsWith('image/') || isImageName(f.name) || (S.set.vids && (ty.startsWith('video/') || isVideoName(f.name))); });
@@ -567,41 +584,59 @@ function scanProgress(frac, line, file) {
   $('#scanBar').style.width = Math.round(frac * 100) + '%'; $('#scanBarBox').setAttribute('aria-valuenow', Math.round(frac * 100));
   $('#scanLine').textContent = line; $('#scanFile').textContent = file || '';
 }
+function setPaused(on) { S.paused = on; const b = $('#pauseBtn'); b.textContent = t(on ? 'resume' : 'pause'); b.setAttribute('aria-pressed', String(on)); }
 async function startScan() {
-  resetRun(); S.cancel = false; S.paused = false; S.scanStarted = Date.now(); S.pauseTime = 0; acquireWake(); go('scan'); scanProgress(0, t('collecting', { n: 0 }));
-  const items = [];
-  if (S.source.type === 'dir') {
-    try { for await (const it of walk(S.source.root, '')) { await waitPaused(); items.push(it); if (items.length % 25 === 0) scanProgress(0, t('collecting', { n: items.length })); if (S.cancel) break; } }
-    catch (e) { console.warn('walk', e); }
-  } else {
-    const seen = new Map();
-    for (const f of S.source.files) { const k = seen.get(f.name) || 0; seen.set(f.name, k + 1); items.push({ name: f.name, file: f, path: f.webkitRelativePath || (k ? f.name + '#' + k : f.name) }); }
+  if (S.scanning) return;
+  S.scanning = true;
+  resetRun(); S.cancel = false; setPaused(false); S.scanStarted = Date.now(); S.pauseTime = 0; S.etaAt = 0; $('#scanEta').textContent = '';
+  acquireWake(); go('scan'); scanProgress(0, t('collecting', { n: 0 }));
+  try {
+    const items = [];
+    if (S.source.type === 'dir') {
+      try { for await (const it of walk(S.source.root, '')) { await waitPaused(); it.pathKind = 'dir'; items.push(it); if (items.length % 25 === 0) scanProgress(0, t('collecting', { n: items.length })); if (S.cancel) break; } }
+      catch (e) { console.warn('walk', e); }
+    } else {
+      const seen = new Map();
+      for (const f of S.source.files) { const k = seen.get(f.name) || 0; seen.set(f.name, k + 1); items.push({ name: f.name, file: f, path: f.webkitRelativePath || (k ? f.name + '#' + k : f.name), pathKind: f.webkitRelativePath ? 'relative' : k ? 'synthetic' : 'name' }); }
+    }
+    const stopped = () => { go('pick'); toast(t('scanStopped')); };
+    if (S.cancel) { stopped(); return; }
+    items.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+    items.forEach((it, i) => { it.id = i; S.byId.set(i, it); });
+    S.items = items;
+    if (!items.length) { go('pick'); await tell(t('scanTitle'), t('scanNone')); return; }
+    let wantFaces = S.set.faces;
+    if (wantFaces) { scanProgress(0, t('loadingModel')); wantFaces = await loadFaceApi(); if (!wantFaces) toast(t('modelFail')); }
+    if (S.cancel) { S.items = []; S.byId = new Map(); stopped(); return; }
+    S.facesDone = wantFaces;
+    for (let i = 0; i < items.length; i++) {
+      await waitPaused(); if (S.cancel) { items.length = i; S.items = items; break; }
+      if (i && Date.now() - S.etaAt > 2000) {          // update the estimate every 2 s, not on every photo
+        S.etaAt = Date.now(); const sec = Math.round((Date.now() - S.scanStarted - S.pauseTime) / i * (items.length - i) / 1000);
+        $('#scanEta').textContent = t('eta', { m: Math.floor(sec / 60), s: sec % 60 });
+      }
+      scanProgress(i / items.length, t('scanning', { i: i + 1, n: items.length }), items[i].path);
+      await analyze(items[i], wantFaces);
+      if (i % 8 === 7) await new Promise(r => setTimeout(r));
+    }
+    if (S.cancel && !S.items.length) { stopped(); return; }
+    scanProgress(1, t('grouping'));
+    await buildGroups();
+    S.faces = [];
+    for (const it of S.items) if (it.faces) for (const f of it.faces) { S.faces.push({ fid: S.faces.length, itemId: it.id, desc: f.desc, thumb: f.thumb, area: f.area, off: false }); }
+    await loadKnown(); buildClusters();
+    S.analyzed = true;
+    if (!S.items.some(it => !it.err)) { go('pick'); await tell(t('scanTitle'), t('scanNone')); return; }
+    go('timeline');
+  } catch (e) {
+    console.warn('scan', e); toast(t('scanError'));
+  } finally {
+    S.scanning = false; S.cancel = false; setPaused(false); releaseWake();
+    if (S.step === 'scan') go(S.analyzed ? 'timeline' : 'pick');     // never leave the step buttons disabled
   }
-  items.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
-  items.forEach((it, i) => { it.id = i; S.byId.set(i, it); });
-  S.items = items;
-  if (!items.length) { releaseWake(); go('pick'); await tell(t('scanTitle'), t('scanNone')); return; }
-  let wantFaces = S.set.faces;
-  if (wantFaces) { scanProgress(0, t('loadingModel')); wantFaces = await loadFaceApi(); if (!wantFaces) toast(t('modelFail')); }
-  S.facesDone = wantFaces;
-  for (let i = 0; i < items.length; i++) {
-    await waitPaused(); if (S.cancel) { items.length = i; S.items = items; break; }
-    if (i) { const sec = Math.round((Date.now() - S.scanStarted - S.pauseTime) / i * (items.length - i) / 1000); $('#scanEta').textContent = '預估剩餘約 ' + Math.floor(sec / 60) + ' 分 ' + sec % 60 + ' 秒'; }
-    scanProgress(i / items.length, t('scanning', { i: i + 1, n: items.length }), items[i].path);
-    await analyze(items[i], wantFaces);
-    if (i % 8 === 7) await new Promise(r => setTimeout(r));
-  }
-  scanProgress(1, t('grouping'));
-  await buildGroups();
-  S.faces = [];
-  for (const it of S.items) if (it.faces) for (const f of it.faces) { S.faces.push({ fid: S.faces.length, itemId: it.id, desc: f.desc, thumb: f.thumb, area: f.area, off: false }); }
-  await loadKnown(); buildClusters();
-  S.analyzed = true; releaseWake();
-  if (!S.items.some(it => !it.err)) { go('pick'); await tell(t('scanTitle'), t('scanNone')); return; }
-  go('timeline');
 }
 function resetRun() {
-  S.manualOverrides.clear(); S.items = []; S.byId = new Map(); S.groups = []; S.del = new Set(); S.faces = []; S.clusters = []; S.analyzed = false; S.showSingles = false;
+  S.manualOverrides.clear(); S.items = []; S.byId = new Map(); S.groups = []; S.del = new Set(); S.reviewedDel = new Set(); S.faces = []; S.clusters = []; S.analyzed = false; S.showSingles = false;
   S.log = []; S.stats = { del: 0, ppl: 0, copies: 0, err: 0 }; S.shownGroups = 0;
 }
 
@@ -614,6 +649,12 @@ function better(a, b) {
   if (Math.abs(a.sharp - b.sharp) > 0.1 * Math.max(a.sharp, b.sharp)) return a.sharp > b.sharp;
   if (a.size !== b.size) return a.size > b.size;
   return a.path < b.path;
+}
+/* Group shots: a clearly larger original (e.g. vs. a LINE-compressed copy) wins first; similar sizes are ranked by faces. */
+function groupShotOrder(a, b) {
+  const pa = (a.w || 0) * (a.h || 0), pb = (b.w || 0) * (b.h || 0);
+  if (pa > pb * 1.3 || pb > pa * 1.3) return pb - pa;
+  return (b.faceQuality?.totalScore || 0) - (a.faceQuality?.totalScore || 0) || (better(a, b) ? -1 : 1);
 }
 async function buildGroups() {
   const [maxHam, maxGrey] = SIM_T[S.set.sim];
@@ -638,7 +679,7 @@ async function buildGroups() {
     if (arr.length < 2) continue;
     arr.sort((a, b) => better(a, b) ? -1 : 1);
     const hasFaces = arr.some(x => x.faces?.length);
-    if (hasFaces) { for (const it of arr) it.faceQuality = AlbumInsightFace.scorePhotoFaces(it.faces || [], it.faces?.[0]?.sourceWidth || it.w, it.faces?.[0]?.sourceHeight || it.h); arr.sort((a,b) => b.faceQuality.totalScore - a.faceQuality.totalScore); }
+    if (hasFaces) { for (const it of arr) it.faceQuality = AlbumInsightFace.scorePhotoFaces(it.faces || [], it.faces?.[0]?.sourceWidth || it.w, it.faces?.[0]?.sourceHeight || it.h); arr.sort(groupShotOrder); }
     const exact = arr.every(x => x.size === arr[0].size && x.hi === arr[0].hi && x.lo === arr[0].lo);
     S.groups.push({ ids: arr.map(x => x.id), keep: arr[0].id, exact, hasFaces });
     for (let k = 1; k < arr.length; k++) S.del.add(arr[k].id);
@@ -663,7 +704,7 @@ async function drawThumb(c) {
   } catch (e) { /* leave the grey placeholder */ }
 }
 function watchThumb(c) { if (io) io.observe(c); else { thumbQ.push(c); pump(); } }
-let lbUrls = [], lbIds = [], lbIndex = 0, lbCompare = false, lbGeneration = 0, lbHistory = false;
+let lbUrls = [], lbIds = [], lbIndex = 0, lbCompare = false, lbGeneration = 0, lbHistory = false, lbReturnFocus = null;
 function releaseLightboxMedia() {
   $('#lbVideo').pause(); $('#lbVideo').removeAttribute('src'); $('#lbVideo').load();
   $('#lbImg').removeAttribute('src'); $('#lbCompare').removeAttribute('src');
@@ -686,12 +727,12 @@ async function showLightbox() {
     lbUrls.push(url);
     const video = it.kind === 'video'; $('#lbImg').hidden = video; $('#lbVideo').hidden = !video;
     (video ? $('#lbVideo') : $('#lbImg')).src = url;
-    $('#lbCompare').hidden = true;
+    $('#lbCompare').hidden = true; $('#lbMedia').classList.remove('compare');
     const group = S.groups.find(g => g.ids.includes(it.id)), recommended = group && S.byId.get(group.keep);
     if (lbCompare && recommended && recommended.id !== it.id && recommended.kind !== 'video') {
       const compareUrl = await lightboxUrl(recommended);
       if (generation !== lbGeneration) { URL.revokeObjectURL(compareUrl); return; }
-      lbUrls.push(compareUrl); $('#lbCompare').src = compareUrl; $('#lbCompare').hidden = false;
+      lbUrls.push(compareUrl); $('#lbCompare').src = compareUrl; $('#lbCompare').hidden = false; $('#lbMedia').classList.add('compare');
     }
     $('#lbCompareBtn').setAttribute('aria-pressed', String(lbCompare));
     $('#lbCap').textContent = it.path + (it.w ? ' · ' + it.w + '×' + it.h : '') + (it.dur ? ' · ' + fmtDur(it.dur) : '') + ' · ' + fmtBytes(it.size || 0);
@@ -701,16 +742,24 @@ async function openLightbox(id, contextIds) {
   const it = S.byId.get(id); if (!it) return;
   const group = S.groups.find(g => g.ids.includes(id));
   lbIds = contextIds || (group ? group.ids.slice() : [id]); lbIndex = lbIds.indexOf(id); lbCompare = false;
-  if ($('#lightbox').hidden) { history.pushState({ akLightbox: true }, ''); lbHistory = true; }
+  if ($('#lightbox').hidden) { lbReturnFocus = document.activeElement; history.pushState({ akLightbox: true }, ''); lbHistory = true; }
   $('#lightbox').hidden = false; $('#lbClose').focus(); await showLightbox();
 }
 function closeLightbox(fromHistory = false) {
   if ($('#lightbox').hidden) return;
   ++lbGeneration; $('#lightbox').hidden = true; releaseLightboxMedia();
   if (!fromHistory && lbHistory && history.state && history.state.akLightbox) { lbHistory = false; history.back(); } else lbHistory = false;
+  const back = lbReturnFocus; lbReturnFocus = null; if (back && back.isConnected && typeof back.focus === 'function') back.focus();
 }
 function lightboxStep(delta) { if (!lbIds.length) return; lbIndex = (lbIndex + delta + lbIds.length) % lbIds.length; showLightbox(); }
 
+/* insightface.js reports its tags in Traditional Chinese. */
+function faceTag(tag) {
+  let m;
+  if ((m = /^(\d+)張臉(・全睜眼)?$/.exec(tag))) return t('faceCount', { n: m[1] }) + (m[2] ? (S.lang === 'en' ? ', ' : '・') + t('allOpen') : '');
+  if ((m = /^(\d+)人疑似閉眼$/.exec(tag))) return t('closedN', { n: m[1] });
+  return tag === '側臉／歪頭' ? t('tilted') : tag === '略偏糊' ? t('blurry') : tag;
+}
 function tileFor(it, g) {
   const drop = S.del.has(it.id), fig = el('figure', 'tile ' + (drop ? 'drop' : 'keep'));
   const b = el('button', 'thumb'); b.type = 'button'; b.setAttribute('aria-label', it.name);
@@ -719,23 +768,23 @@ function tileFor(it, g) {
   const mount = el('div', 'mount'); for (const k of ['c1', 'c2', 'c3', 'c4']) mount.append(el('i', k)); mount.append(b);
   const cap = el('figcaption');
   const lab = el('label', 'tog'), box = el('input'); box.type = 'checkbox'; box.id = 'del-' + it.id; box.checked = drop; lab.htmlFor = box.id;
-  box.onchange = () => { S.manualOverrides.set(it.id, box.checked); if (box.checked) S.del.add(it.id); else S.del.delete(it.id); fig.className = 'tile ' + (box.checked ? 'drop' : 'keep'); renderSimBar(); };
+  box.onchange = () => { S.manualOverrides.set(it.id, box.checked); S.reviewedDel.add(it.id); if (box.checked) S.del.add(it.id); else S.del.delete(it.id); fig.className = 'tile ' + (box.checked ? 'drop' : 'keep'); renderSimBar(); };
   lab.append(box, el('span', '', t('moveOut')));
   const meta = (it.w ? it.w + '×' + it.h + ' · ' : '') + fmtBytes(it.size || 0) + (it.kind === 'video' ? ' · ' + fmtDur(it.dur) : '');
-  const search = el('button', 'link', '以此圖搜尋'); search.type = 'button'; search.onclick = async () => { go('search'); await setQuery(await getFile(it)); };
-  const collect = el('button', 'link', '加入收藏夾'); collect.type = 'button'; collect.onclick = () => addCollection([it]);
+  const search = el('button', 'link', t('searchThis')); search.type = 'button'; search.onclick = async () => { go('search'); await setQuery(await getFile(it)); };
+  const collect = el('button', 'link', t('collect')); collect.type = 'button'; collect.onclick = () => addCollection([it]);
   cap.append(lab, search, collect, el('div', 'meta', meta), el('div', 'fname', it.path));
   fig.append(mount, cap);
-  if (g.ids.reduce((a, id) => (S.byId.get(id).dateTime || Infinity) < (S.byId.get(a).dateTime || Infinity) ? id : a, g.ids[0]) === it.id) cap.append(el('div', 'chip', '最早原檔'));
-  if (it.faceQuality?.tags.length) cap.append(el('div','chip',it.faceQuality.tags.join(' · ')));
-  if (g.keep === it.id) fig.append(el('span', 'badge', g.hasFaces ? '推薦保留（最佳人臉）' : t('keepBadge')));
+  if (g.ids.reduce((a, id) => (S.byId.get(id).dateTime || Infinity) < (S.byId.get(a).dateTime || Infinity) ? id : a, g.ids[0]) === it.id) cap.append(el('div', 'chip', t('earliest')));
+  if (it.faceQuality?.tags.length) cap.append(el('div','chip',it.faceQuality.tags.map(faceTag).join(' · ')));
+  if (g.keep === it.id) fig.append(el('span', 'badge', g.hasFaces ? t('bestFaces') : t('keepBadge')));
   return fig;
 }
 function groupCard(g, idx) {
   const art = el('article', 'grp'), head = el('header'), left = el('span', '', t('grp', { i: idx + 1, n: g.ids.length }));
   if (g.exact) { left.append(' '); left.append(el('span', 'chip', t('exact'))); }
   const keepAll = el('button', 'link', t('keepAll')); keepAll.type = 'button';
-  keepAll.onclick = () => { g.ids.forEach(id => { S.del.delete(id); S.manualOverrides.set(id, false); }); art.replaceWith(groupCard(g, idx)); renderSimBar(); };
+  keepAll.onclick = () => { g.ids.forEach(id => { S.del.delete(id); S.manualOverrides.set(id, false); S.reviewedDel.add(id); }); art.replaceWith(groupCard(g, idx)); renderSimBar(); };
   head.append(left, keepAll);
   const tiles = el('div', 'tiles'); g.ids.forEach(id => tiles.append(tileFor(S.byId.get(id), g)));
   art.append(head, tiles); return art;
@@ -744,13 +793,14 @@ function renderSimMore() {
   const query = $('#simSearch').value.trim().toLocaleLowerCase();
   const groups = S.groups.filter(g => !query || g.ids.some(id => (S.byId.get(id)?.path || '').toLocaleLowerCase().includes(query)));
   const list = $('#simList'), end = Math.min(groups.length, S.shownGroups + 15);
-  for (let i = S.shownGroups; i < end; i++) list.append(groupCard(groups[i], S.groups.indexOf(groups[i])));
+  // Groups actually shown to the person count as reviewed; only those can go into an iOS delete list.
+  for (let i = S.shownGroups; i < end; i++) { list.append(groupCard(groups[i], S.groups.indexOf(groups[i]))); groups[i].ids.forEach(id => S.reviewedDel.add(id)); }
   S.shownGroups = end;
   const left = groups.length - end, more = $('#simMore'); more.hidden = left <= 0; more.textContent = t('more', { n: Math.min(15, left) });
 }
 function delStats() { let n = 0, bytes = 0; for (const id of S.del) { const it = S.byId.get(id); if (it && !it.gone) { n++; bytes += it.size || 0; } } return { n, bytes }; }
 function renderSimBar() {
-  $('#resetSuggestions').textContent = (S.lang === 'en' ? 'Reset to suggestions' : '重設為建議勾選') + ' (' + S.manualOverrides.size + ')';
+  $('#resetSuggestions').textContent = t('resetSuggestions', { n: S.manualOverrides.size });
   const { n, bytes } = delStats(), act = $('#simAct'), dir = S.source && S.source.type === 'dir';
   act.disabled = n === 0;
   act.textContent = n === 0 ? t('simActNone') : dir ? t('simAct', { n, f: folders().del }) + ' · ' + fmtBytes(bytes) : t('copyList', { n });
@@ -771,7 +821,7 @@ async function actSimilar() {
   if (!ids.length) return;
   if (S.source.type !== 'dir') {
     const grouped = new Map();
-    for (const id of ids) { const it = S.byId.get(id), date = new Date(it.dateTime || it.mtime || 0), key = $('#copyGrouping').value === 'path' ? (it.path.includes('/') ? it.path.slice(0, it.path.lastIndexOf('/')) : '根目錄') : (Number.isNaN(date.getTime()) ? '未知日期' : date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0')); if (!grouped.has(key)) grouped.set(key, []); grouped.get(key).push(it.name); }
+    for (const id of ids) { const it = S.byId.get(id), date = new Date(it.dateTime || it.mtime || 0), key = $('#copyGrouping').value === 'path' ? (it.path.includes('/') ? it.path.slice(0, it.path.lastIndexOf('/')) : t('rootFolder')) : (!(it.dateTime || it.mtime) || Number.isNaN(date.getTime()) ? t('unknownDate') : date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0')); if (!grouped.has(key)) grouped.set(key, []); grouped.get(key).push(it.name); }
     copyText([...grouped].sort((a, b) => a[0].localeCompare(b[0])).map(([key, names]) => key + '\n' + names.join('\n')).join('\n\n')); return;
   }
   const { n, bytes } = delStats(), body = [el('p', '', t('confirmSimBody', { n, s: fmtBytes(bytes), f: folders().del }))];
@@ -784,9 +834,9 @@ async function actSimilar() {
   let i = 0;
   for (const id of ids) {
     const it = S.byId.get(id); busy.set(t('moving', { i: ++i, n }), i / n);
-    try { await moveItem(it, [folders().del]); it.gone = true; S.stats.del++; } catch (e) { console.warn('move', it.path, e); S.stats.err++; }
+    try { await moveItem(it, [folders().del]); S.stats.del++; } catch (e) { console.warn('move', it.path, e); S.stats.err++; }
   }
-  busy.hide(); recordCloudOperation(cloudStart, 'dedup');
+  busy.hide(); await finishBatch(cloudStart, 'dedup');
   S.groups = S.groups.map(g => ({ ...g, ids: g.ids.filter(x => !S.byId.get(x).gone) })).filter(g => g.ids.length > 1);
   S.del = new Set();
   afterSimilar();
@@ -822,7 +872,7 @@ async function copyInto(file, dir, name) {
   if (check.size !== file.size) { try { await dir.removeEntry(name); } catch (e) { /* ignore */ } throw new Error('size'); }
   return nh;
 }
-function destinationParts(parts, it) { return $('#preservePaths').checked && (parts[0] === folders().del || parts[0] === folders().people || parts[0] === '分類' || parts[0] === '收藏') ? parts.concat(it.path.split('/').slice(0, -1)) : parts; }
+function destinationParts(parts, it) { const f = folders(); return $('#preservePaths').checked && [f.del, f.people, f.cat, f.fav].includes(parts[0]) ? parts.concat(it.path.split('/').slice(0, -1)) : parts; }
 /* Move one item into a folder under the chosen root. The original is removed only after the copy is verified. */
 async function moveItem(it, parts) {
   parts = destinationParts(parts, it).map(part => AlbumTimeline.sanitizeFolderSegment(part));
@@ -833,7 +883,9 @@ async function moveItem(it, parts) {
     const file = await it.handle.getFile(), nh = await copyInto(file, dir, name);
     await it.parent.removeEntry(it.name); it.handle = nh;
   }
-  it.parent = dir; it.name = name; it.path = parts.join('/') + '/' + name; it.file = null;
+  it.parent = dir; it.file = null;
+  // Only the delete folder takes an item out of the album; any other move just changes its path.
+  AlbumTimeline.applyMoveResult(it, parts, name, folders().del);
   S.log.push({ kind: 'move', it, from, fromPath: from.path, toPath: it.path, action: 'move', size: it.size || 0 });
   await persistUndo();
 }
@@ -843,14 +895,28 @@ async function copyItem(it, parts) {
   await copyInto(file, dir, name); S.log.push({ kind: 'copy', dir, name, fromPath: it.path, toPath: parts.join('/') + '/' + name, action: 'copy', size: file.size });
   await persistUndo();
 }
-async function persistUndo() {
+/* The undo log is rewritten at most every 25 moves or 2 s during a batch, and always once at the end (finishBatch). */
+let undoPending = 0, undoWrittenAt = 0;
+async function persistUndo(force = false) {
   if (!S.source || S.source.type !== 'dir' || !S.log.length) return;
+  if (!force && ++undoPending < 25 && Date.now() - undoWrittenAt < 2000) return;
+  undoPending = 0; undoWrittenAt = Date.now();
   await DB.put('app_state', 'undoDirHandle', S.source.root);
   await DB.put('app_state', 'lastUndo', { folderName: S.source.root.name, timestamp: Date.now(), opType: 'organize', log: S.log.map(({ fromPath, toPath, action, size }) => ({ fromPath, toPath, action, size })) });
 }
+/* Keep collection paths in step with moved files. */
+async function syncCollectionPaths(entries) {
+  const moved = entries.filter(e => e.action === 'move' && e.fromPath !== e.toPath); if (!moved.length) return;
+  const collections = await DB.get('app_state', 'collections') || [];
+  if (AlbumTimeline.remapCollectionPaths(collections, moved)) { await DB.put('app_state', 'collections', collections); extra.collections = collections; }
+}
+async function finishBatch(start, opType) {
+  try { await persistUndo(true); await syncCollectionPaths(S.log.slice(start)); } catch (e) { console.warn('finish batch', e); }
+  recordCloudOperation(start, opType);
+}
 async function undoSaved() {
   const saved = await DB.get('app_state', 'lastUndo'), root = await DB.get('app_state', 'undoDirHandle') || await DB.get('app_state', 'lastDirHandle');
-  if (!saved || !root) { toast('找不到上次的資料夾'); return; }
+  if (!saved || !root) { toast(t('noLastFolder')); return; }
   try {
     if (await root.queryPermission({ mode: 'readwrite' }) !== 'granted' && await root.requestPermission({ mode: 'readwrite' }) !== 'granted') { toast(t('needPerm')); return; }
     const getDir = async (parts, create) => { let d = root; for (const p of parts) d = await d.getDirectoryHandle(p, { create }); return d; };
@@ -882,9 +948,9 @@ async function undoSaved() {
     }
     if (restored.length) void window.AlbumCloud?.recordSession({ folderName: saved.folderName, opType: 'restore', summary: {}, entries: restored });
     if (sameRoot) S.log = S.log.filter(e => remaining.some(r => r.toPath === e.toPath && r.action === e.action));
-    toast(t('undone', { n: count }) + (remaining.length ? '；' + remaining.length + ' 筆未復原' : ''));
+    toast(t('undone', { n: count }) + (remaining.length ? t('notRestored', { n: remaining.length }) : ''));
     await refreshHome();
-  } catch (e) { console.warn(e); toast('無法復原上次搬移'); }
+  } catch (e) { console.warn(e); toast(t('undoFail')); }
 }
 async function undoAll() {
   await undoSaved();
@@ -893,7 +959,7 @@ async function undoAll() {
   await buildGroups(); buildClusters(); renderDone();
 }
 
-function monthOf(it) { const d = new Date(it.dateTime || it.mtime || 0); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function monthOf(it) { const ts = it.dateTime || it.mtime; if (!ts) return AlbumTimeline.undatedLabel(S.lang); const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
 function qualityFlags(it) { return { blur: it.sharp < 80, dark: it.luminance < 45, screenshot: /screenshot|screen_shot|截圖|螢幕擷取/i.test(it.path) }; }
 function renderOrganize() {
   const tab = S.orgTab || 'date', filter = S.orgFilter || 'all', list = $('#orgList'); list.replaceChildren();
@@ -910,20 +976,21 @@ function renderOrganize() {
     const row = el('div', 'krow'), checkbox = el('input'), button = el('button', 'thumb'), canvas = cv(96, 96);
     checkbox.type = 'checkbox'; checkbox.className = 'orgCheck'; checkbox.value = it.id; canvas.dataset.id = it.id; button.type = 'button'; button.append(canvas); watchThumb(canvas);
     button.onclick = () => { lbIds = items.map(x => x.id); openLightbox(it.id, lbIds); };
-    const flags = qualityFlags(it), details = tab === 'quality' ? Object.entries(flags).filter(([, v]) => v).map(([k]) => ({ blur: '模糊', dark: '過暗', screenshot: '截圖' })[k]).join(' / ') : fmtBytes(it.size) + (it.dur ? ' · ' + fmtDur(it.dur) : '');
+    const flags = qualityFlags(it), details = tab === 'quality' ? Object.entries(flags).filter(([, v]) => v).map(([k]) => t({ blur: 'qBlur', dark: 'qDark', screenshot: 'qShot' }[k])).join(' / ') : fmtBytes(it.size) + (it.dur ? ' · ' + fmtDur(it.dur) : '');
     row.append(checkbox, button, el('span', '', it.path + ' · ' + details)); list.append(row);
   }
-  if (!items.length) list.append(el('p', '', '沒有符合的項目。'));
+  if (!items.length) list.append(el('p', '', t('noMatch')));
 }
 async function moveOrganization() {
   const items = $$('.orgCheck:checked').map(c => S.byId.get(+c.value)), tab = S.orgTab || 'date'; if (!items.length) return;
   if (S.source.type !== 'dir') { copyText(items.map(it => it.path).join('\n')); return; }
-  if (!await ask({ title: '確認搬移', body: '將搬移 ' + items.length + ' 個項目。' })) return;
+  const target = tab === 'date' ? folders().month : folders().del;
+  if (!await ask({ title: t('confirmSimTitle'), body: t('moveConfirm', { n: items.length, f: target }) })) return;
   if (!await ensureWrite()) { toast(t('needPerm')); return; }
   const cloudStart = S.log.length;
   busy.show(t('moving', { i: 0, n: items.length })); let i = 0;
-  for (const it of items) { busy.set(t('moving', { i: ++i, n: items.length }), i / items.length); try { await moveItem(it, tab === 'date' ? ['依年月', monthOf(it)] : [folders().del]); it.gone = true; if (tab !== 'date') S.stats.del++; } catch (e) { console.warn('move', e); S.stats.err++; } }
-  busy.hide(); recordCloudOperation(cloudStart, 'exif'); await buildGroups(); renderOrganize();
+  for (const it of items) { busy.set(t('moving', { i: ++i, n: items.length }), i / items.length); try { await moveItem(it, tab === 'date' ? [folders().month, monthOf(it)] : [folders().del]); if (tab !== 'date') S.stats.del++; } catch (e) { console.warn('move', e); S.stats.err++; } }
+  busy.hide(); await finishBatch(cloudStart, 'exif'); await buildGroups(); renderOrganize();
 }
 
 /* ---------- people ---------- */
@@ -969,9 +1036,9 @@ function recenterCluster(c) {
 }
 async function chooseCluster(source) {
   const others = S.clusters.filter(c => c !== source && c.fids.length);
-  if (!others.length) { toast('沒有其他人物可選'); return null; }
-  const select = el('select'); for (const c of others) { const option = el('option', '', (c.name || '人物 ' + (c.cid + 1)) + '（' + photosOf(c).size + '）'); option.value = c.cid; select.append(option); }
-  return await ask({ title: '選擇目標人物', body: select }) ? others.find(c => String(c.cid) === select.value) : null;
+  if (!others.length) { toast(t('noOtherPeople')); return null; }
+  const select = el('select'); for (const c of others) { const option = el('option', '', (c.name || t('personN', { n: c.cid + 1 })) + ' (' + photosOf(c).size + ')'); option.value = c.cid; select.append(option); }
+  return await ask({ title: t('chooseTarget'), body: select }) ? others.find(c => String(c.cid) === select.value) : null;
 }
 function transferFaces(source, target, ids) {
   source.fids = source.fids.filter(id => !ids.includes(id)); target.fids.push(...ids);
@@ -989,13 +1056,13 @@ function clusterCard(c) {
   inp.oninput = () => { c.name = inp.value; c.auto = false; chip.hidden = true; renderPplBar(); };
   nameBox.append(lab, inp);
   const tog = el('button', 'link', c.open ? t('hide') : t('check')); tog.type = 'button'; meta.append(tog);
-  const merge = el('button', 'link', '合併人物'); merge.type = 'button';
-  merge.onclick = async () => { const target = await chooseCluster(c); if (target) transferFaces(c, target, c.fids.slice()); }; meta.append(merge);
-  const collectCluster = el('button', 'link', '加入收藏夾'); collectCluster.type = 'button'; collectCluster.onclick = () => addCollection([...photosOf(c)].map(id => S.byId.get(id))); meta.append(collectCluster);
+  const merge = el('button', 'link', t('mergePeople')); merge.type = 'button';
+  merge.onclick = async () => { const target = await chooseCluster(c); if (!target) return; if (!cleanName(target.name) && cleanName(c.name)) { target.name = c.name; target.auto = c.auto; } transferFaces(c, target, c.fids.slice()); }; meta.append(merge);
+  const collectCluster = el('button', 'link', t('collect')); collectCluster.type = 'button'; collectCluster.onclick = () => addCollection([...photosOf(c)].map(id => S.byId.get(id))); meta.append(collectCluster);
   const virtual = el('button','btn',t('viewPerson')), copyPerson=el('button','btn primary',t('copyPerson')); virtual.type=copyPerson.type='button';
   const album=el('div'); album.hidden=true;
   virtual.onclick=()=>{album.hidden=!album.hidden;if(!album.hidden){const items=[...photosOf(c)].map(id=>S.byId.get(id)).sort((a,b)=>AlbumTimeline.getPhotoTimestamp(b)-AlbumTimeline.getPhotoTimestamp(a));album.replaceChildren(timelineGrid(items));}};
-  copyPerson.onclick=()=>copyTimelineItems([...photosOf(c)].map(id=>S.byId.get(id)),['人物',c.name||t('unnamed')]); meta.append(virtual,copyPerson);
+  copyPerson.onclick=()=>copyTimelineItems([...photosOf(c)].map(id=>S.byId.get(id)),[folders().people,cleanName(c.name)||t('unnamed')]); meta.append(virtual,copyPerson);
   const all = el('div', 'fzs'); all.hidden = !c.open;
   const fill = () => {
     all.replaceChildren();
@@ -1005,11 +1072,11 @@ function clusterCard(c) {
       const l = el('label'), ck = el('input'); ck.type = 'checkbox'; ck.id = 'fz-' + fid; ck.checked = !f.off; l.htmlFor = ck.id;
       ck.onchange = () => { f.off = !ck.checked; cell.className = 'fz' + (f.off ? ' off' : ''); meta.firstChild.textContent = t('inPhotos', { n: photosOf(c).size }); renderPplBar(); };
       l.append(ck, el('span', '', t('belongs')));
-      const split = el('button', 'link', '拆出'), move = el('button', 'link', '移至'); split.type = move.type = 'button';
+      const split = el('button', 'link', t('split')), move = el('button', 'link', t('moveTo')); split.type = move.type = 'button';
       split.onclick = () => { if (c.fids.length < 2) return; const target = { cid: Math.max(-1, ...S.clusters.map(x => x.cid)) + 1, fids: [], mean: null, name: '', auto: false, open: true }; S.clusters.push(target); transferFaces(c, target, [fid]); };
       move.onclick = async () => { const target = await chooseCluster(c); if (target) transferFaces(c, target, [fid]); };
-      const search = el('button', 'link', '搜這張臉'); search.type = 'button'; search.onclick = async () => { go('search'); await setQuery(await getFile(S.byId.get(f.itemId))); const i = extra.query?.faces.findIndex(x => AlbumLensoSearch.cosine(x.desc, f.desc) > .7); if (i >= 0) { extra.query.faceIndex = i; renderQueryFaces(); renderSearch(); } };
-      const collect = el('button', 'link', '加入收藏夾'); collect.type = 'button'; collect.onclick = () => addCollection([S.byId.get(f.itemId)]);
+      const search = el('button', 'link', t('searchFace')); search.type = 'button'; search.onclick = async () => { go('search'); await setQuery(await getFile(S.byId.get(f.itemId))); const i = extra.query?.faces.findIndex(x => AlbumLensoSearch.cosine(x.desc, f.desc) > .7); if (i >= 0) { extra.query.faceIndex = i; renderQueryFaces(); renderSearch(); } };
+      const collect = el('button', 'link', t('collect')); collect.type = 'button'; collect.onclick = () => addCollection([S.byId.get(f.itemId)]);
       cell.append(b, l, split, move, search, collect); all.append(cell);
     }
   };
@@ -1017,12 +1084,14 @@ function clusterCard(c) {
   tog.onclick = () => { c.open = !c.open; tog.textContent = c.open ? t('hide') : t('check'); all.hidden = !c.open; if (c.open) fill(); };
   art.append(row, nameBox, meta, album, all); return art;
 }
+/* Items already moved into a people folder stay in the album but are not planned again. */
+function filedUnder(it, top, moved) { return it.path.split('/')[0] === top && moved.has(it); }
 /* What would move where, from the names typed so far. */
 function peoplePlan() {
-  const byItem = new Map();
+  const byItem = new Map(), moved = new Set(S.log.map(e => e.it).filter(Boolean));
   for (const c of S.clusters) {
     const name = cleanName(c.name); if (!name) continue;
-    for (const fid of c.fids) { const f = S.faces[fid], it = S.byId.get(f.itemId); if (f.off || it.gone) continue; if (!byItem.has(it.id)) byItem.set(it.id, new Map()); const m = byItem.get(it.id); m.set(name, Math.max(m.get(name) || 0, f.area)); }
+    for (const fid of c.fids) { const f = S.faces[fid], it = S.byId.get(f.itemId); if (f.off || it.gone || filedUnder(it, folders().people, moved)) continue; if (!byItem.has(it.id)) byItem.set(it.id, new Map()); const m = byItem.get(it.id); m.set(name, Math.max(m.get(name) || 0, f.area)); }
   }
   const moves = [], copies = [], perFolder = new Map(), P = folders().people, bump = k => perFolder.set(k, (perFolder.get(k) || 0) + 1);
   for (const [id, m] of byItem) {
@@ -1078,35 +1147,35 @@ async function actPeople() {
   const cloudStart = S.log.length;
   const total = plan.moves.length + plan.copies.length; let i = 0; busy.show(t('moving', { i: 0, n: total }));
   for (const cp of plan.copies) { busy.set(t('moving', { i: ++i, n: total }), i / total); try { await copyItem(S.byId.get(cp.id), cp.parts); S.stats.copies++; } catch (e) { console.warn('copy', e); S.stats.err++; } }
-  for (const mv of plan.moves) { busy.set(t('moving', { i: ++i, n: total }), i / total); const it = S.byId.get(mv.id); try { await moveItem(it, mv.parts); it.gone = true; S.stats.ppl++; } catch (e) { console.warn('move', it.path, e); S.stats.err++; } }
-  busy.hide(); recordCloudOperation(cloudStart, 'faces'); await rememberPeople(true); go('done');
+  for (const mv of plan.moves) { busy.set(t('moving', { i: ++i, n: total }), i / total); const it = S.byId.get(mv.id); try { await moveItem(it, mv.parts); S.stats.ppl++; } catch (e) { console.warn('move', it.path, e); S.stats.err++; } }
+  busy.hide(); await finishBatch(cloudStart, 'faces'); await rememberPeople(true); go('done');
 }
 
 /* ---------- remembered people ---------- */
 function renderKnownCount() { $('#knownCount').textContent = t('known', { n: S.known.length }); $('#knownBtn').hidden = false; }
 async function importReference(name, files, progress) {
-  name = cleanName(name); if (!name) throw new Error('請輸入人物名稱');
+  name = cleanName(name); if (!name) throw new Error(t('needPersonName'));
   const faces = [];
   let index = 0;
   for (const file of files.slice(0, 5)) {
-    progress.textContent = '正在分析 ' + name + '（' + (++index) + '／' + Math.min(files.length, 5) + '）';
+    progress.textContent = t('analyzingRef', { name, i: ++index, n: Math.min(files.length, 5) });
     let image;
     try { image = await decode(file, 1280, await readDims(file)); const found = await AlbumInsightFace.detect(image); if (found.length) faces.push(found.sort((a, b) => b.area - a.area)[0]); }
     catch (e) { console.warn('reference photo', e); }
     finally { if (image?.close) image.close(); }
   }
-  if (!faces.length) throw new Error(name + '：找不到清晰的人臉');
+  if (!faces.length) throw new Error(t('noClearFace', { name }));
   const mean = new Float32Array(512); for (const face of faces) for (let i = 0; i < mean.length; i++) mean[i] += face.desc[i];
-  const norm = Math.hypot(...mean); if (!norm) throw new Error('無法建立人物向量');
+  const norm = Math.hypot(...mean); if (!norm) throw new Error(t('noVector'));
   for (let i = 0; i < mean.length; i++) mean[i] /= norm;
   await DB.put('people', name, { name, mean, engine: 'insightface', dim: 512, n: faces.length, thumb: faces[0].thumb, at: Date.now() });
 }
 async function manageKnown() {
-  const box = el('div'), imports = el('div'), heading = el('h3', '', '匯入基準照'), name = el('input'), single = el('input'), folder = el('input'), status = el('p');
-  name.placeholder = '人物名稱'; name.setAttribute('aria-label', '人物名稱'); single.type = folder.type = 'file'; single.accept = folder.accept = 'image/*'; folder.multiple = true; folder.setAttribute('webkitdirectory', '');
-  const one = el('button', 'btn', '單張匯入'), batch = el('button', 'btn', '資料夾批次匯入（人名／照片）'); one.type = batch.type = 'button';
-  const run = async groups => { one.disabled = batch.disabled = true; try { let count = 0; for (const [person, files] of groups) { try { await importReference(person, files, status); count++; } catch (e) { status.textContent = e.message; await new Promise(resolve => setTimeout(resolve, 500)); } } await loadKnown(); draw(); status.textContent = '已匯入 ' + count + ' 位人物'; } finally { one.disabled = batch.disabled = false; } };
-  one.onclick = () => { if (!single.files.length || !cleanName(name.value)) { status.textContent = '請選擇照片並輸入人物名稱'; return; } run([[name.value, [...single.files]]]); };
+  const box = el('div'), imports = el('div'), heading = el('h3', '', t('importRef')), name = el('input'), single = el('input'), folder = el('input'), status = el('p');
+  name.placeholder = t('personName'); name.setAttribute('aria-label', t('personName')); single.setAttribute('aria-label', t('importOne')); folder.setAttribute('aria-label', t('importBatch')); single.type = folder.type = 'file'; single.accept = folder.accept = 'image/*'; folder.multiple = true; folder.setAttribute('webkitdirectory', '');
+  const one = el('button', 'btn', t('importOne')), batch = el('button', 'btn', t('importBatch')); one.type = batch.type = 'button';
+  const run = async groups => { one.disabled = batch.disabled = true; try { let count = 0; for (const [person, files] of groups) { try { await importReference(person, files, status); count++; } catch (e) { status.textContent = e.message; await new Promise(resolve => setTimeout(resolve, 500)); } } await loadKnown(); draw(); status.textContent = t('importedN', { n: count }); } finally { one.disabled = batch.disabled = false; } };
+  one.onclick = () => { if (!single.files.length || !cleanName(name.value)) { status.textContent = t('pickPhotoName'); return; } run([[name.value, [...single.files]]]); };
   batch.onclick = async () => {
     const groups = new Map();
     try {
@@ -1117,8 +1186,8 @@ async function manageKnown() {
           if (files.length) groups.set(person, files);
         }
       } else for (const file of folder.files) { const parts = file.webkitRelativePath.split('/'); if (parts.length < 3) continue; const person = parts[1]; if (!groups.has(person)) groups.set(person, []); groups.get(person).push(file); }
-      if (!groups.size) { status.textContent = '請選擇包含人物子資料夾的資料夾'; return; } await run(groups);
-    } catch (e) { if (e.name !== 'AbortError') status.textContent = '無法讀取資料夾'; }
+      if (!groups.size) { status.textContent = t('pickPeopleFolder'); return; } await run(groups);
+    } catch (e) { if (e.name !== 'AbortError') status.textContent = t('readFolderFail'); }
   };
   folder.hidden = !!window.showDirectoryPicker;
   imports.append(heading, name, single, one, folder, batch, status);
@@ -1127,11 +1196,11 @@ async function manageKnown() {
     list.replaceChildren();
     if (!S.known.length) { list.append(el('p', '', t('knownEmpty'))); return; }
     for (const p of S.known) {
-      const r = el('div', 'krow'), b = el('button', 'link', t('forget')), input = el('input'), save = el('button', 'link', '儲存');
+      const r = el('div', 'krow'), b = el('button', 'link', t('forget')), input = el('input'), save = el('button', 'link', t('save'));
       if (p.thumb) { const img = el('img'); img.src = p.thumb; img.alt = ''; img.width = img.height = 96; r.append(img); }
-      input.value = p.name; input.setAttribute('aria-label', '人物名稱');
+      input.value = p.name; input.setAttribute('aria-label', t('personName'));
       b.type = save.type = 'button'; b.onclick = async () => { await DB.del('people', p.name); await loadKnown(); draw(); };
-      save.onclick = async () => { const name = cleanName(input.value); if (!name || (name !== p.name && S.known.some(x => x.name === name))) { toast('名稱空白或已存在'); return; } if (name !== p.name) { await DB.put('people', name, { ...p, name }); await DB.del('people', p.name); } await loadKnown(); draw(); };
+      save.onclick = async () => { const name = cleanName(input.value); if (!name || (name !== p.name && S.known.some(x => x.name === name))) { toast(t('nameTaken')); return; } if (name !== p.name) { await DB.put('people', name, { ...p, name }); await DB.del('people', p.name); } await loadKnown(); draw(); };
       r.append(input, save, b); list.append(r);
     }
     const all = el('button', 'btn', t('forgetAll')); all.type = 'button'; all.style.marginTop = '10px'; all.onclick = async () => { await DB.clear('people'); await loadKnown(); draw(); }; list.append(all);
@@ -1143,7 +1212,8 @@ async function exportReport(format) {
   const saved = await DB.get('app_state', 'lastUndo');
   const entries = S.log.length ? S.log : (saved ? saved.log : []);
   const quote = value => { let text = String(value == null ? '' : value); if (/^[\s]*[=+@-]/.test(text)) text = "'" + text; return '"' + text.replace(/"/g, '""') + '"'; };
-  const contents = format === 'csv' ? '\ufeff' + [['原路徑', '新路徑', '動作', '大小'], ...entries.map(e => [e.fromPath, e.toPath, e.action, e.size])].map(row => row.map(quote).join(',')).join('\r\n') : '# 整理統計報告\n\n- 資料夾：' + (S.source?.root?.name || saved?.folderName || '') + '\n- 搬移：' + entries.filter(e => e.action === 'move').length + '\n- 複製：' + entries.filter(e => e.action === 'copy').length + '\n- 失敗：' + S.stats.err + '\n- 總大小：' + fmtBytes(entries.reduce((n, e) => n + (e.size || 0), 0)) + '\n';
+  const colon = S.lang === 'en' ? ': ' : '：', md = (key, value) => '- ' + t(key) + colon + value + '\n';
+  const contents = format === 'csv' ? '\ufeff' + [t('csvHead').split('|'), ...entries.map(e => [e.fromPath, e.toPath, e.action, e.size])].map(row => row.map(quote).join(',')).join('\r\n') : '# ' + t('mdTitle') + '\n\n' + md('mdFolder', S.source?.root?.name || saved?.folderName || '') + md('mdMoved', entries.filter(e => e.action === 'move').length) + md('mdCopied', entries.filter(e => e.action === 'copy').length) + md('mdFailed', S.stats.err) + md('mdSize', fmtBytes(entries.reduce((n, e) => n + (e.size || 0), 0)));
   const url = URL.createObjectURL(new Blob([contents], { type: format === 'csv' ? 'text/csv;charset=utf-8' : 'text/markdown;charset=utf-8' }));
   const link = el('a'); link.href = url; link.download = 'photo-tidy.' + (format === 'csv' ? 'csv' : 'md'); link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -1163,10 +1233,12 @@ function renderDone() {
 /* Local categories, reverse search and collections. */
 const extra = { category: null, running: false, query: null, searchTab: 'people', collections: [] };
 const selectedIn = selector => $$(selector + ' input[type=checkbox]:checked').map(x => S.byId.get(+x.value)).filter(Boolean);
-function mediaTile(it, selector) {
-  const fig = el('figure', 'tile'), canvas = cv(264, 264), label = el('label'), check = el('input');
-  canvas.dataset.id = it.id; watchThumb(canvas); canvas.onclick = () => openLightbox(it.id, S.items.filter(x => !x.gone && (!extra.category || (x.categories || []).includes(extra.category))).map(x => x.id)); check.type = 'checkbox'; check.value = it.id;
-  label.append(check, document.createTextNode(' ' + it.name)); fig.append(canvas, label, el('div', 'fname', it.path));
+const catLabel = key => AlbumSmartCategories.label(key, S.lang);
+function mediaTile(it, contextIds) {
+  const fig = el('figure', 'tile'), open = el('button', 'thumb'), canvas = cv(264, 264), label = el('label'), check = el('input');
+  open.type = 'button'; open.setAttribute('aria-label', it.name); open.append(canvas);
+  canvas.dataset.id = it.id; watchThumb(canvas); open.onclick = () => openLightbox(it.id, contextIds || [it.id]); check.type = 'checkbox'; check.value = it.id;
+  label.append(check, document.createTextNode(' ' + it.name)); fig.append(open, label, el('div', 'fname', it.path));
   return fig;
 }
 async function classifyMissing(force = false) {
@@ -1182,64 +1254,65 @@ async function classifyMissing(force = false) {
       const result = await AlbumSmartCategories.classify(image, it); if (image.close) image.close();
       Object.assign(it, result); const cached = await DB.get('cache', it.cacheKey) || {}; await DB.put('cache', it.cacheKey, { ...cached, categories: it.categories, sceneVec: it.sceneVec });
     } catch (e) { errors++; console.warn('category', e); }
-    $('#categoryProgress').value = i + 1; $('#categoryStatus').textContent = '分類中 ' + (i + 1) + ' / ' + list.length;
+    $('#categoryProgress').value = i + 1; $('#categoryStatus').textContent = t('classifying', { i: i + 1, n: list.length });
   }
-  $('#categoryStatus').textContent = errors ? '分類完成，' + errors + ' 個項目無法分析' : '分類完成'; extra.running = false; renderCategories(); if (S.step === 'search') renderSearch();
+  $('#categoryStatus').textContent = errors ? t('classifiedErr', { n: errors }) : t('classified'); extra.running = false; renderCategories(); if (S.step === 'search') renderSearch();
 }
 function renderCategories() {
   const grid = $('#categoryGrid'); grid.replaceChildren(); const groups = new Map();
   for (const it of S.items.filter(x => !x.gone)) for (const key of it.categories || []) { if (!groups.has(key)) groups.set(key, []); groups.get(key).push(it); }
-  for (const key of Object.keys(AlbumSmartCategories.labels)) { const items = groups.get(key) || [];
+  for (const key of AlbumSmartCategories.keys) { const items = groups.get(key) || [];
     const card = el('button', 'cat-card'), canvas = cv(264,264); card.type = 'button'; if (items.length) { canvas.dataset.id = items[0].id; watchThumb(canvas); }
-    card.append(canvas, el('span', '', AlbumSmartCategories.labels[key] || key), el('span', '', items.length + ' 個項目')); card.onclick = () => { extra.category = key; renderCategoryItems(); }; grid.append(card);
+    card.append(canvas, el('span', '', catLabel(key)), el('span', '', t('itemsN', { n: items.length }))); card.onclick = () => { extra.category = key; renderCategoryItems(); }; grid.append(card);
   }
-  const select = $('#searchCategory'), value = select.value; select.replaceChildren(new Option('全部', ''));
-  for (const key of groups.keys()) select.append(new Option(AlbumSmartCategories.labels[key] || key, key)); select.value = value;
+  const select = $('#searchCategory'), value = select.value; select.replaceChildren(new Option(t('all'), ''));
+  for (const key of groups.keys()) select.append(new Option(catLabel(key), key)); select.value = value;
   renderCategoryItems();
 }
 function renderCategoryItems() {
   const root = $('#categoryItems'); root.replaceChildren(); if (!extra.category) return;
   const items = S.items.filter(it => !it.gone && (it.categories || []).includes(extra.category)).sort((a,b)=>AlbumTimeline.getPhotoTimestamp(b)-AlbumTimeline.getPhotoTimestamp(a));
-  root.append(el('h3', '', AlbumSmartCategories.labels[extra.category] || extra.category));
-  const controls = el('div', 'new-controls'), copy = el('button','btn primary',t('copyCategory')), all = el('button','btn','全選'), collect = el('button','btn','加入收藏夾'), move = el('button','btn','搬進 分類/' + (AlbumSmartCategories.labels[extra.category] || extra.category)), tiles = el('div','tiles');
-  for (const b of [copy,all,collect,move]) b.type = 'button'; copy.onclick = () => copyTimelineItems(selectedIn('#categoryItems').length ? selectedIn('#categoryItems') : items,['分類',AlbumSmartCategories.labels[extra.category] || extra.category]); all.onclick = () => tiles.querySelectorAll('input').forEach(c => c.checked = true);
-  collect.onclick = () => addCollection(selectedIn('#categoryItems')); move.onclick = () => batchMove(selectedIn('#categoryItems'), ['分類', cleanName(AlbumSmartCategories.labels[extra.category] || extra.category)]);
-  items.forEach(it => tiles.append(mediaTile(it))); controls.append(copy,all,collect,move); root.append(controls,tiles);
+  const label = catLabel(extra.category), parts = [folders().cat, cleanName(label)], ids = items.map(it => it.id);
+  root.append(el('h3', '', label));
+  const controls = el('div', 'new-controls'), copy = el('button','btn primary',t('copyCategory')), all = el('button','btn',t('selectAll')), collect = el('button','btn',t('collect')), move = el('button','btn',t('moveInto', { f: parts.join('/') })), tiles = el('div','tiles');
+  for (const b of [copy,all,collect,move]) b.type = 'button'; copy.onclick = () => copyTimelineItems(selectedIn('#categoryItems').length ? selectedIn('#categoryItems') : items, parts); all.onclick = () => tiles.querySelectorAll('input').forEach(c => c.checked = true);
+  collect.onclick = () => addCollection(selectedIn('#categoryItems')); move.onclick = () => batchMove(selectedIn('#categoryItems'), parts);
+  items.forEach(it => tiles.append(mediaTile(it, ids))); controls.append(copy,all,collect,move); root.append(controls,tiles);
 }
 async function batchMove(items, parts) {
-  items = items.filter(it => !it.gone); if (!items.length) { toast('請先選取項目'); return; }
-  if (S.source?.type !== 'dir') { toast('請先選取可寫入的資料夾'); return; }
-  if (!await ask({ title:'確認搬移', body:'將 ' + items.length + ' 個項目搬進 ' + parts.join('/') + '？' })) return;
+  items = items.filter(it => !it.gone); if (!items.length) { toast(t('selectFirst')); return; }
+  if (S.source?.type !== 'dir') { toast(t('needFolder')); return; }
+  if (!await ask({ title: t('confirmSimTitle'), body: t('moveConfirm', { n: items.length, f: parts.join('/') }) })) return;
   if (!await ensureWrite()) { toast(t('needPerm')); return; }
-  extra.collections = await DB.get('app_state', 'collections') || [];
   const cloudStart = S.log.length;
-  let failed = 0; busy.show('正在搬移');
-  for (const [i,it] of items.entries()) { busy.set('正在搬移 ' + (i+1) + ' / ' + items.length, (i+1)/items.length); const old = it.path; try { await moveItem(it, parts); it.gone = true; for (const c of extra.collections) c.paths = c.paths.map(p => p === old ? it.path : p); } catch(e) { failed++; console.warn('move',e); } }
-  await saveCollections(); busy.hide(); recordCloudOperation(cloudStart, 'manual'); toast(failed ? '搬移完成，失敗 ' + failed + ' 項' : '搬移完成，可復原'); render();
+  let failed = 0; busy.show(t('moving', { i: 0, n: items.length }));
+  for (const [i,it] of items.entries()) { busy.set(t('moving', { i: i + 1, n: items.length }), (i+1)/items.length); try { await moveItem(it, parts); } catch(e) { failed++; console.warn('move',e); } }
+  busy.hide(); await finishBatch(cloudStart, 'manual'); toast(failed ? t('moveDoneFail', { n: failed }) : t('moveDone')); render();
 }
 async function saveCollections() { await DB.put('app_state','collections',extra.collections); }
 async function addCollection(items) {
-  if (!items.length) { toast('請先選取項目'); return; } extra.collections = await DB.get('app_state','collections') || [];
-  if (!extra.collections.length) { toast('請先建立收藏夾'); $('#collectionsDlg').showModal(); renderCollections(); return; }
+  if (!items.length) { toast(t('selectFirst')); return; } extra.collections = await DB.get('app_state','collections') || [];
+  if (!extra.collections.length) { toast(t('needCollection')); $('#collectionsDlg').showModal(); renderCollections(); return; }
   const select = el('select'); extra.collections.forEach((c,i) => select.append(new Option(c.name, String(i))));
-  if (!await ask({title:'加入收藏夾',body:select})) return;
-  const c = extra.collections[+select.value]; c.paths = [...new Set(c.paths.concat(items.map(it => it.path)))]; await saveCollections(); toast('已加入收藏夾');
+  select.setAttribute('aria-label', t('collections'));
+  if (!await ask({title:t('collect'),body:select})) return;
+  const c = extra.collections[+select.value]; c.paths = [...new Set(c.paths.concat(items.map(it => it.path)))]; await saveCollections(); toast(t('added'));
 }
 function renderCollections() {
   const root = $('#collectionsList'); root.replaceChildren();
   for (const c of extra.collections) {
     const row = el('div','grp'), title = el('h4','',c.name + '（' + c.paths.length + '）'), actions = el('div','new-controls'); row.append(title,actions);
     const button = (name, fn) => { const b = el('button','btn',name); b.type='button'; b.onclick=fn; actions.append(b); };
-    button('查看',() => { let list = row.querySelector('.collection-items'); if (list) { list.remove(); return; } list=el('div','collection-items'); c.paths.forEach(p => list.append(el('p','',p))); row.append(list); });
-    button('重新命名',async () => { const input=el('input'); input.value=c.name; if (await ask({title:'重新命名',body:input})) { const name=cleanName(input.value); if (!name || extra.collections.some(x=>x!==c && x.name===name)) { toast('名稱空白或已存在'); return; } c.name=name; await saveCollections(); renderCollections(); } });
-    button('刪除',async () => { if (await ask({title:'刪除收藏夾',body:'確定刪除「'+c.name+'」？照片不會刪除。'})) { extra.collections=extra.collections.filter(x=>x!==c); await saveCollections(); renderCollections(); } });
-    button('匯出 CSV',() => { const quote=v => { let s=String(v); if (/^[\s]*[=+@-]/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'; }; const url=URL.createObjectURL(new Blob(['\ufeff'+['路徑',...c.paths].map(quote).join('\r\n')],{type:'text/csv;charset=utf-8'})); const a=el('a'); a.href=url; a.download=cleanName(c.name)+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); });
-    button('搬進收藏夾',async () => { const items=S.items.filter(it=>!it.gone && c.paths.includes(it.path)); $('#collectionsDlg').close(); await batchMove(items,['收藏',cleanName(c.name)]); }); root.append(row);
+    button(t('view'),() => { let list = row.querySelector('.collection-items'); if (list) { list.remove(); return; } list=el('div','collection-items'); c.paths.forEach(p => list.append(el('p','',p))); row.append(list); });
+    button(t('rename'),async () => { const input=el('input'); input.value=c.name; input.setAttribute('aria-label', t('collectionName')); if (await ask({title:t('rename'),body:input})) { const name=cleanName(input.value); if (!name || extra.collections.some(x=>x!==c && x.name===name)) { toast(t('nameTaken')); return; } c.name=name; await saveCollections(); renderCollections(); } });
+    button(t('del'),async () => { if (await ask({title:t('deleteCollection'),body:t('deleteCollectionBody',{f:c.name}),okText:t('del')})) { extra.collections=extra.collections.filter(x=>x!==c); await saveCollections(); renderCollections(); } });
+    button(t('exportCsvShort'),() => { const quote=v => { let s=String(v); if (/^[\s]*[=+@-]/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'; }; const url=URL.createObjectURL(new Blob(['\ufeff'+[t('csvPath'),...c.paths].map(quote).join('\r\n')],{type:'text/csv;charset=utf-8'})); const a=el('a'); a.href=url; a.download=cleanName(c.name)+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); });
+    button(t('moveIntoCollection'),async () => { const items=S.items.filter(it=>!it.gone && c.paths.includes(it.path)); $('#collectionsDlg').close(); await batchMove(items,[folders().fav,cleanName(c.name)]); }); root.append(row);
   }
 }
 async function setQuery(file, faceIndex = 0) {
-  if (!file || !file.type.startsWith('image/')) { toast('請選擇圖片'); return; }
-  $('#searchStatus').textContent='正在分析查詢圖片…';
+  if (!file || !file.type.startsWith('image/')) { toast(t('pickImage')); return; }
+  $('#searchStatus').textContent=t('queryAnalyzing');
   try {
     const image=await decode(file,1280,await readDims(file)), q={ file, faces:[], faceIndex, exif:/\.jpe?g$/i.test(file.name)?await readExif(file):{} };
     intoWork(image,image.width,image.height); await fingerprintAsync(q);
@@ -1248,16 +1321,16 @@ async function setQuery(file, faceIndex = 0) {
     if (image.close) image.close(); extra.query=q;
     if (extra.previewUrl) URL.revokeObjectURL(extra.previewUrl); extra.previewUrl=URL.createObjectURL(file); $('#queryPreview').src=extra.previewUrl; $('#queryPreview').hidden=false;
     renderQueryFaces(); renderSearch();
-  } catch(e) { console.warn('query',e); $('#searchStatus').textContent='無法讀取查詢圖片'; }
+  } catch(e) { console.warn('query',e); $('#searchStatus').textContent=t('queryFail'); }
 }
 function renderQueryFaces() {
   const q=extra.query, root=$('#queryFaces'); root.replaceChildren(); if (!q) return;
-  q.faces.forEach((face,i) => { const b=el('button'), img=el('img'); b.type='button'; b.setAttribute('aria-label','選擇人臉 '+(i+1)); b.setAttribute('aria-pressed',String(i===q.faceIndex)); img.src=face.thumb; img.alt=''; b.append(img); b.onclick=()=>{q.faceIndex=i;renderQueryFaces();renderSearch();}; root.append(b); });
-  const f=q.faces[q.faceIndex]; $('#queryHint').textContent=!f || f.score<.65 || f.size<48 ? '臉部較小或偏模糊，建議換一張正面清晰照' : '';
+  q.faces.forEach((face,i) => { const b=el('button'), img=el('img'); b.type='button'; b.setAttribute('aria-label',t('chooseFace',{n:i+1})); b.setAttribute('aria-pressed',String(i===q.faceIndex)); img.src=face.thumb; img.alt=''; b.append(img); b.onclick=()=>{q.faceIndex=i;renderQueryFaces();renderSearch();}; root.append(b); });
+  const f=q.faces[q.faceIndex]; $('#queryHint').textContent=!f || f.score<.65 || f.size<48 ? t('faceHint') : '';
 }
 function renderSearch() {
   const q=extra.query, root=$('#searchResults'); root.replaceChildren(); $$('#searchTabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.search===extra.searchTab)));
-  $('#thresholdValue').textContent=Math.round(+$('#searchThreshold').value*100)+'% 相似度'; if (!q) { $('#searchStatus').textContent='請選擇查詢圖片'; return; }
+  $('#thresholdValue').textContent=t('similarityPct',{n:Math.round(+$('#searchThreshold').value*100)}); if (!q) { $('#searchStatus').textContent=t('pickQuery'); return; }
   const from=$('#searchFrom').value, to=$('#searchTo').value, category=$('#searchCategory').value, keyword=$('#searchKeyword').value.toLocaleLowerCase(), min=+$('#searchSize').value*1048576, tab=extra.searchTab;
   let results=[];
   for (const it of S.items) {
@@ -1272,24 +1345,26 @@ function renderSearch() {
   }
   const sort=$('#searchSort').value; results.sort((a,b)=>sort==='new'?(b.it.dateTime||0)-(a.it.dateTime||0):sort==='old'?(a.it.dateTime||0)-(b.it.dateTime||0):sort==='size'?b.it.size-a.it.size:b.score-a.score);
   const largest=results.reduce((a,x)=>!a || x.it.w*x.it.h>a.it.w*a.it.h?x:a,null), earliest=results.reduce((a,x)=>!a || (x.it.dateTime||Infinity)<(a.it.dateTime||Infinity)?x:a,null);
-  for (const result of results) { const tile=mediaTile(result.it); tile.append(el('div','chip',tab==='places'?(result.distance/1000).toFixed(2)+' km':Math.round(result.score*100)+'% 相似度')); if (tab==='duplicates' && result===largest) tile.append(el('div','chip','最高解析度原檔候選')); if (tab==='duplicates' && result===earliest) tile.append(el('div','chip','最早原檔')); root.append(tile); }
-  $('#searchStatus').textContent=results.length+' 個結果';
+  const resultIds=results.map(r=>r.it.id);
+  for (const result of results) { const tile=mediaTile(result.it,resultIds); tile.append(el('div','chip',tab==='places'?(result.distance/1000).toFixed(2)+' km':t('similarityPct',{n:Math.round(result.score*100)}))); if (tab==='duplicates' && result===largest) tile.append(el('div','chip',t('largestCandidate'))); if (tab==='duplicates' && result===earliest) tile.append(el('div','chip',t('earliest'))); root.append(tile); }
+  $('#searchStatus').textContent=t('resultsN',{n:results.length});
 }
 function initExtras() {
   $('#categoryRun').onclick=()=>classifyMissing(true); $('#collectionsBtn').onclick=async()=>{extra.collections=await DB.get('app_state','collections')||[];renderCollections();$('#collectionsDlg').showModal();};
-  $('#collectionClose').onclick=()=>$('#collectionsDlg').close(); $('#collectionCreate').onclick=async()=>{const input=$('#collectionName'),name=cleanName(input.value);if(!name||extra.collections.some(c=>c.name===name)){toast('名稱空白或已存在');return;}extra.collections.push({name,paths:[]});input.value='';await saveCollections();renderCollections();};
+  $('#collectionClose').onclick=()=>$('#collectionsDlg').close(); $('#collectionCreate').onclick=async()=>{const input=$('#collectionName'),name=cleanName(input.value);if(!name||extra.collections.some(c=>c.name===name)){toast(t('nameTaken'));return;}extra.collections.push({name,paths:[]});input.value='';await saveCollections();renderCollections();};
   $('#queryFile').onchange=e=>setQuery(e.target.files[0]); const drop=$('#queryDrop'); drop.ondragover=e=>e.preventDefault(); drop.ondrop=e=>{e.preventDefault();setQuery(e.dataTransfer.files[0]);}; document.addEventListener('paste',e=>{if(S.step!=='search')return;const file=[...e.clipboardData.items].find(x=>x.type.startsWith('image/'))?.getAsFile();if(file){e.preventDefault();setQuery(file);}});
   $$('#searchTabs button').forEach(b=>b.onclick=()=>{extra.searchTab=b.dataset.search;renderSearch();}); for(const id of ['searchThreshold','searchRadius','searchFrom','searchTo','searchSize','searchCategory','searchKeyword','searchSort']) $('#'+id).oninput=renderSearch;
-  $('#searchAll').onclick=()=>$$('#searchResults input').forEach(c=>c.checked=true); $('#searchCollect').onclick=()=>addCollection(selectedIn('#searchResults')); $('#searchMove').onclick=async()=>{const input=el('input');input.placeholder='人物名稱';if(await ask({title:'指定人物',body:input})){const name=cleanName(input.value);if(name)await batchMove(selectedIn('#searchResults'),[folders().people,name]);}};
+  $('#searchAll').onclick=()=>$$('#searchResults input').forEach(c=>c.checked=true); $('#searchCollect').onclick=()=>addCollection(selectedIn('#searchResults')); $('#searchMove').onclick=async()=>{const input=el('input');input.placeholder=t('personName');input.setAttribute('aria-label',t('personName'));if(await ask({title:t('assignPerson'),body:input})){const name=cleanName(input.value);if(name)await batchMove(selectedIn('#searchResults'),[folders().people,name]);}};
 }
 
 /* ---------- navigation, language ---------- */
 /* Timeline and offline places. */
 const timelineState = { zoom: 'event', names: {}, matched: [] };
 const timelineLive = () => S.items.filter(it => !it.err && !it.gone);
+const liveEvents = items => AlbumTimeline.buildTimelineEvents(items, { lang:S.lang, customEventNames:timelineState.names });
 function timelineContext(items) {
   const options = { lang:S.lang, customEventNames:timelineState.names };
-  return { events:AlbumTimeline.buildTimelineEvents(items,options), locations:AlbumTimeline.buildLocationClusters(items,options), people:S.clusters.map(c=>({id:String(c.cid),name:c.name,items:[...photosOf(c)].map(id=>S.byId.get(id)).filter(Boolean)})) };
+  return { events:liveEvents(items), locations:AlbumTimeline.buildLocationClusters(items,options), people:S.clusters.map(c=>({id:String(c.cid),name:c.name,items:[...photosOf(c)].map(id=>S.byId.get(id)).filter(Boolean)})) };
 }
 function timelineGrid(items) {
   const grid=el('div','tiles'), ids=items.map(it=>it.id);
@@ -1297,65 +1372,100 @@ function timelineGrid(items) {
 }
 function optionsFor(selector, entries) { const node=$(selector), value=node.value; node.replaceChildren(new Option(t('all'),''));for(const [key,label] of entries)node.append(new Option(label,key));node.value=value; }
 function timelineDateLabel(timestamp) {
+  if (!timestamp) return AlbumTimeline.undatedLabel(S.lang);
   const date = new Date(timestamp), pad = n => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 function renderTimeline() {
   const items=timelineLive(),ctx=timelineContext(items);
-  optionsFor('#timelineDate',[...AlbumTimeline.buildTimelineYears(items).map(x=>[x.key,x.label]),...AlbumTimeline.buildTimelineMonths(items).map(x=>[x.key,x.label])]);
+  const periodOptions={lang:S.lang};
+  optionsFor('#timelineDate',[...AlbumTimeline.buildTimelineYears(items,periodOptions).map(x=>[x.key,x.label]),...AlbumTimeline.buildTimelineMonths(items,periodOptions).filter(x=>x.key!==AlbumTimeline.UNDATED).map(x=>[x.key,x.label])]);
   optionsFor('#timelinePlace',[...ctx.events.map(x=>[x.id,x.title]),...ctx.locations.clusters.map(x=>[x.id,x.label])]);
   optionsFor('#timelinePerson',ctx.people.map(p=>[p.id,p.name||t('unnamed')+' '+p.id]));
-  optionsFor('#timelineCategory',Object.entries(AlbumSmartCategories.labels));
+  optionsFor('#timelineCategory',AlbumSmartCategories.keys.map(key=>[key,catLabel(key)]));
   const filters={yearMonth:$('#timelineDate').value,eventOrPlaceId:$('#timelinePlace').value,personId:$('#timelinePerson').value,categoryId:$('#timelineCategory').value,query:$('#timelineQuery').value};
   const matched=timelineState.matched=AlbumTimeline.filterTimelineItems(items,filters,ctx);$('#timelineCount').textContent=t('matched',{n:matched.length});
   $$('#timelineZoom button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.zoom===timelineState.zoom)));
   const root=$('#timelineList');root.replaceChildren();const set=new Set(matched);
-  const groups=timelineState.zoom==='event'?ctx.events.map(e=>({...e,items:e.items.filter(it=>set.has(it))})).filter(e=>e.items.length):timelineState.zoom==='month'?AlbumTimeline.buildTimelineMonths(matched):AlbumTimeline.buildTimelineYears(matched);
+  const groups=timelineState.zoom==='event'?ctx.events.map(e=>({...e,items:e.items.filter(it=>set.has(it))})).filter(e=>e.items.length):timelineState.zoom==='month'?AlbumTimeline.buildTimelineMonths(matched,periodOptions):AlbumTimeline.buildTimelineYears(matched,periodOptions);
   for(const group of groups){const section=el('section','timeline-group'),header=el('div','timeline-head'),title=el('h3','',group.title||group.label);header.append(title,el('span','chip',t('itemCount',{n:group.items.length}))); if (group.dateStart != null) {const start=timelineDateLabel(group.dateStart),end=timelineDateLabel(group.dateEnd);header.append(el('span','',start===end?start:start+' – '+end));}
     if(timelineState.zoom==='event'){const edit=el('button','btn-sm','✎');edit.type='button';edit.setAttribute('aria-label',t('renameEvent'));edit.onclick=async()=>{const input=el('input');input.value=group.title;if(await ask({title:t('renameEvent'),body:input})){timelineState.names[group.id]=input.value.trim();await DB.put('app_state','timelineEventNames',timelineState.names);renderTimeline();}};header.append(edit);}
-    section.append(header);if(timelineState.zoom==='year'){const b=el('button','btn',t('months'));b.onclick=()=>{$('#timelineDate').value=group.key;timelineState.zoom='month';renderTimeline();};section.append(b);}section.append(timelineGrid(group.items));root.append(section);}
+    section.append(header);if(timelineState.zoom==='year'){const b=el('button','btn',t('months'));b.type='button';b.onclick=()=>{$('#timelineDate').value=group.key;timelineState.zoom='month';renderTimeline();};section.append(b);}section.append(timelineGrid(group.items));root.append(section);}
 }
 function renderPlaces(){const root=$('#placesList');root.replaceChildren();const data=AlbumTimeline.buildLocationClusters(timelineLive(),{lang:S.lang,customEventNames:timelineState.names});for(const group of [...data.clusters,...data.noGpsEvents]){const details=el('details','timeline-group'),summary=el('summary','',`${group.label||group.title} · ${group.dateRangeLabel||''} · ${group.count}`);const cover=cv(160,160);cover.dataset.id=group.coverItem.id;watchThumb(cover);summary.prepend(cover);details.append(summary,timelineGrid(group.items));root.append(details);}if(data.noGpsEvents.length){const h=el('h3','',t('noGps'));const first=root.children[data.clusters.length];root.insertBefore(h,first||null);}}
-async function copyTimelineItems(items,parts){if(!items.length){toast(t('noItems'));return;}if(S.source?.type!=='dir'){toast(t('needFolder'));return;}if(!await ensureWrite()){toast(t('needPerm'));return;}let failed=0;for(const it of items){try{await copyItem(it,parts.map(x=>AlbumTimeline.sanitizeFolderSegment(x)));}catch(e){failed++;console.warn('copy',e);}}toast(t('copiedCount',{n:items.length-failed}));}
-async function archiveTimeline(){const items=timelineState.matched,plan=AlbumTimeline.buildArchivePlan(items,$('#archiveMode').value,timelineState.names);if(!plan.length){toast(t('noItems'));return;}if(S.source?.type!=='dir'){toast(t('needFolder'));return;}if(!await ask({title:t('archive'),body:t('archiveConfirm',{n:plan.length})}))return;if(!await ensureWrite()){toast(t('needPerm'));return;}const start=S.log.length;let failed=0;const collections=await DB.get('app_state','collections')||[];for(const row of plan){try{const old=row.item.path;await moveItem(row.item,[row.targetFolder]);for(const c of collections)c.paths=c.paths.map(path=>path===old?row.item.path:path);}catch(e){failed++;console.warn('archive',e);}}await DB.put('app_state','collections',collections);recordCloudOperation(start,'exif');toast(t('archivedCount',{n:plan.length-failed}));renderTimeline();}
-function initTimeline(){DB.get('app_state','timelineEventNames').then(names=>{timelineState.names=names||{};if(S.step==='timeline')renderTimeline();});$$('#timelineZoom button').forEach(b=>b.onclick=()=>{timelineState.zoom=b.dataset.zoom;renderTimeline();});for(const id of ['timelineDate','timelinePlace','timelinePerson','timelineCategory','timelineQuery'])$('#'+id).oninput=renderTimeline;$('#timelineClear').onclick=()=>{for(const id of ['timelineDate','timelinePlace','timelinePerson','timelineCategory','timelineQuery'])$('#'+id).value='';renderTimeline();};$('#timelineCopy').onclick=async()=>{const input=el('input');if(await ask({title:t('copyResults'),body:input}))await copyTimelineItems(timelineState.matched,[input.value]);};$('#timelineCollect').onclick=()=>addCollection(timelineState.matched);$('#archiveRun').onclick=archiveTimeline;$('#timelineCleanup').onclick=()=>go('similar');}
+async function copyTimelineItems(items,parts){if(!items.length){toast(t('noItems'));return;}if(S.source?.type!=='dir'){toast(t('needFolder'));return;}if(!await ensureWrite()){toast(t('needPerm'));return;}let failed=0;for(const it of items){try{await copyItem(it,parts.map(x=>AlbumTimeline.sanitizeFolderSegment(x)));}catch(e){failed++;console.warn('copy',e);}}await persistUndo(true);toast(t('copiedCount',{n:items.length-failed}));}
+/* Archive plans use the events of every live item, so a filtered subset keeps the same event ids and custom names. */
+async function archiveTimeline(){const items=timelineState.matched,plan=AlbumTimeline.buildArchivePlan(items,$('#archiveMode').value,timelineState.names,{events:liveEvents(timelineLive()),lang:S.lang});if(!plan.length){toast(t('noItems'));return;}if(S.source?.type!=='dir'){toast(t('needFolder'));return;}if(!await ask({title:t('archive'),body:t('archiveConfirm',{n:plan.length})}))return;if(!await ensureWrite()){toast(t('needPerm'));return;}const start=S.log.length;let failed=0;busy.show(t('moving',{i:0,n:plan.length}));for(const [i,row] of plan.entries()){busy.set(t('moving',{i:i+1,n:plan.length}),(i+1)/plan.length);try{await moveItem(row.item,[row.targetFolder]);}catch(e){failed++;console.warn('archive',e);}}busy.hide();await finishBatch(start,'exif');toast(t('archivedCount',{n:plan.length-failed}));renderTimeline();}
+function initTimeline(){DB.get('app_state','timelineEventNames').then(names=>{timelineState.names=names||{};if(S.step==='timeline')renderTimeline();});$$('#timelineZoom button').forEach(b=>b.onclick=()=>{timelineState.zoom=b.dataset.zoom;renderTimeline();});for(const id of ['timelineDate','timelinePlace','timelinePerson','timelineCategory'])$('#'+id).oninput=renderTimeline;let typing=0;$('#timelineQuery').oninput=()=>{clearTimeout(typing);typing=setTimeout(renderTimeline,250);};$('#timelineClear').onclick=()=>{for(const id of ['timelineDate','timelinePlace','timelinePerson','timelineCategory','timelineQuery'])$('#'+id).value='';renderTimeline();};$('#timelineCopy').onclick=async()=>{const input=el('input');if(await ask({title:t('copyResults'),body:input}))await copyTimelineItems(timelineState.matched,[input.value]);};$('#timelineCollect').onclick=()=>addCollection(timelineState.matched);$('#archiveRun').onclick=archiveTimeline;$('#timelineCleanup').onclick=()=>go('similar');}
 
 /* 手機平台專屬說明及匯出。 */
 Object.assign(I18N.zh,{iosIntro:'iPhone／iPad 小幫手：整理後可匯出《捷徑》整理檔或分類 ZIP，交給 iOS 原生《捷徑》與《檔案》App 歸類與刪除。',iosPlan:'匯出 iOS《捷徑》整理檔',iosZip:'下載已分類資料夾 ZIP',iosTutorial:'iOS《捷徑》設定教學',iosCopy:'一鍵複製範例動作說明',iosStepDelete:'刪除：在捷徑用「取得檔案」選擇 album-keeper-ios-plan.json →「取得字典值」鍵 deleteList →「重複每一項」→ 取得 name 與 dateIso → 用「尋找照片」依檔名及拍攝日期比對 →「加入變數」；迴圈後「刪除照片」。iOS 會要求一次系統確認，照片移至「最近刪除」。',iosStepAlbums:'相簿：取得字典值 albums → 重複每一項 → 取得 albumName 和 files → 尋找照片 →「儲存至相簿」。相簿不存在時建立相簿。',iosStepFiles:'檔案 App：點選下載的 AlbumKeeper_分類相簿.zip 解壓分類資料夾；也可用捷徑「移動檔案」依 folderMoves 的 fromPath 與 toPath 搬移。',androidTitle:'Android 直接整理手機資料夾教學',androidFolder:'Chrome 直接讀寫：若系統擋住 DCIM 根目錄，請選 DCIM/Camera、Pictures 或自建子資料夾，授權後即可直接搬移。',androidChrome:'若使用 Brave、LINE 或其他內建瀏覽器，請點右上角選單 → 在 Chrome 中開啟，以使用直接搬移。',androidScript:'大量整理：下載腳本放在照片資料夾根目錄執行。',scanFirst:'請先掃描照片或影片。',zipProgress:'打包中 {i}／{n}',zipLarge:'檔案超過 1.5 GB，打包可能使用大量記憶體。',exportFailed:'匯出失敗：{error}'});
-Object.assign(I18N['zh-Hans'],{iosIntro:'iPhone／iPad 小帮手：整理后可导出《快捷指令》整理文件或分类 ZIP，交给 iOS 原生《快捷指令》与《文件》App 归类与删除。',iosPlan:'导出 iOS《快捷指令》整理文件',iosZip:'下载已分类文件夹 ZIP',iosTutorial:'iOS《快捷指令》设置教程',iosCopy:'一键复制示例操作说明',iosStepDelete:'删除：在快捷指令中「获取文件」选择 album-keeper-ios-plan.json →「获取字典值」键 deleteList →「重复每一项」→ 获取 name 与 dateIso →「查找照片」按文件名和拍摄日期匹配 →「添加到变量」；循环后「删除照片」。iOS 会要求一次系统确认，照片移至「最近删除」。',iosStepAlbums:'相簿：获取字典值 albums → 重复每一项 → 获取 albumName 和 files → 查找照片 →「存储到相簿」。相簿不存在时创建相簿。',iosStepFiles:'文件 App：点击下载的 AlbumKeeper_分類相簿.zip 解压分类文件夹；也可用快捷指令「移动文件」依 folderMoves 的 fromPath 和 toPath 移动。',androidTitle:'Android 直接整理手机文件夹教程',androidFolder:'Chrome 直接读写：若系统阻止 DCIM 根目录，请选择 DCIM/Camera、Pictures 或自建子文件夹，授权后即可直接移动。',androidChrome:'若使用 Brave、LINE 或其他内置浏览器，请点击右上角菜单 → 在 Chrome 中打开，以使用直接移动。',androidScript:'大量整理：下载脚本放在照片文件夹根目录执行。',scanFirst:'请先扫描照片或视频。',zipProgress:'打包中 {i}／{n}',zipLarge:'文件超过 1.5 GB，打包可能使用大量内存。',exportFailed:'导出失败：{error}'});
+Object.assign(I18N['zh-Hans'],{iosIntro:'iPhone／iPad 小帮手：整理后可导出《快捷指令》整理文件或分类 ZIP，交给 iOS 原生《快捷指令》与《文件》App 归类与删除。',iosPlan:'导出 iOS《快捷指令》整理文件',iosZip:'下载已分类文件夹 ZIP',iosTutorial:'iOS《快捷指令》设置教程',iosCopy:'一键复制示例操作说明',iosStepDelete:'删除：在快捷指令中「获取文件」选择 album-keeper-ios-plan.json →「获取字典值」键 deleteList →「重复每一项」→ 获取 name 与 dateIso →「查找照片」按文件名和拍摄日期匹配 →「添加到变量」；循环后「删除照片」。iOS 会要求一次系统确认，照片移至「最近删除」。',iosStepAlbums:'相簿：获取字典值 albums → 重复每一项 → 获取 albumName 和 files → 查找照片 →「存储到相簿」。相簿不存在时创建相簿。',iosStepFiles:'文件 App：点击下载的 AlbumKeeper_分类相簿.zip 解压分类文件夹；也可用快捷指令「移动文件」依 folderMoves 的 fromPath 和 toPath 移动。',androidTitle:'Android 直接整理手机文件夹教程',androidFolder:'Chrome 直接读写：若系统阻止 DCIM 根目录，请选择 DCIM/Camera、Pictures 或自建子文件夹，授权后即可直接移动。',androidChrome:'若使用 Brave、LINE 或其他内置浏览器，请点击右上角菜单 → 在 Chrome 中打开，以使用直接移动。',androidScript:'大量整理：下载脚本放在照片文件夹根目录执行。',scanFirst:'请先扫描照片或视频。',zipProgress:'打包中 {i}／{n}',zipLarge:'文件超过 1.5 GB，打包可能使用大量内存。',exportFailed:'导出失败：{error}'});
 Object.assign(I18N.en,{iosIntro:'iPhone / iPad helper: export a Shortcuts plan or categorized ZIP, then use the iOS Shortcuts and Files apps to organize or delete.',iosPlan:'Export iOS Shortcuts plan',iosZip:'Download categorized folders ZIP',iosTutorial:'iOS Shortcuts setup guide',iosCopy:'Copy example actions',iosStepDelete:'Delete: use Get File to select album-keeper-ios-plan.json → Get Dictionary Value for deleteList → Repeat with Each → get name and dateIso → Find Photos matching filename and date taken → Add to Variable. After the loop, Delete Photos asks for one system confirmation and moves photos to Recently Deleted.',iosStepAlbums:'Albums: get dictionary value albums → repeat each → get albumName and files → Find Photos → Save to Photo Album. Create the album if it does not exist.',iosStepFiles:'Files app: tap the downloaded AlbumKeeper_分類相簿.zip to extract the categorized folders. Alternatively use Move File in Shortcuts with folderMoves fromPath and toPath.',androidTitle:'Organize Android folders directly',androidFolder:'Direct access in Chrome: if the system blocks the DCIM root, select DCIM/Camera, Pictures, or a folder you created to grant access and move files.',androidChrome:'In Brave, LINE or another in-app browser, use the top-right menu → Open in Chrome to enable direct moves.',androidScript:'For bulk organization, download a script and run it from the photo folder root.',scanFirst:'Scan photos or videos first.',zipProgress:'Packing {i} / {n}',zipLarge:'Files exceed 1.5 GB; packing may use substantial memory.',exportFailed:'Export failed: {error}'});
+/* v3.2.2: every remaining screen string, in all three languages. */
+Object.assign(I18N.zh,{noteInsecure:'請用 https 或 localhost 開啟才能直接開啟資料夾，或改用「選擇檔案」。',pickNotAllowed:'瀏覽器沒有開啟資料夾選擇視窗，請再按一次「選擇資料夾」。',pickFailed:'無法開啟資料夾，請改用「選擇檔案」。',undoBanner:'上次整理（{f}）有 {n} 筆可復原紀錄',undoLast:'復原上次搬移',dismiss:'忽略',lastDir:'繼續整理上次的資料夾（{f}）',lastDirFail:'無法開啟上次的資料夾',needRead:'沒有取得讀取權限，無法繼續整理上次的資料夾。',cacheInfo:'分析快取：{n} 筆，約 {s}',clearCache:'清除分析快取',cacheCleared:'已清除分析快取',collections:'收藏夾',exportCsv:'匯出原路徑 → 新路徑對照表（CSV）',exportMd:'匯出整理統計報告（Markdown）',pause:'暫停',resume:'繼續',scanProgress:'分析進度',eta:'預估剩餘約 {m} 分 {s} 秒',scanStopped:'已停止，尚未分析任何項目。',scanError:'分析中斷，請再試一次。',scoreGroups:'合照人臉評分',scoring:'正在分析合照人臉',faceModelFail:'無法載入人臉辨識模型',simSearchLabel:'搜尋檔名或子資料夾',preservePaths:'保留原子資料夾結構',copyGrouping:'複製清單分組',groupByMonth:'依年月',groupByPath:'依原子資料夾',otherTools:'其他整理工具',resetSuggestions:'重設為建議勾選（{n}）',searchThis:'以此圖搜尋',earliest:'最早原檔',bestFaces:'推薦保留（最佳人臉）',rootFolder:'根目錄',unknownDate:'未知日期',notRestored:'；{n} 筆未復原',noLastFolder:'找不到上次的資料夾',undoFail:'無法復原上次搬移',orgTitle:'整理工具',orgDate:'依年月整理',orgQuality:'模糊／過暗／截圖',orgVideos:'大影片排行',qBlur:'模糊',qDark:'過暗',qShot:'截圖',orgMove:'搬移勾選項目',noMatch:'沒有符合的項目。',moveConfirm:'將 {n} 個項目搬進「{f}」？',pplSearchLabel:'搜尋人物、檔名或子資料夾',noOtherPeople:'沒有其他人物可選',personN:'人物 {n}',chooseTarget:'選擇目標人物',mergePeople:'合併人物',split:'拆出',moveTo:'移至',searchFace:'搜這張臉',needPersonName:'請輸入人物名稱',analyzingRef:'正在分析 {name}（{i}／{n}）',noClearFace:'{name}：找不到清晰的人臉',noVector:'無法建立人物向量',importRef:'匯入基準照',personName:'人物名稱',importOne:'單張匯入',importBatch:'資料夾批次匯入（人名／照片）',importedN:'已匯入 {n} 位人物',pickPhotoName:'請選擇照片並輸入人物名稱',pickPeopleFolder:'請選擇包含人物子資料夾的資料夾',readFolderFail:'無法讀取資料夾',save:'儲存',nameTaken:'名稱空白或已存在',csvHead:'原路徑|新路徑|動作|大小',mdTitle:'整理統計報告',mdFolder:'資料夾',mdMoved:'搬移',mdCopied:'複製',mdFailed:'失敗',mdSize:'總大小',classifying:'分類中 {i} / {n}',classifiedErr:'分類完成，{n} 個項目無法分析',classified:'分類完成',itemsN:'{n} 個項目',selectAll:'全選',moveInto:'搬進 {f}',selectFirst:'請先選取項目',moveDoneFail:'搬移完成，失敗 {n} 項',moveDone:'搬移完成，可復原',needCollection:'請先建立收藏夾',added:'已加入收藏夾',view:'查看',rename:'重新命名',del:'刪除',deleteCollection:'刪除收藏夾',deleteCollectionBody:'確定刪除「{f}」？照片不會刪除。',exportCsvShort:'匯出 CSV',csvPath:'路徑',moveIntoCollection:'搬進收藏夾',collectionsTitle:'主題收藏夾',collectionName:'收藏夾名稱',create:'建立',pickImage:'請選擇圖片',queryAnalyzing:'正在分析查詢圖片…',queryFail:'無法讀取查詢圖片',chooseFace:'選擇人臉 {n}',faceHint:'臉部較小或偏模糊，建議換一張正面清晰照',similarityPct:'{n}% 相似度',pickQuery:'請選擇查詢圖片',largestCandidate:'最高解析度原檔候選',resultsN:'{n} 個結果',assignPerson:'指定人物',queryPick:'選擇或拖放查詢圖片',queryPaste:'也可貼上圖片（Ctrl+V）',queryAlt:'查詢圖片',queryLocal:'查詢圖僅留在瀏覽器記憶體，絕不上傳',sDup:'重複／壓縮版',sSimilar:'相似場景',sPlaces:'同地點',similarity:'相似度',distance:'距離',dateFrom:'日期從',dateTo:'日期至',minSize:'最小大小 MB',fileName:'檔名',sort:'排序',sortScore:'最相似',sortNew:'最新',sortOld:'最舊',sortSize:'檔案最大',searchMove:'指定／搬進人物',categoryRun:'開始智慧分類',categoryProgress:'智慧分類進度',driveBackup:'備份到我的 Google Drive',termsLink:'使用條款與隱私權聲明',lbAria:'照片檢視',lbPrev:'上一張',lbNext:'下一張',lbStudio:'AI 修圖／一鍵優化',lbCompare:'並排比較',pickPhoto:'請選擇照片',needFolderAuth:'請先授權資料夾',studioFail:'無法開啟修圖：{e}',iosDelConfirm:'整理檔會列出 {n} 個你在「相似與清理」看過或勾選的待刪除項目；執行捷徑後它們會移到「最近刪除」。要繼續匯出嗎？',iosDelNone:'你還沒有在「相似與清理」確認任何待刪除項目，這份整理檔不會刪除照片。要繼續匯出嗎？',zipTooLarge:'共 {n} 個檔案（{s}），超過單次打包上限（{maxN} 個或 {max}）。請先篩選或分批整理後再匯出。',zipName:'AlbumKeeper_分類相簿.zip',faceCount:'{n}張臉',allOpen:'全睜眼',closedN:'{n}人疑似閉眼',tilted:'側臉／歪頭',blurry:'略偏糊'});
+Object.assign(I18N['zh-Hans'],{noteInsecure:'请用 https 或 localhost 打开才能直接打开文件夹，或改用「选择文件」。',pickNotAllowed:'浏览器没有打开文件夹选择窗口，请再按一次「选择文件夹」。',pickFailed:'无法打开文件夹，请改用「选择文件」。',undoBanner:'上次整理（{f}）有 {n} 笔可复原记录',undoLast:'复原上次移动',dismiss:'忽略',lastDir:'继续整理上次的文件夹（{f}）',lastDirFail:'无法打开上次的文件夹',needRead:'没有取得读取权限，无法继续整理上次的文件夹。',cacheInfo:'分析缓存：{n} 条，约 {s}',clearCache:'清除分析缓存',cacheCleared:'已清除分析缓存',collections:'收藏夹',exportCsv:'导出原路径 → 新路径对照表（CSV）',exportMd:'导出整理统计报告（Markdown）',pause:'暂停',resume:'继续',scanProgress:'分析进度',eta:'预计剩余约 {m} 分 {s} 秒',scanStopped:'已停止，尚未分析任何项目。',scanError:'分析中断，请再试一次。',scoreGroups:'合照人脸评分',scoring:'正在分析合照人脸',faceModelFail:'无法加载人脸识别模型',simSearchLabel:'搜索文件名或子文件夹',preservePaths:'保留原子文件夹结构',copyGrouping:'复制清单分组',groupByMonth:'按年月',groupByPath:'按原子文件夹',otherTools:'其他整理工具',resetSuggestions:'重置为建议勾选（{n}）',searchThis:'以此图搜索',earliest:'最早原文件',bestFaces:'推荐保留（最佳人脸）',rootFolder:'根目录',unknownDate:'未知日期',notRestored:'；{n} 笔未复原',noLastFolder:'找不到上次的文件夹',undoFail:'无法复原上次移动',orgTitle:'整理工具',orgDate:'按年月整理',orgQuality:'模糊／过暗／截图',orgVideos:'大视频排行',qBlur:'模糊',qDark:'过暗',qShot:'截图',orgMove:'移动勾选项目',noMatch:'没有符合的项目。',moveConfirm:'将 {n} 个项目移到「{f}」？',pplSearchLabel:'搜索人物、文件名或子文件夹',noOtherPeople:'没有其他人物可选',personN:'人物 {n}',chooseTarget:'选择目标人物',mergePeople:'合并人物',split:'拆出',moveTo:'移至',searchFace:'搜这张脸',needPersonName:'请输入人物名称',analyzingRef:'正在分析 {name}（{i}／{n}）',noClearFace:'{name}：找不到清晰的人脸',noVector:'无法建立人物向量',importRef:'导入基准照',personName:'人物名称',importOne:'单张导入',importBatch:'文件夹批量导入（人名／照片）',importedN:'已导入 {n} 位人物',pickPhotoName:'请选择照片并输入人物名称',pickPeopleFolder:'请选择包含人物子文件夹的文件夹',readFolderFail:'无法读取文件夹',save:'保存',nameTaken:'名称为空或已存在',csvHead:'原路径|新路径|操作|大小',mdTitle:'整理统计报告',mdFolder:'文件夹',mdMoved:'移动',mdCopied:'复制',mdFailed:'失败',mdSize:'总大小',classifying:'分类中 {i} / {n}',classifiedErr:'分类完成，{n} 个项目无法分析',classified:'分类完成',itemsN:'{n} 个项目',selectAll:'全选',moveInto:'移到 {f}',selectFirst:'请先选择项目',moveDoneFail:'移动完成，失败 {n} 项',moveDone:'移动完成，可复原',needCollection:'请先创建收藏夹',added:'已加入收藏夹',view:'查看',rename:'重命名',del:'删除',deleteCollection:'删除收藏夹',deleteCollectionBody:'确定删除「{f}」？照片不会删除。',exportCsvShort:'导出 CSV',csvPath:'路径',moveIntoCollection:'移到收藏夹',collectionsTitle:'主题收藏夹',collectionName:'收藏夹名称',create:'创建',pickImage:'请选择图片',queryAnalyzing:'正在分析查询图片…',queryFail:'无法读取查询图片',chooseFace:'选择人脸 {n}',faceHint:'脸部较小或偏模糊，建议换一张正面清晰照',similarityPct:'{n}% 相似度',pickQuery:'请选择查询图片',largestCandidate:'最高分辨率原文件候选',resultsN:'{n} 个结果',assignPerson:'指定人物',queryPick:'选择或拖放查询图片',queryPaste:'也可粘贴图片（Ctrl+V）',queryAlt:'查询图片',queryLocal:'查询图仅留在浏览器内存，绝不上传',sDup:'重复／压缩版',sSimilar:'相似场景',sPlaces:'同地点',similarity:'相似度',distance:'距离',dateFrom:'日期从',dateTo:'日期至',minSize:'最小大小 MB',fileName:'文件名',sort:'排序',sortScore:'最相似',sortNew:'最新',sortOld:'最旧',sortSize:'文件最大',searchMove:'指定／移到人物',categoryRun:'开始智能分类',categoryProgress:'智能分类进度',driveBackup:'备份到我的 Google Drive',termsLink:'使用条款与隐私声明',lbAria:'照片查看',lbPrev:'上一张',lbNext:'下一张',lbStudio:'AI 修图／一键优化',lbCompare:'并排比较',pickPhoto:'请选择照片',needFolderAuth:'请先授权文件夹',studioFail:'无法打开修图：{e}',iosDelConfirm:'整理文件会列出 {n} 个你在「相似与清理」看过或勾选的待删除项目；运行快捷指令后它们会移到「最近删除」。要继续导出吗？',iosDelNone:'你还没有在「相似与清理」确认任何待删除项目，这份整理文件不会删除照片。要继续导出吗？',zipTooLarge:'共 {n} 个文件（{s}），超过单次打包上限（{maxN} 个或 {max}）。请先筛选或分批整理后再导出。',zipName:'AlbumKeeper_分类相簿.zip',faceCount:'{n}张脸',allOpen:'全睁眼',closedN:'{n}人疑似闭眼',tilted:'侧脸／歪头',blurry:'略偏糊'});
+Object.assign(I18N.zh,{androidUpdate:'這個 Chrome 版本還不能開啟資料夾，請更新 Chrome；在那之前可用「選擇檔案」看建議，再用下方腳本搬移。'});
+Object.assign(I18N['zh-Hans'],{androidUpdate:'这个 Chrome 版本还不能打开文件夹，请更新 Chrome；在那之前可用「选择文件」看建议，再用下方脚本移动。'});
+Object.assign(I18N.en,{androidUpdate:'This version of Chrome cannot open folders yet. Update Chrome; until then use "Choose files" for suggestions and the script below to move files.',noteInsecure:'Open this page over https or localhost to open folders directly, or use "Choose files" instead.',pickNotAllowed:'The browser did not open the folder picker. Press "Choose a folder" again.',pickFailed:'The folder could not be opened. Use "Choose files" instead.',undoBanner:'Last session ({f}) has {n} moves that can be undone',undoLast:'Undo last moves',dismiss:'Dismiss',lastDir:'Continue with the last folder ({f})',lastDirFail:'The last folder could not be opened',needRead:'Read access was not granted, so the last folder cannot be opened.',cacheInfo:'Analysis cache: {n} entries, about {s}',clearCache:'Clear analysis cache',cacheCleared:'Analysis cache cleared',collections:'Collections',exportCsv:'Export old → new path table (CSV)',exportMd:'Export summary report (Markdown)',pause:'Pause',resume:'Resume',scanProgress:'Scan progress',eta:'About {m} min {s} s left',scanStopped:'Stopped before any item was scanned.',scanError:'Scanning stopped. Please try again.',scoreGroups:'Score faces in group photos',scoring:'Scoring faces in group photos',faceModelFail:'The face model could not be loaded',simSearchLabel:'Search file names or subfolders',preservePaths:'Keep the original subfolder structure',copyGrouping:'Group the copied list',groupByMonth:'By month',groupByPath:'By original subfolder',otherTools:'More tools',resetSuggestions:'Reset to suggestions ({n})',searchThis:'Search with this',earliest:'Earliest original',bestFaces:'Keep (best faces)',rootFolder:'Root folder',unknownDate:'Unknown date',notRestored:'; {n} not restored',noLastFolder:'The last folder could not be found',undoFail:'The last moves could not be undone',orgTitle:'Tidy-up tools',orgDate:'By month',orgQuality:'Blurry / dark / screenshots',orgVideos:'Largest videos',qBlur:'Blurry',qDark:'Too dark',qShot:'Screenshot',orgMove:'Move ticked items',noMatch:'Nothing matches.',moveConfirm:'Move {n} items into "{f}"?',pplSearchLabel:'Search people, file names or subfolders',noOtherPeople:'There is no other person to choose',personN:'Person {n}',chooseTarget:'Choose the target person',mergePeople:'Merge person',split:'Split off',moveTo:'Move to',searchFace:'Search this face',needPersonName:'Enter a name',analyzingRef:'Analyzing {name} ({i} of {n})',noClearFace:'{name}: no clear face found',noVector:'Could not build the face profile',importRef:'Import reference photos',personName:'Name',importOne:'Import one photo',importBatch:'Import a folder (name / photos)',importedN:'Imported {n} people',pickPhotoName:'Choose a photo and enter a name',pickPeopleFolder:'Choose a folder that has one subfolder per person',readFolderFail:'The folder could not be read',save:'Save',nameTaken:'The name is empty or already used',csvHead:'Old path|New path|Action|Size',mdTitle:'Summary report',mdFolder:'Folder',mdMoved:'Moved',mdCopied:'Copied',mdFailed:'Failed',mdSize:'Total size',classifying:'Categorizing {i} / {n}',classifiedErr:'Categorizing done; {n} items could not be analyzed',classified:'Categorizing done',itemsN:'{n} items',selectAll:'Select all',moveInto:'Move into {f}',selectFirst:'Select some items first',moveDoneFail:'Moved; {n} failed',moveDone:'Moved. You can undo this.',needCollection:'Create a collection first',added:'Added to the collection',view:'View',rename:'Rename',del:'Delete',deleteCollection:'Delete collection',deleteCollectionBody:'Delete "{f}"? The photos are not deleted.',exportCsvShort:'Export CSV',csvPath:'Path',moveIntoCollection:'Move into collection folder',collectionsTitle:'Collections',collectionName:'Collection name',create:'Create',pickImage:'Choose an image',queryAnalyzing:'Analyzing the query image…',queryFail:'The query image could not be read',chooseFace:'Choose face {n}',faceHint:'The face is small or blurry; try a clear, front-facing photo',similarityPct:'{n}% similar',pickQuery:'Choose a query image',largestCandidate:'Highest-resolution original candidate',resultsN:'{n} results',assignPerson:'Assign to person',queryPick:'Choose or drop a query image',queryPaste:'You can also paste an image (Ctrl+V)',queryAlt:'Query image',queryLocal:'The query image stays in browser memory and is never uploaded',sDup:'Duplicates / compressed',sSimilar:'Similar scenes',sPlaces:'Same place',similarity:'Similarity',distance:'Distance',dateFrom:'From',dateTo:'To',minSize:'Min size (MB)',fileName:'File name',sort:'Sort',sortScore:'Most similar',sortNew:'Newest',sortOld:'Oldest',sortSize:'Largest file',searchMove:'Assign / move to person',categoryRun:'Start smart categories',categoryProgress:'Smart category progress',driveBackup:'Back up to my Google Drive',termsLink:'Terms of Use and Privacy',lbAria:'Photo viewer',lbPrev:'Previous',lbNext:'Next',lbStudio:'AI edit / auto-enhance',lbCompare:'Side by side',pickPhoto:'Choose a photo',needFolderAuth:'Grant folder access first',studioFail:'Could not open the studio: {e}',iosDelConfirm:'The plan lists {n} items you reviewed or ticked in Similar & Cleanup for deletion; running the shortcut moves them to Recently Deleted. Export now?',iosDelNone:'You have not confirmed any deletions in Similar & Cleanup, so this plan deletes nothing. Export anyway?',zipTooLarge:'{n} files ({s}) exceed what one ZIP can hold ({maxN} files or {max}). Filter or split the batch, then export again.',zipName:'AlbumKeeper_albums.zip',faceCount:'{n} faces',allOpen:'eyes open',closedN:'{n} may have eyes closed',tilted:'turned / tilted face',blurry:'slightly blurry'});
+for (const [lang, text] of [['zh', '有 {n} 個檔案無法讀取（多半是瀏覽器不支援的影片格式、損毀或過大的檔案），已略過。'], ['zh-Hans', '有 {n} 个文件无法读取（多半是浏览器不支持的视频格式、损坏或过大的文件），已略过。'], ['en', '{n} files could not be read (usually a video format the browser cannot decode, a damaged file, or one that is too large) and were skipped.']]) I18N[lang].unreadable = text;
+I18N.en.iosStepFiles = I18N.en.iosStepFiles.replace('AlbumKeeper_分類相簿.zip', 'AlbumKeeper_albums.zip');
 const platform = AlbumPlatformGuides.detectPlatform(navigator.userAgent,navigator.maxTouchPoints);
 if (navigator.brave) platform.isChrome = false;
 function saveGuideFile(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}
-function guideData(){const items=timelineLive(),ctx=timelineContext(items),categories=[];for(const key of Object.keys(AlbumSmartCategories.labels)){const list=items.filter(it=>(it.categories||[]).includes(key));if(list.length)categories.push({id:key,label:AlbumSmartCategories.labels[key],items:list});}return {items,deleteIds:S.del,events:ctx.events,people:ctx.people.filter(p=>p.name?.trim()),categories,archivePlan:AlbumTimeline.buildArchivePlan(items.filter(it=>!S.del.has(it.id)),'event',timelineState.names)};}
-function guideMoves(){const items=timelineLive(),plan=AlbumTimeline.buildArchivePlan(items.filter(it=>!S.del.has(it.id)),$('#archiveMode').value,timelineState.names);return [...plan.map(p=>({fromPath:p.item.path,toPath:p.targetFolder+'/'+p.item.name})),...items.filter(it=>S.del.has(it.id)).map(it=>({fromPath:it.path,toPath:folders().del+'/'+it.name}))].filter(m=>m.fromPath!==m.toPath);}
+/* iOS deletes for real (Recently Deleted), so only items the person saw or ticked in Similar & Cleanup are listed. */
+const confirmedDeleteIds = () => new Set([...S.del].filter(id => S.reviewedDel.has(id)));
+function guidePlan(items, exclude){return AlbumTimeline.buildArchivePlan(items.filter(it=>!exclude.has(it.id)),$('#archiveMode').value,timelineState.names,{events:liveEvents(items),lang:S.lang});}
+function guideData(){const items=timelineLive(),ctx=timelineContext(items),del=confirmedDeleteIds(),categories=[];for(const key of AlbumSmartCategories.keys){const list=items.filter(it=>(it.categories||[]).includes(key));if(list.length)categories.push({id:key,label:catLabel(key),items:list});}return {items,deleteIds:S.del,reviewedIds:S.reviewedDel,events:ctx.events,people:ctx.people.filter(p=>p.name?.trim()),categories,archivePlan:guidePlan(items,del)};}
+function iosPlan(data){return AlbumPlatformGuides.buildIosPlanJson(data,{lang:S.lang,delFolder:folders().del});}
+function guideMoves(){const items=timelineLive(),src=it=>AlbumPlatformGuides.scriptSourcePath(it),name=it=>AlbumTimeline.sanitizeFolderSegment(it.name,'file');return [...guidePlan(items,S.del).map(p=>({fromPath:src(p.item),toPath:p.targetFolder+'/'+p.targetName})),...items.filter(it=>S.del.has(it.id)).map(it=>({fromPath:src(it),toPath:folders().del+'/'+name(it)}))].filter(m=>m.fromPath&&m.fromPath!==m.toPath);}
+function exportIosPlan(){if(!S.items.length){toast(t('scanFirst'));return;}const data=guideData(),plan=iosPlan(data),n=plan.deleteList.length;if(!confirm(t(n?'iosDelConfirm':'iosDelNone',{n})))return;saveGuideFile('album-keeper-ios-plan.json',JSON.stringify(plan,null,2),'application/json');}
+const ZIP_MAX_BYTES=2*1024**3, ZIP_MAX_FILES=5000;
+/* Each file is read once for its CRC, then referenced (not copied) by the Blob, so memory stays near one file. */
+async function exportIosZip(button,status){
+  if(!S.items.length){toast(t('scanFirst'));return;}
+  const data=guideData(),plan=iosPlan(data),total=data.items.reduce((n,it)=>n+(it.size||0),0);
+  if(total>ZIP_MAX_BYTES||data.items.length>ZIP_MAX_FILES){const msg=t('zipTooLarge',{n:data.items.length,s:fmtBytes(total),max:fmtBytes(ZIP_MAX_BYTES),maxN:ZIP_MAX_FILES});status.textContent=msg;toast(msg);return;}
+  button.disabled=true;
+  try{const entries=[];for(let i=0;i<data.items.length;i++){const file=await getFile(data.items[i]),crc=AlbumPlatformGuides.crc32(new Uint8Array(await file.arrayBuffer()));entries.push({path:plan.folderMoves[i].toPath,blob:file,size:file.size,crc});status.textContent=t('zipProgress',{i:i+1,n:data.items.length});await new Promise(resolve=>setTimeout(resolve,0));}
+    saveGuideFile(t('zipName'),new Blob(AlbumPlatformGuides.buildZip(entries,null,{asParts:true}),{type:'application/zip'}),'application/zip');status.textContent='';}
+  catch(e){status.textContent=t('exportFailed',{error:e.message});}
+  finally{button.disabled=false;}
+}
 function guideButton(key,fn){const b=el('button','btn',t(key));b.type='button';b.onclick=fn;return b;}
 function renderPlatformGuides(){
  $('#iosGuide').hidden=!platform.isIOS||store.get('iosGuideDismissed',false);
- $$('.ios-tools').forEach(root=>{root.hidden=!platform.isIOS;root.replaceChildren();if(!platform.isIOS)return;const status=el('p');status.setAttribute('role','status');root.append(guideButton('iosPlan',()=>{if(!S.items.length){toast(t('scanFirst'));return;}saveGuideFile('album-keeper-ios-plan.json',JSON.stringify(AlbumPlatformGuides.buildIosPlanJson(guideData(),{lang:S.lang}),null,2),'application/json');}),guideButton('iosZip',async()=>{if(!S.items.length){toast(t('scanFirst'));return;}const data=guideData(),plan=AlbumPlatformGuides.buildIosPlanJson(data),byPath=new Map(data.items.map(it=>[it.id,it]));if(data.items.reduce((n,it)=>n+(it.size||0),0)>1.5*1024**3)toast(t('zipLarge'));try{const entries=[];for(let i=0;i<data.items.length;i++){const it=byPath.get(data.items[i].id),file=await getFile(it);entries.push({path:plan.folderMoves[i].toPath,data:new Uint8Array(await file.arrayBuffer())});status.textContent=t('zipProgress',{i:i+1,n:data.items.length});await new Promise(resolve=>setTimeout(resolve,0));}const zip=AlbumPlatformGuides.buildZip(entries);saveGuideFile('AlbumKeeper_分類相簿.zip',zip,'application/zip');status.textContent='';}catch(e){status.textContent=t('exportFailed',{error:e.message});}}),guideButton('iosTutorial',()=>$('#iosDialog').showModal()),status);});
- $$('.android-guide').forEach(root=>{root.hidden=!platform.isAndroid;root.replaceChildren();if(!platform.isAndroid)return;const d=el('details'),summary=el('summary','',t('androidTitle')),folder=el('p','',t('androidFolder')),chrome=el('p',!platform.isChrome||!platform.supportsDirPicker?'highlight':'',t('androidChrome')),script=el('p','',t('androidScript'));d.append(summary,folder,chrome,script);for(const [name,build] of [['apply_moves.sh','buildMoveShellScript'],['apply_moves.ps1','buildMovePowerShellScript']]){const b=el('button','btn',name);b.type='button';b.onclick=()=>{if(!S.items.length){toast(t('scanFirst'));return;}try{saveGuideFile(name,AlbumPlatformGuides[build](guideMoves()),'text/plain;charset=utf-8');}catch(e){toast(t('exportFailed',{error:e.message}));}};d.append(b);}root.append(d);});
+ $$('.ios-tools').forEach(root=>{root.hidden=!platform.isIOS;root.replaceChildren();if(!platform.isIOS)return;const status=el('p');status.setAttribute('role','status');const zip=guideButton('iosZip',()=>exportIosZip(zip,status));root.append(guideButton('iosPlan',exportIosPlan),zip,guideButton('iosTutorial',()=>$('#iosDialog').showModal()),status);});
+ // Android gets the shell script only; a PowerShell script is of no use on a phone.
+ $$('.android-guide').forEach(root=>{root.hidden=!platform.isAndroid;root.replaceChildren();if(!platform.isAndroid)return;const direct=platform.supportsDirPicker&&!S.dirBlocked,d=el('details'),summary=el('summary','',t('androidTitle')),folder=el('p','',t('androidFolder')),chrome=el('p',!platform.isChrome||!direct?'highlight':'',platform.isChrome&&!direct?t(S.dirBlocked?'noteBlocked':!window.isSecureContext?'noteInsecure':'androidUpdate'):t('androidChrome')),script=el('p','',t('androidScript'));d.append(summary,folder,chrome,script);const b=el('button','btn','apply_moves.sh');b.type='button';b.onclick=()=>{if(!S.items.length){toast(t('scanFirst'));return;}try{saveGuideFile('apply_moves.sh',AlbumPlatformGuides.buildMoveShellScript(guideMoves()),'text/plain;charset=utf-8');}catch(e){toast(t('exportFailed',{error:e.message}));}};d.append(b);root.append(d);});
 }
 
-const ORDER = ['pick', 'scan', 'timeline', 'places', 'similar', 'organize', 'people', 'categories', 'search', 'done'];
+const ORDER = ['pick', 'scan', 'timeline', 'places', 'people', 'categories', 'similar', 'organize', 'search', 'done'];   // same order as the nav
+function updateStepsFade() { const n = $('.steps'); n.classList.toggle('more-right', n.scrollWidth - n.clientWidth - n.scrollLeft > 4); }
 function go(step) {
   S.step = step;
   for (const s of ORDER) $('#s-' + s).hidden = s !== step;
   const teb = $('#topExportBar'); if (teb) teb.hidden = (!S.items.length && !S.log.length);
+  const navStep = step === 'organize' ? 'similar' : step, cur = ORDER.indexOf(navStep);   // tidy-up tools live under Similar & Cleanup
   $$('.steps button').forEach(b => {
-    const s = b.dataset.step, i = ORDER.indexOf(s), cur = ORDER.indexOf(step);
-    b.classList.toggle('on', s === step); b.classList.toggle('past', i < cur);
+    const s = b.dataset.step, i = ORDER.indexOf(s);
+    b.classList.toggle('on', s === navStep); b.classList.toggle('past', i < cur);
     b.disabled = step === 'scan' ? true : s === 'scan' || (s !== 'pick' && !S.analyzed);
-    if (s === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    if (s === navStep) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
   });
+  const on = $('.steps button.on'); if (on && on.scrollIntoView) on.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  updateStepsFade();
   render(); window.scrollTo(0, 0);
 }
-const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function renderPick() {
-  const can = typeof window.showDirectoryPicker === 'function' && !S.dirBlocked;
+  const can = canDir();
   $('#pickDir').hidden = !can; $('#pickFiles').classList.toggle('primary', !can);
-  $('#pickNote').textContent = S.dirBlocked ? t('noteBlocked') : can ? t('noteDirOk') : t(navigator.brave ? 'noteBrave' : isIos() ? 'noteIos' : 'noteNoDir');
+  // iOS first (no browser there can open folders), then plain http, then Brave.
+  const key = S.dirBlocked ? 'noteBlocked' : dirApi() ? 'noteDirOk' : platform.isIOS ? 'noteIos' : !window.isSecureContext ? 'noteInsecure' : navigator.brave ? 'noteBrave' : 'noteNoDir';
+  $('#pickNote').textContent = t(key);
   $('#pickNote').classList.toggle('info', can);
   $('#optSub').closest('label').hidden = !can;
+  if (!can) $('#lastDir').hidden = true;
   renderKnownCount();
 }
 function render() {
@@ -1372,9 +1482,13 @@ function render() {
 function applyLang() {
   document.documentElement.lang = S.lang === 'zh' ? 'zh-Hant' : S.lang; document.title = t('appName');
   $$('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
+  $$('[data-i18n-ph]').forEach(e => { e.placeholder = t(e.dataset.i18nPh); });
+  $$('[data-i18n-aria]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.i18nAria)); });
+  $$('[data-i18n-alt]').forEach(e => { e.alt = t(e.dataset.i18nAlt); });
+  setPaused(!!S.paused);
   $$('#langSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang))); window.AlbumCloud?.setLanguage(S.lang); $('#themeBtn').setAttribute('aria-label', t('themeAria'));
   $('.steps').setAttribute('aria-label', t('stepsAria')); $('#ver').textContent = t('version', { v: VERSION });
-  renderPlatformGuides(); render();
+  renderPlatformGuides(); render(); refreshHome();
 }
 const darkMq = window.matchMedia('(prefers-color-scheme:dark)');
 function applyTheme() {
@@ -1397,14 +1511,14 @@ function start(saved) {
   $('#iosClose').onclick = () => $('#iosDialog').close();
   $('#iosCopy').onclick = async () => { try { await navigator.clipboard.writeText([t('iosStepDelete'),t('iosStepAlbums'),t('iosStepFiles')].join('\n\n')); toast(t('copied')); } catch(e) { toast(t('copyManual')); } };
   $('#scoreGroups').onclick = async () => {
-    const button=$('#scoreGroups'); button.disabled=true; busy.show('正在分析合照人臉');
-    try { await AlbumInsightFace.init(); const list=[...new Set(S.groups.flatMap(g=>g.ids))].map(id=>S.byId.get(id)).filter(it=>it.kind !== 'video'); for (let i=0;i<list.length;i++) { const it=list[i]; busy.set('正在分析合照人臉 '+(i+1)+'/'+list.length,(i+1)/list.length); try { const image=await decode(await getFile(it),1280,await readDims(await getFile(it))); try {it.faces=await AlbumInsightFace.detect(image);} finally {image.close?.();} } catch(e) { console.warn('face scoring',e); } } await buildGroups(); renderSimilar(); } catch(e) { toast('無法載入人臉辨識模型'); } finally { busy.hide(); button.disabled=false; }
+    const button=$('#scoreGroups'); button.disabled=true; busy.show(t('scoring'));
+    try { await AlbumInsightFace.init(); const list=[...new Set(S.groups.flatMap(g=>g.ids))].map(id=>S.byId.get(id)).filter(it=>it.kind !== 'video'); for (let i=0;i<list.length;i++) { const it=list[i]; busy.set(t('scoring')+' '+(i+1)+'/'+list.length,(i+1)/list.length); try { const image=await decode(await getFile(it),1280,await readDims(await getFile(it))); try {it.faces=await AlbumInsightFace.detect(image);} finally {image.close?.();} } catch(e) { console.warn('face scoring',e); } } await buildGroups(); renderSimilar(); } catch(e) { toast(t('faceModelFail')); } finally { busy.hide(); button.disabled=false; }
   };
   $('#lbStudio').onclick = async () => {
-    const it=S.byId.get(lbIds[lbIndex]); if(!it || it.kind==='video') {toast('請選擇照片');return;}
+    const it=S.byId.get(lbIds[lbIndex]); if(!it || it.kind==='video') {toast(t('pickPhoto'));return;}
     try {const file=await getFile(it), image=await decode(file,0,await readDims(file)); const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;canvas.getContext('2d').drawImage(image,0,0);image.close?.();
-      window.AlbumKeeperStudio.openStudioModal({sourceCanvas:canvas,fileName:it.name,faces:(it.faces || []).filter(f=>f.box).map(f=>({box:{x:f.box[0]/(f.sourceWidth || canvas.width),y:f.box[1]/(f.sourceHeight || canvas.height),width:(f.box[2]-f.box[0])/(f.sourceWidth || canvas.width),height:(f.box[3]-f.box[1])/(f.sourceHeight || canvas.height)}})),onSaveToFolder:async(blob,name)=>{ const root=S.source?.root;if(!root || !await ensureWrite())throw new Error('請先授權資料夾'); const dot=name.lastIndexOf('.'),base=dot>0?name.slice(0,dot):name,ext=dot>0?name.slice(dot):'';let candidate=name;for(let i=2;;i++){try{await root.getFileHandle(candidate);}catch(e){if(e.name==='NotFoundError')break;throw e;}candidate=base+'_'+i+ext;} await copyInto(blob,root,candidate); }});
-    } catch(e) {toast('無法開啟修圖：'+e.message);}
+      window.AlbumKeeperStudio.openStudioModal({sourceCanvas:canvas,fileName:it.name,lang:S.lang,faces:(it.faces || []).filter(f=>f.box).map(f=>({box:{x:f.box[0]/(f.sourceWidth || canvas.width),y:f.box[1]/(f.sourceHeight || canvas.height),width:(f.box[2]-f.box[0])/(f.sourceWidth || canvas.width),height:(f.box[3]-f.box[1])/(f.sourceHeight || canvas.height)}})),onSaveToFolder:async(blob,name)=>{ const root=S.source?.root;if(!root || !await ensureWrite())throw new Error(t('needFolderAuth')); const dot=name.lastIndexOf('.'),base=dot>0?name.slice(0,dot):name,ext=dot>0?name.slice(dot):'';let candidate=name;for(let i=2;;i++){try{await root.getFileHandle(candidate);}catch(e){if(e.name==='NotFoundError')break;throw e;}candidate=base+'_'+i+ext;} await copyInto(blob,root,candidate); }});
+    } catch(e) {toast(t('studioFail',{e:e.message}));}
   };
   $('#optSub').checked = S.set.sub; $('#optVideos').checked = S.set.vids; $('#optFaces').checked = S.set.faces;
   $('#optSub').onchange = e => { S.set.sub = e.target.checked; saveSet(); };
@@ -1418,10 +1532,10 @@ function start(saved) {
   $('#pickFiles').onclick = () => $('#fileInput').click();
   $('#fileInput').onchange = e => { const list = e.target.files; pickFiles(list); e.target.value = ''; };
   $('#stopBtn').onclick = () => { S.cancel = true; S.paused = false; };
-  $('#pauseBtn').onclick = () => { S.paused = !S.paused; if (S.paused) S.pausedAt = Date.now(); else S.pauseTime += Date.now() - S.pausedAt; $('#pauseBtn').textContent = S.paused ? '繼續' : '暫停'; };
+  $('#pauseBtn').onclick = () => { const on = !S.paused; if (on) S.pausedAt = Date.now(); else S.pauseTime += Date.now() - S.pausedAt; setPaused(on); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) releaseWake(); else if (S.step === 'scan') acquireWake(); });
   window.addEventListener('beforeunload', e => { if (S.step === 'scan' || S.log.length) { e.preventDefault(); e.returnValue = ''; } });
-  $('#knownBtn').onclick = manageKnown; $('#clearCache').onclick = async () => { await DB.clear('cache'); await refreshHome(); toast('已清除分析快取'); };
+  $('#knownBtn').onclick = manageKnown; $('#clearCache').onclick = async () => { await DB.clear('cache'); await refreshHome(); toast(t('cacheCleared')); };
   const teb = $('#topExportBar'); if (teb) teb.hidden = (!S.items.length && !S.log.length);
   $$('.steps button').forEach(b => { b.onclick = () => { if (!b.disabled) go(b.dataset.step); }; });
   $$('#simSeg button').forEach(b => { b.onclick = async () => { S.set.sim = b.dataset.v; saveSet(); await buildGroups(); renderSimilar(); }; });
@@ -1440,13 +1554,26 @@ function start(saved) {
   $$('.exportCsv').forEach(b => b.onclick = () => exportReport('csv')); $$('.exportMd').forEach(b => b.onclick = () => exportReport('md'));
   $('#undoLast').onclick = undoSaved; $('#dismissUndo').onclick = async () => { await DB.del('app_state', 'lastUndo'); await refreshHome(); };
   $('#undoBtn').onclick = undoAll; $('#restartBtn').onclick = () => { resetRun(); S.source = null; go('pick'); };
-  $('#lbClose').onclick = closeLightbox; $('#lightbox').onclick = e => { if (e.target.id === 'lightbox') closeLightbox(); };
+  $('#lbClose').onclick = () => closeLightbox();   // not closeLightbox directly: the click event would arrive as fromHistory $('#lightbox').onclick = e => { if (e.target.id === 'lightbox') closeLightbox(); };
   $('#lbPrev').onclick = () => lightboxStep(-1); $('#lbNext').onclick = () => lightboxStep(1);
   $('#lbCompareBtn').onclick = () => { lbCompare = !lbCompare; showLightbox(); };
   window.addEventListener('popstate', () => { if (!$('#lightbox').hidden) closeLightbox(true); });
   let touchX = 0; $('#lightbox').addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
   $('#lightbox').addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 60) lightboxStep(dx < 0 ? 1 : -1); }, { passive: true });
-  document.addEventListener('keydown', e => { if ($('#lightbox').hidden) return; if (e.key === 'Escape') closeLightbox(); else if (e.key === 'ArrowLeft') lightboxStep(-1); else if (e.key === 'ArrowRight') lightboxStep(1); });
+  document.addEventListener('keydown', e => {
+    const lb = $('#lightbox'); if (lb.hidden) return;
+    if ($$('dialog').some(d => d.open)) return;                       // the studio or a confirm dialog is on top
+    const tag = e.target?.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+    if (e.key === 'Escape') closeLightbox(); else if (e.key === 'ArrowLeft') lightboxStep(-1); else if (e.key === 'ArrowRight') lightboxStep(1);
+    else if (e.key === 'Tab') {                                       // keep focus inside the viewer
+      const f = [...lb.querySelectorAll('button, video[controls]')].filter(x => !x.hidden && !x.disabled && x.getClientRects().length);
+      if (!f.length) return; const first = f[0], last = f[f.length - 1];
+      if (!lb.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  $('.steps').addEventListener('scroll', updateStepsFade, { passive: true }); window.addEventListener('resize', updateStepsFade);
   try { S.dirBlocked = window.top !== window; } catch (e) { S.dirBlocked = true; }   // a page shown inside another site cannot open folders
   applyLang(); go('pick'); loadKnown(); navigator.storage?.persist?.().catch(() => {}); refreshHome();
   const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ set: S.set, lang: S.lang }));

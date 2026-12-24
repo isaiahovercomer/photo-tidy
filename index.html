@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>相簿收納大師</title>
-<meta name="claude:search" content="相簿收納大師是在自己裝置上執行的照片和影片整理工具。選一個資料夾或一批檔案，它會找出相似與重複的照片和影片並建議保留哪一個，把同一張臉歸成一群讓你輸入名字後搬進以名字命名的資料夾。介面是單欄的五個步驟，淺色與深色主題皆可，有中文與英文。Album Keeper, photo and video organizer, duplicate finder, face grouping.">
-<meta name="description" content="在自己的裝置上找出相似的照片和影片、把同一張臉歸成一群，確認後搬進以名字命名的資料夾。照片和影片只在你啟動 Google Drive 備份時上傳。">
+<meta name="claude:search" content="相簿收納大師是在自己裝置上執行的照片和影片整理工具。選一個資料夾或一批檔案，它會找出相似與重複的照片和影片並建議保留哪一個，把同一張臉歸成一群讓你輸入名字後搬進以名字命名的資料夾。介面有時間軸、地點與活動、人物、智慧分類、相似與清理、以圖搜相簿等檢視，淺色與深色主題皆可，有繁體中文、簡體中文與英文。Album Keeper, photo and video organizer, duplicate finder, face grouping.">
+<meta name="description" content="在自己的裝置上依時間軸、地點與人物瀏覽照片和影片，找出相似與重複的項目，確認後搬進整理好的資料夾。未登入時全在本機處理；照片和影片只在你啟動 Google Drive 備份或雲端預覽同步時上傳。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="相簿收納大師 Album Keeper">
 <meta property="og:description" content="找出相似照片和影片、依人臉分類、自動命名資料夾。在你的裝置上處理，可選擇備份到個人 Google Drive。">
@@ -61,11 +61,14 @@ p{margin:0}
 .tools button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-width:44px;height:44px;padding:0 10px;font-weight:600;font-size:15px;display:grid;place-items:center}
 .tools svg{width:20px;height:20px}
 [data-theme="light"] .i-sun,[data-theme="dark"] .i-moon{display:none}
-.steps{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding:4px 0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%;overscroll-behavior-inline:contain}
+.steps{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding-top:4px;padding-bottom:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain;scroll-padding-inline:16px}
+/* narrow screens: fade the right edge while more steps are hidden there */
+.steps.more-right{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 44px),transparent calc(100% - 6px));mask-image:linear-gradient(to right,#000 calc(100% - 44px),transparent calc(100% - 6px))}
 .steps::-webkit-scrollbar{display:none}
 .steps button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);white-space:nowrap;flex-shrink:0;font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .steps button+button::before{display:none}
 .steps button.on{background:var(--cloth);border-color:var(--cloth);color:var(--on-cloth);font-weight:600}
+.steps button.past:not(.on):not(:disabled){color:var(--ink);background:var(--soft);border-color:var(--soft)}
 .steps button:disabled{opacity:.45;cursor:default}
 
 /* panels */
@@ -93,11 +96,12 @@ p{margin:0}
 .opts label{display:flex;gap:12px;align-items:flex-start;padding:8px 0;min-height:44px}
 input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--cloth);flex:none}
 .known{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px;color:var(--muted)}
+.cache{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:8px;font-size:14px;color:var(--muted)}
 .how{margin:0;padding-left:1.4em;color:var(--muted);display:flex;flex-direction:column;gap:6px}
 .how li::marker{color:var(--cloth);font-weight:700}
 @media (min-width:820px){
   #s-pick{display:grid;grid-template-columns:1fr 1fr}
-  .cover{padding:36px 28px 0}.cover svg{max-width:460px}
+  .cover{place-items:center;padding:36px 28px}.cover svg{max-width:460px}
   .start{padding:36px 34px}.start h2{font-size:34px}
   .more{grid-column:1/-1;grid-template-columns:1fr 1fr;padding:26px 34px;gap:34px}
   .panel:not(#s-pick){padding:30px 32px}
@@ -179,14 +183,15 @@ dialog h3{font-size:22px;margin-bottom:10px}
 .krow{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
 #lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
 #lbMedia{display:flex;align-items:center;justify-content:center;gap:8px;max-height:70vh;max-width:100%}
-#lbMedia img,#lbMedia video{max-width:49%;max-height:70vh;object-fit:contain}
-#lightbox img{max-width:49%;max-height:calc(100% - 110px);object-fit:contain}
+#lbMedia img,#lbMedia video{max-width:100%;max-height:70vh;object-fit:contain;min-width:0}
+#lbMedia.compare img{max-width:49%}
+.lb-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 #lbCap{color:#fff;font-size:14px;text-align:center;overflow-wrap:anywhere}
 #lbClose{background:#fff;color:#111;border:0}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--page);padding:10px 16px;border-radius:12px;font-size:15px;z-index:30;max-width:90vw;text-align:center}
 #copyBox{width:100%;min-height:160px;border:1px solid var(--line);border-radius:10px;background:var(--well);color:var(--ink);padding:8px;font:14px/1.5 var(--body)}
 
-.cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.cat-card{min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:6px;color:var(--ink);text-align:left;overflow:hidden}.cat-card canvas{display:block;width:100%;aspect-ratio:1;border-radius:10px;object-fit:cover}.cat-card span{display:block;overflow-wrap:anywhere}.new-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.new-controls label{display:flex;flex-direction:column;min-width:0}.new-controls input,.new-controls select{max-width:100%}.query-drop{border:2px dashed var(--line);border-radius:14px;padding:16px}.query-preview{max-width:160px;max-height:160px;object-fit:contain}.query-faces img{width:64px;height:64px;object-fit:cover}.query-faces button[aria-pressed=true]{outline:3px solid var(--cloth)}.top{flex-wrap:wrap}.seg{max-width:100%;flex-wrap:wrap}.tools{flex-wrap:wrap}@media(min-width:700px){.cat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.cat-card{min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:6px;color:var(--ink);text-align:left;overflow:hidden}.cat-card canvas{display:block;width:100%;aspect-ratio:1;border-radius:10px;object-fit:cover}.cat-card span{display:block;overflow-wrap:anywhere}.new-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.new-controls label{display:flex;flex-direction:column;min-width:0}.new-controls label.inline{flex-direction:row;align-items:center;gap:8px;min-height:44px}.new-controls input,.new-controls select{max-width:100%}.query-drop{border:2px dashed var(--line);border-radius:14px;padding:16px}.query-preview{max-width:160px;max-height:160px;object-fit:contain}.query-faces img{width:64px;height:64px;object-fit:cover}.query-faces button[aria-pressed=true]{outline:3px solid var(--cloth)}.top{flex-wrap:wrap}.seg{max-width:100%;flex-wrap:wrap}.tools{flex-wrap:wrap}@media(min-width:700px){.cat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .cloud-account{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}.cloud-account img{border-radius:50%}.cloud-account span,.cloud-session{overflow-wrap:anywhere}.cloud-session{border-bottom:1px solid var(--line);padding:8px 0}.cloud-account button{max-width:100%}
 #termsDialog{width:min(760px,94vw);max-height:90vh;overflow:auto}#termsDialog li{margin:.8em 0;line-height:1.65}.cloud-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.cloud-grid img{width:100%;aspect-ratio:1;object-fit:cover} dialog{max-width:94vw;max-height:90vh;overflow:auto}
 #termsDialog #termsActions{margin-top:14px}
@@ -231,11 +236,11 @@ dialog h3{font-size:22px;margin-bottom:10px}
       <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
       <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.500M19.5 12H22M4.9 4.900l1.8 1.800M17.3 17.300l1.8 1.800M4.9 19.100l1.8-1.800M17.3 6.700l1.8-1.8"/></svg>
     </button>
-    <button id="collectionsBtn" type="button">收藏夾</button>
+    <button id="collectionsBtn" type="button" data-i18n="collections">收藏夾</button>
     <div class="seg" id="langSeg" role="group" aria-label="Language"><button type="button" data-lang="zh">繁中</button><button type="button" data-lang="zh-Hans">簡中</button><button type="button" data-lang="en">EN</button></div>
   </div>
 </header>
-<div class="wrap" id="topExportBar" hidden><button class="btn exportCsv" type="button">匯出原路徑 → 新路徑對照表（CSV）</button> <button class="btn exportMd" type="button">匯出整理統計報告（Markdown）</button></div>
+<div class="wrap new-controls" id="topExportBar" hidden><button class="btn exportCsv" type="button" data-i18n="exportCsv">匯出原路徑 → 新路徑對照表（CSV）</button><button class="btn exportMd" type="button" data-i18n="exportMd">匯出整理統計報告（Markdown）</button></div>
 <nav class="wrap steps" aria-label="Views">
   <button type="button" data-step="pick" data-i18n="st1">選取</button><button type="button" data-step="scan" disabled data-i18n="st2">分析</button>
   <button type="button" data-step="timeline" disabled data-i18n="timeline">時間軸</button><button type="button" data-step="places" disabled data-i18n="places">地點與活動</button><button type="button" data-step="people" disabled data-i18n="st4">人物</button><button type="button" data-step="categories" disabled data-i18n="categories">智慧分類</button><button type="button" data-step="similar" disabled data-i18n="cleanup">相似與清理</button><button type="button" data-step="search" disabled data-i18n="imageSearch">以圖搜相簿</button><button type="button" data-step="done" disabled data-i18n="history">完成／紀錄</button>
@@ -273,9 +278,8 @@ dialog h3{font-size:22px;margin-bottom:10px}
       <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
     </div>
     <p id="pickNote" class="note"></p>
-    <div id="undoBanner" class="note" hidden><strong id="undoBannerText"></strong><div><button id="undoLast" class="btn primary" type="button">復原上次搬移</button> <button id="dismissUndo" class="btn" type="button">忽略</button></div></div>
+    <div id="undoBanner" class="note" hidden><strong id="undoBannerText"></strong><div class="new-controls"><button id="undoLast" class="btn primary" type="button" data-i18n="undoLast">復原上次搬移</button><button id="dismissUndo" class="btn" type="button" data-i18n="dismiss">忽略</button></div></div>
     <button id="lastDir" class="btn primary" type="button" hidden></button>
-    <p id="cacheInfo" class="note"></p><button id="clearCache" class="btn" type="button">清除分析快取</button>
     <ul class="trust">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9.5 12l2 2 3.5-4"/></svg><div><b data-i18n="tr1">未登入純本機處理</b><span data-i18n="tr1b"></span></div></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6l1.5 1.500L8 5M4 12l1.5 1.500L8 11M4 18l1.5 1.500L8 17M12 6.500h8M12 12.500h8M12 18.500h8"/></svg><div><b data-i18n="tr2">你確認了才動手</b><span data-i18n="tr2b"></span></div></li>
@@ -291,6 +295,7 @@ dialog h3{font-size:22px;margin-bottom:10px}
         <label for="optFaces"><input type="checkbox" id="optFaces" checked><span data-i18n="optFaces"></span></label>
       </fieldset>
       <div class="known"><span id="knownCount"></span><button id="knownBtn" class="link" type="button" data-i18n="manage">管理</button></div>
+      <div class="cache"><span id="cacheInfo"></span><button id="clearCache" class="link" type="button" data-i18n="clearCache">清除分析快取</button></div>
     </div>
     <div><h3 data-i18n="howTitle">整理的順序</h3>
       <ol class="how"><li data-i18n="how1"></li><li data-i18n="how2"></li><li data-i18n="how3"></li></ol>
@@ -301,49 +306,55 @@ dialog h3{font-size:22px;margin-bottom:10px}
   <h2 data-i18n="scanTitle">正在分析</h2>
   <div class="scanpic mount"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><canvas id="scanCv" width="480" height="480" aria-hidden="true"></canvas></div>
   <div class="scanline" id="scanLine"></div>
-  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="scanBarBox"><i id="scanBar"></i></div>
-  <p class="scanfile" id="scanFile"></p><p id="scanEta" aria-live="polite"></p>
-  <button id="pauseBtn" class="btn" type="button">暫停</button>
-  <button id="stopBtn" class="btn" type="button" data-i18n="stop"></button>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-aria="scanProgress" aria-label="分析進度" id="scanBarBox"><i id="scanBar"></i></div>
+  <p class="scanfile" id="scanFile"></p><p id="scanEta"></p>
+  <div class="new-controls"><button id="pauseBtn" class="btn" type="button" aria-pressed="false" data-i18n="pause">暫停</button>
+  <button id="stopBtn" class="btn" type="button" data-i18n="stop"></button></div>
 </section>
 <section id="s-timeline" class="panel" hidden>
 <div class="ios-tools" hidden></div><div class="android-guide" hidden></div>
-<h2 data-i18n="timeline">時間軸</h2><div class="seg" id="timelineZoom"><button data-zoom="event" data-i18n="events">活動</button><button data-zoom="month" data-i18n="months">月份</button><button data-zoom="year" data-i18n="years">年份</button></div>
-<details><summary data-i18n="filters">多條件篩選</summary><div class="new-controls"><label><span data-i18n="yearMonth">年份／月份</span><select id="timelineDate"></select></label><label><span data-i18n="places">地點與活動</span><select id="timelinePlace"></select></label><label><span data-i18n="st4">人物</span><select id="timelinePerson"></select></label><label><span data-i18n="categories">智慧分類</span><select id="timelineCategory"></select></label><label><span data-i18n="keyword">檔名／路徑</span><input id="timelineQuery" type="search"></label></div><p id="timelineCount"></p><div class="new-controls"><button id="timelineClear" class="btn" data-i18n="clearFilters">清除篩選</button><button id="timelineCopy" class="btn" data-i18n="copyResults">複製篩選結果到資料夾</button><button id="timelineCollect" class="btn" data-i18n="collect">加入收藏夾</button></div></details>
-<div class="new-controls"><label><span data-i18n="archive">按時間／活動歸檔資料夾</span> <select id="archiveMode"><option value="event" data-i18n="archiveEvent">依活動</option><option value="month" data-i18n="archiveMonth">依年月</option></select></label><button class="btn" id="archiveRun" data-i18n="archive">按時間／活動歸檔資料夾</button><button class="btn" id="timelineCleanup" data-i18n="cleanup">相似與清理</button></div><div id="timelineList"></div>
+<h2 data-i18n="timeline">時間軸</h2><div class="seg" id="timelineZoom" role="group"><button type="button" data-zoom="event" data-i18n="events">活動</button><button type="button" data-zoom="month" data-i18n="months">月份</button><button type="button" data-zoom="year" data-i18n="years">年份</button></div>
+<details><summary data-i18n="filters">多條件篩選</summary><div class="new-controls"><label><span data-i18n="yearMonth">年份／月份</span><select id="timelineDate"></select></label><label><span data-i18n="places">地點與活動</span><select id="timelinePlace"></select></label><label><span data-i18n="st4">人物</span><select id="timelinePerson"></select></label><label><span data-i18n="categories">智慧分類</span><select id="timelineCategory"></select></label><label><span data-i18n="keyword">檔名／路徑</span><input id="timelineQuery" type="search"></label></div><p id="timelineCount"></p><div class="new-controls"><button id="timelineClear" class="btn" type="button" data-i18n="clearFilters">清除篩選</button><button id="timelineCopy" class="btn" type="button" data-i18n="copyResults">複製篩選結果到資料夾</button><button id="timelineCollect" class="btn" type="button" data-i18n="collect">加入收藏夾</button></div></details>
+<div class="new-controls"><label><span data-i18n="archive">按時間／活動歸檔資料夾</span> <select id="archiveMode"><option value="event" data-i18n="archiveEvent">依活動</option><option value="month" data-i18n="archiveMonth">依年月</option></select></label><button class="btn" type="button" id="archiveRun" data-i18n="archive">按時間／活動歸檔資料夾</button><button class="btn" type="button" id="timelineCleanup" data-i18n="cleanup">相似與清理</button></div><div id="timelineList"></div>
 </section><section id="s-places" class="panel" hidden><h2 data-i18n="places">地點與活動</h2><div id="placesList"></div></section>
 <section id="s-similar" class="panel" hidden>
   <h2 data-i18n="simTitle">相似照片</h2>
-  <p class="sum" id="simSum"></p><button id="scoreGroups" class="btn" type="button">合照人臉評分</button>
+  <p class="sum" id="simSum"></p>
   <p class="note" id="simBad" hidden></p>
-  <div class="field"><label for="simSearch">搜尋檔名或子資料夾</label><input id="simSearch" type="search" autocomplete="off"></div>
-  <div class="ctrl"><span data-i18n="sens">比對標準</span>
-    <div class="seg" id="simSeg" role="group"><button type="button" data-v="strict" data-i18n="strict">嚴格</button><button type="button" data-v="std" data-i18n="std">標準</button><button type="button" data-v="loose" data-i18n="loose">寬鬆</button></div>
+  <div class="field"><label for="simSearch" data-i18n="simSearchLabel">搜尋檔名或子資料夾</label><input id="simSearch" type="search" autocomplete="off"></div>
+  <div class="ctrl"><span id="simSensLabel" data-i18n="sens">比對標準</span>
+    <div class="seg" id="simSeg" role="group" aria-labelledby="simSensLabel"><button type="button" data-v="strict" data-i18n="strict">嚴格</button><button type="button" data-v="std" data-i18n="std">標準</button><button type="button" data-v="loose" data-i18n="loose">寬鬆</button></div>
   </div>
-  <button id="simCollect" class="btn" type="button">加入收藏夾</button>
-  <button id="resetSuggestions" class="btn" type="button">重設為建議勾選 (0)</button>
-  <label><input id="preservePaths" type="checkbox"> 保留原子資料夾結構</label> <label>複製清單分組 <select id="copyGrouping"><option value="date">依年月</option><option value="path">依原子資料夾</option></select></label>
+  <div class="new-controls">
+    <button id="scoreGroups" class="btn" type="button" data-i18n="scoreGroups">合照人臉評分</button>
+    <button id="simCollect" class="btn" type="button" data-i18n="collect">加入收藏夾</button>
+    <button id="resetSuggestions" class="btn" type="button">重設為建議勾選 (0)</button>
+  </div>
+  <div class="new-controls">
+    <label class="inline"><input id="preservePaths" type="checkbox"> <span data-i18n="preservePaths">保留原子資料夾結構</span></label>
+    <label><span data-i18n="copyGrouping">複製清單分組</span> <select id="copyGrouping"><option value="date" data-i18n="groupByMonth">依年月</option><option value="path" data-i18n="groupByPath">依原子資料夾</option></select></label>
+  </div>
   <div class="list" id="simList"></div>
   <button id="simMore" class="btn" type="button" hidden></button>
   <div class="act">
     <button id="simAct" class="btn primary" type="button"></button>
-    <button id="openOrganize" class="btn" type="button">其他整理工具</button>
+    <button id="openOrganize" class="btn" type="button" data-i18n="otherTools">其他整理工具</button>
     <button id="simNext" class="btn" type="button" data-i18n="next">下一步</button>
   </div>
 </section>
 
 <section id="s-organize" class="panel" hidden>
-  <h2>整理工具</h2><div class="seg" id="orgTabs"><button data-org="date">依年月整理</button><button data-org="quality">模糊／過暗／截圖</button><button data-org="videos">大影片排行</button></div>
-  <div id="qualityFilters" class="seg" hidden><button data-filter="all">全部</button><button data-filter="blur">模糊</button><button data-filter="dark">過暗</button><button data-filter="screenshot">截圖</button></div>
-  <div id="orgList" class="list"></div><button id="orgMove" class="btn primary" type="button">搬移勾選項目</button>
+  <h2 data-i18n="orgTitle">整理工具</h2><div class="seg" id="orgTabs" role="group"><button type="button" data-org="date" data-i18n="orgDate">依年月整理</button><button type="button" data-org="quality" data-i18n="orgQuality">模糊／過暗／截圖</button><button type="button" data-org="videos" data-i18n="orgVideos">大影片排行</button></div>
+  <div id="qualityFilters" class="seg" role="group" hidden><button type="button" data-filter="all" data-i18n="all">全部</button><button type="button" data-filter="blur" data-i18n="qBlur">模糊</button><button type="button" data-filter="dark" data-i18n="qDark">過暗</button><button type="button" data-filter="screenshot" data-i18n="qShot">截圖</button></div>
+  <div id="orgList" class="list"></div><div class="new-controls"><button id="orgMove" class="btn primary" type="button" data-i18n="orgMove">搬移勾選項目</button></div>
 </section>
 <section id="s-people" class="panel" hidden>
   <h2 data-i18n="peopleTitle">人物分類</h2>
   <p class="sum" id="pplSum"></p>
-  <div class="field"><label for="pplSearch">搜尋人物、檔名或子資料夾</label><input id="pplSearch" type="search" autocomplete="off"></div>
+  <div class="field"><label for="pplSearch" data-i18n="pplSearchLabel">搜尋人物、檔名或子資料夾</label><input id="pplSearch" type="search" autocomplete="off"></div>
   <div id="pplCtrl">
-    <div class="ctrl"><span data-i18n="faceSens">分群標準</span>
-      <div class="seg" id="faceSeg" role="group"><button type="button" data-v="strict" data-i18n="strict">嚴格</button><button type="button" data-v="std" data-i18n="std">標準</button><button type="button" data-v="loose" data-i18n="loose">寬鬆</button></div>
+    <div class="ctrl"><span id="faceSensLabel" data-i18n="faceSens">分群標準</span>
+      <div class="seg" id="faceSeg" role="group" aria-labelledby="faceSensLabel"><button type="button" data-v="strict" data-i18n="strict">嚴格</button><button type="button" data-v="std" data-i18n="std">標準</button><button type="button" data-v="loose" data-i18n="loose">寬鬆</button></div>
     </div>
     <div class="field"><label for="multiRule" data-i18n="multiRule">一張照片有好幾位已命名的人時</label>
       <select id="multiRule"><option value="group" data-i18n="mGroup">放進「合照」資料夾</option><option value="copy" data-i18n="mCopy">每個人的資料夾各放一份</option><option value="largest" data-i18n="mLargest">只放進臉最大的那個人的資料夾</option></select>
@@ -359,21 +370,21 @@ dialog h3{font-size:22px;margin-bottom:10px}
 </section>
 
 <section id="s-categories" class="panel" hidden>
-<h2>智慧分類</h2><button id="categoryRun" class="btn" type="button">開始智慧分類</button><progress id="categoryProgress" max="1" value="0"></progress><p id="categoryStatus"></p><div id="categoryGrid" class="cat-grid"></div><div id="categoryItems"></div>
+<h2 data-i18n="categories">智慧分類</h2><div class="new-controls"><button id="categoryRun" class="btn" type="button" data-i18n="categoryRun">開始智慧分類</button></div><progress id="categoryProgress" max="1" value="0" data-i18n-aria="categoryProgress" aria-label="智慧分類進度"></progress><p id="categoryStatus" role="status"></p><div id="categoryGrid" class="cat-grid"></div><div id="categoryItems"></div>
 </section>
 <section id="s-search" class="panel" hidden>
-<h2>以圖搜相簿</h2><div id="queryDrop" class="query-drop"><label>選擇或拖放查詢圖片 <input id="queryFile" type="file" accept="image/*"></label><p>也可貼上圖片（Ctrl+V）</p></div><img id="queryPreview" class="query-preview" alt="查詢圖片" hidden><div id="queryFaces" class="query-faces"></div><p id="queryHint"></p><p>查詢圖僅留在瀏覽器記憶體，絕不上傳</p>
-<div id="searchTabs" class="seg"><button data-search="people">人物</button><button data-search="duplicates">重複／壓縮版</button><button data-search="similar">相似場景</button><button data-search="places">同地點</button></div>
-<div class="new-controls"><label>相似度 <input id="searchThreshold" type="range" min="0.25" max="0.75" step="0.01" value="0.4"><output id="thresholdValue">40% 相似度</output></label><label>距離<select id="searchRadius"><option value="500">500m</option><option value="2000">2km</option><option value="10000">10km</option></select></label><label>日期從<input id="searchFrom" type="date"></label><label>日期至<input id="searchTo" type="date"></label><label>最小大小 MB<input id="searchSize" type="number" min="0" step="0.1"></label><label>智慧分類<select id="searchCategory"><option value="">全部</option></select></label><label>檔名<input id="searchKeyword" type="search"></label><label>排序<select id="searchSort"><option value="score">最相似</option><option value="new">最新</option><option value="old">最舊</option><option value="size">檔案最大</option></select></label></div>
-<p id="searchStatus"></p><div class="new-controls"><button id="searchAll" class="btn" type="button">全選</button><button id="searchCollect" class="btn" type="button">加入收藏夾</button><button id="searchMove" class="btn" type="button">指定／搬進人物</button></div><div id="searchResults" class="tiles"></div>
+<h2 data-i18n="imageSearch">以圖搜相簿</h2><div id="queryDrop" class="query-drop"><label><span data-i18n="queryPick">選擇或拖放查詢圖片</span> <input id="queryFile" type="file" accept="image/*"></label><p data-i18n="queryPaste">也可貼上圖片（Ctrl+V）</p></div><img id="queryPreview" class="query-preview" alt="查詢圖片" data-i18n-alt="queryAlt" hidden><div id="queryFaces" class="query-faces"></div><p id="queryHint"></p><p data-i18n="queryLocal">查詢圖僅留在瀏覽器記憶體，絕不上傳</p>
+<div id="searchTabs" class="seg" role="group"><button type="button" data-search="people" data-i18n="st4">人物</button><button type="button" data-search="duplicates" data-i18n="sDup">重複／壓縮版</button><button type="button" data-search="similar" data-i18n="sSimilar">相似場景</button><button type="button" data-search="places" data-i18n="sPlaces">同地點</button></div>
+<div class="new-controls"><label><span data-i18n="similarity">相似度</span> <input id="searchThreshold" type="range" min="0.25" max="0.75" step="0.01" value="0.4"><output id="thresholdValue">40% 相似度</output></label><label><span data-i18n="distance">距離</span><select id="searchRadius"><option value="500">500m</option><option value="2000">2km</option><option value="10000">10km</option></select></label><label><span data-i18n="dateFrom">日期從</span><input id="searchFrom" type="date"></label><label><span data-i18n="dateTo">日期至</span><input id="searchTo" type="date"></label><label><span data-i18n="minSize">最小大小 MB</span><input id="searchSize" type="number" min="0" step="0.1"></label><label><span data-i18n="categories">智慧分類</span><select id="searchCategory"><option value="" data-i18n="all">全部</option></select></label><label><span data-i18n="fileName">檔名</span><input id="searchKeyword" type="search"></label><label><span data-i18n="sort">排序</span><select id="searchSort"><option value="score" data-i18n="sortScore">最相似</option><option value="new" data-i18n="sortNew">最新</option><option value="old" data-i18n="sortOld">最舊</option><option value="size" data-i18n="sortSize">檔案最大</option></select></label></div>
+<p id="searchStatus" role="status"></p><div class="new-controls"><button id="searchAll" class="btn" type="button" data-i18n="selectAll">全選</button><button id="searchCollect" class="btn" type="button" data-i18n="collect">加入收藏夾</button><button id="searchMove" class="btn" type="button" data-i18n="searchMove">指定／搬進人物</button></div><div id="searchResults" class="tiles"></div>
 </section>
 <section id="s-done" class="panel" hidden>
 <div class="ios-tools" hidden></div>
   <h2 data-i18n="doneTitle">完成</h2>
   <ul class="done-list" id="doneList"></ul>
-  <button class="btn exportCsv" type="button">匯出原路徑 → 新路徑對照表（CSV）</button> <button class="btn exportMd" type="button">匯出整理統計報告（Markdown）</button>
+  <div class="new-controls"><button class="btn exportCsv" type="button" data-i18n="exportCsv">匯出原路徑 → 新路徑對照表（CSV）</button><button class="btn exportMd" type="button" data-i18n="exportMd">匯出整理統計報告（Markdown）</button></div>
   <div class="pickrow">
-    <button id="driveDone" class="btn" type="button" hidden>備份到我的 Google Drive</button>
+    <button id="driveDone" class="btn" type="button" data-i18n="driveBackup" hidden>備份到我的 Google Drive</button>
     <button id="undoBtn" class="btn" type="button" data-i18n="undo">復原這次的全部搬移</button>
     <button id="restartBtn" class="btn primary" type="button" data-i18n="restart">整理另一批照片</button>
   </div>
@@ -383,15 +394,15 @@ dialog h3{font-size:22px;margin-bottom:10px}
 
 <span id="r2SyncStatus" role="status" aria-live="polite"></span>
 <footer class="wrap">
-  <button id="termsLink" class="link" type="button">使用條款與隱私權聲明</button>
+  <button id="termsLink" class="link" type="button" data-i18n="termsLink">使用條款與隱私權聲明</button>
   <span data-i18n="privacy">未登入時在本機處理；登入後可選擇同步雲端預覽或備份至 Google Drive。</span>
   <div class="theme"><span data-i18n="themeLabel">外觀</span><div class="seg" id="themeSeg" role="group"><button type="button" data-v="light" data-i18n="thLight">淺色</button><button type="button" data-v="dark" data-i18n="thDark">深色</button><button type="button" data-v="auto" data-i18n="thAuto">跟隨系統</button></div></div>
   <span id="ver"></span>
 </footer>
 
 <dialog id="iosDialog" aria-labelledby="iosDialogTitle"><h3 id="iosDialogTitle" data-i18n="iosTutorial"></h3><ol><li data-i18n="iosStepDelete"></li><li data-i18n="iosStepAlbums"></li><li data-i18n="iosStepFiles"></li></ol><div class="dlg-btns"><button id="iosCopy" class="btn" type="button" data-i18n="iosCopy"></button><button id="iosClose" class="btn" type="button" data-i18n="close"></button></div></dialog>
-<dialog id="termsDialog"><h3>使用條款與隱私權聲明（v1.0）</h3><ol><li>服務性質與適用對象：本網站為相簿整理與檢索輔助工具，僅供授權使用者或內部成員個人與團隊相簿管理之用。</li><li>本機優先處理：未登入狀態下，照片與影片的相似比對、人臉分群、智慧分類、以圖搜相簿與修圖皆於你的裝置瀏覽器本機運算，原檔不會離開裝置。</li><li>帳號登入與基本資料：使用 Google 或 LINE 登入時，本系統僅取得並保存你的登入識別碼、顯示名稱、頭像網址及 Email（若有提供），用於辨識身分與綁定整理紀錄。</li><li>操作紀錄雲端保存：登入後，你執行的檔案搬移、歸類、還原等路徑與時間點紀錄會同步保存於後端資料庫（Cloudflare D1），以便跨次查詢時間軸與回溯檔案分佈。</li><li>紀錄保存上限與自動清理：系統預設為每位使用者保留最近 50 次操作紀錄（或 90 天內），超出上限之舊紀錄將自動清理，請勿將本紀錄視為永久檔案清冊。</li><li>雲端預覽備份同步：登入並啟用同步時，系統會將整理後的影像預覽副本保存於雲端備份空間，供資料檢索與回溯使用，使用者可隨時於設定中關閉。</li><li>個人 Google Drive 備份：選擇備份至 Google Drive 時，照片係直接由你的裝置上傳至「你自己的 Google Drive」指定資料夾（最小權限 drive.file），本網站伺服器不經手亦不留存原檔。</li><li>系統管理與維護權限：系統管理代理得於維護系統運作與協助整理需要時，檢視帳號清單、操作紀錄與雲端同步預覽內容，未經授權不會對外公開或轉售。</li><li>人臉特徵與基準照責任：人臉辨識（InsightFace）與「記住的人物」特徵向量僅存於你的裝置本機（IndexedDB）；匯入他人基準照或進行人臉分類時，使用者應確保已取得當事人合理授權或屬合法私人整理範圍。</li><li>非破壞性搬移與 _待刪除 資料夾：系統整理時僅將檔案移至 _待刪除、人物、分類等資料夾，不會自動永久刪除你的原始檔案；實際刪除仍由使用者自行確認執行。</li><li>修圖與 AI 處理保留原檔：使用構圖拉正、調色、超解析度、去背摳圖或路人消除等功能時，均另存新檔而不覆蓋原圖；AI 判讀與生成結果僅供參考，不保證百分之百準確。</li><li>復原功能限制：時間軸還原仰賴資料夾內檔案尚未被外部程式改名、刪除或移位；若檔案已在系統外變動，部分項目可能無法自動復原。</li><li>重要檔案自行備份義務：執行大量檔案搬移前，建議先自行備份重要影音；因裝置斷電、磁碟異常、瀏覽器權限中斷或人為誤刪所致之檔案遺失，本網站不負賠償責任。</li><li>合法內容與著作權聲明：使用者保證所整理與同步之影像均具合法使用權利，不得利用本服務儲存、散布違法、侵權、侵害他人隱私或不當內容。</li><li>禁止濫用與未授權存取：禁止對本服務進行惡意爬蟲、逆向攻擊、冒用他人帳號或繞過權限控管；違反者系統管理代理得暫停或終止其帳號使用權。</li><li>本機儲存與 Cookie 使用：本網站使用 Cookie 維持登入工作階段，並使用瀏覽器 localStorage 與 IndexedDB 儲存設定、離線模型與分析快取，使用者可隨時於介面一鍵清除。</li><li>第三方登入與服務依賴：Google 登入、LINE 登入、Google Drive 與 Cloudflare 基礎設施受各第三方服務條款與可用性限制，若第三方服務異常，本地離線整理功能仍可獨立運作。</li><li>資料查詢與刪除權利：使用者可隨時停止使用、登出帳號，或向系統管理代理申請刪除其後端帳號紀錄與對應之雲端預覽備份；本機快取則可於網站設定自行清除。</li><li>服務變更與免責：本網站按「現況」提供，系統管理代理得視需要調整、暫停或更新功能與保存期限，並於重要變更時更新本聲明版本。</li><li>條款生效與準據法：勾選同意並登入即表示你已詳閱並接受上述全部條款；本聲明依中華民國（台灣）法律解釋與適用，如有疑問請洽系統管理代理。</li></ol><div id="termsActions"></div><button type="button" class="btn" id="termsClose">關閉</button></dialog>
-<dialog id="collectionsDlg"><h3>主題收藏夾</h3><div class="new-controls"><input id="collectionName" placeholder="收藏夾名稱" aria-label="收藏夾名稱"><button id="collectionCreate" class="btn" type="button">建立</button><button id="collectionClose" class="btn" type="button">關閉</button></div><div id="collectionsList"></div></dialog>
+<dialog id="termsDialog"><h3>使用條款與隱私權聲明（v1.0）</h3><ol><li>服務性質與適用對象：本網站為相簿整理與檢索輔助工具，僅供授權使用者或內部成員個人與團隊相簿管理之用。</li><li>本機優先處理：未登入狀態下，照片與影片的相似比對、人臉分群、智慧分類、以圖搜相簿與修圖皆於你的裝置瀏覽器本機運算，原檔不會離開裝置。</li><li>帳號登入與基本資料：使用 Google 或 LINE 登入時，本系統僅取得並保存你的登入識別碼、顯示名稱、頭像網址及 Email（若有提供），用於辨識身分與綁定整理紀錄。</li><li>操作紀錄雲端保存：登入後，你執行的檔案搬移、歸類、還原等路徑與時間點紀錄會同步保存於後端資料庫（Cloudflare D1），以便跨次查詢時間軸與回溯檔案分佈。</li><li>紀錄保存上限與自動清理：系統預設為每位使用者保留最近 50 次操作紀錄（或 90 天內），超出上限之舊紀錄將自動清理，請勿將本紀錄視為永久檔案清冊。</li><li>雲端預覽備份同步：登入並啟用同步時，系統會將整理後的影像預覽副本保存於雲端備份空間，供資料檢索與回溯使用，使用者可隨時於設定中關閉。</li><li>個人 Google Drive 備份：選擇備份至 Google Drive 時，照片係直接由你的裝置上傳至「你自己的 Google Drive」指定資料夾（最小權限 drive.file），本網站伺服器不經手亦不留存原檔。</li><li>系統管理與維護權限：系統管理代理得於維護系統運作與協助整理需要時，檢視帳號清單、操作紀錄與雲端同步預覽內容，未經授權不會對外公開或轉售。</li><li>人臉特徵與基準照責任：人臉辨識（InsightFace）與「記住的人物」特徵向量僅存於你的裝置本機（IndexedDB）；匯入他人基準照或進行人臉分類時，使用者應確保已取得當事人合理授權或屬合法私人整理範圍。</li><li>非破壞性搬移與 _待刪除 資料夾：系統整理時僅將檔案移至 _待刪除、人物、分類等資料夾，不會自動永久刪除你的原始檔案；實際刪除仍由使用者自行確認執行。</li><li>修圖與 AI 處理保留原檔：使用構圖拉正、調色、超解析度、去背摳圖或路人消除等功能時，均另存新檔而不覆蓋原圖；AI 判讀與生成結果僅供參考，不保證百分之百準確。</li><li>復原功能限制：時間軸還原仰賴資料夾內檔案尚未被外部程式改名、刪除或移位；若檔案已在系統外變動，部分項目可能無法自動復原。</li><li>重要檔案自行備份義務：執行大量檔案搬移前，建議先自行備份重要影音；因裝置斷電、磁碟異常、瀏覽器權限中斷或人為誤刪所致之檔案遺失，本網站不負賠償責任。</li><li>合法內容與著作權聲明：使用者保證所整理與同步之影像均具合法使用權利，不得利用本服務儲存、散布違法、侵權、侵害他人隱私或不當內容。</li><li>禁止濫用與未授權存取：禁止對本服務進行惡意爬蟲、逆向攻擊、冒用他人帳號或繞過權限控管；違反者系統管理代理得暫停或終止其帳號使用權。</li><li>本機儲存與 Cookie 使用：本網站使用 Cookie 維持登入工作階段，並使用瀏覽器 localStorage 與 IndexedDB 儲存設定、離線模型與分析快取，使用者可隨時於介面一鍵清除。</li><li>第三方登入與服務依賴：Google 登入、LINE 登入、Google Drive 與 Cloudflare 基礎設施受各第三方服務條款與可用性限制，若第三方服務異常，本地離線整理功能仍可獨立運作。</li><li>資料查詢與刪除權利：使用者可隨時停止使用、登出帳號，或向系統管理代理申請刪除其後端帳號紀錄與對應之雲端預覽備份；本機快取則可於網站設定自行清除。</li><li>服務變更與免責：本網站按「現況」提供，系統管理代理得視需要調整、暫停或更新功能與保存期限，並於重要變更時更新本聲明版本。</li><li>條款生效與準據法：勾選同意並登入即表示你已詳閱並接受上述全部條款；本聲明依中華民國（台灣）法律解釋與適用，如有疑問請洽系統管理代理。</li></ol><div id="termsActions"></div><button type="button" class="btn" id="termsClose" data-i18n="close">關閉</button></dialog>
+<dialog id="collectionsDlg" aria-labelledby="collectionsTitle"><h3 id="collectionsTitle" data-i18n="collectionsTitle">主題收藏夾</h3><div class="new-controls"><input id="collectionName" placeholder="收藏夾名稱" aria-label="收藏夾名稱" data-i18n-ph="collectionName" data-i18n-aria="collectionName"><button id="collectionCreate" class="btn" type="button" data-i18n="create">建立</button><button id="collectionClose" class="btn" type="button" data-i18n="close">關閉</button></div><div id="collectionsList"></div></dialog>
 <dialog id="dlg" aria-labelledby="dlgTitle">
   <h3 id="dlgTitle"></h3>
   <div id="dlgBody"></div>
@@ -402,11 +413,11 @@ dialog h3{font-size:22px;margin-bottom:10px}
 </dialog>
 <dialog id="busy" aria-labelledby="busyText">
   <h3 id="busyText"></h3>
-  <div class="bar"><i id="busyBar"></i></div>
+  <div class="bar" id="busyBarBox" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="busyText"><i id="busyBar"></i></div>
 </dialog>
-<div id="lightbox" hidden>
-  <div id="lbMedia"><img id="lbCompare" alt="建議保留" hidden><img id="lbImg" alt=""><video id="lbVideo" controls playsinline hidden></video></div>
-  <div><button id="lbPrev" class="btn" type="button">上一張</button> <button id="lbNext" class="btn" type="button">下一張</button> <button id="lbStudio" class="btn" type="button">AI 修圖／一鍵優化</button> <button id="lbCompareBtn" class="btn" type="button">並排比較</button></div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="照片檢視" data-i18n-aria="lbAria" hidden>
+  <div id="lbMedia"><img id="lbCompare" alt="建議保留" data-i18n-alt="keepBadge" hidden><img id="lbImg" alt=""><video id="lbVideo" controls playsinline hidden></video></div>
+  <div class="lb-nav"><button id="lbPrev" class="btn" type="button" data-i18n="lbPrev">上一張</button><button id="lbNext" class="btn" type="button" data-i18n="lbNext">下一張</button><button id="lbStudio" class="btn" type="button" data-i18n="lbStudio">AI 修圖／一鍵優化</button><button id="lbCompareBtn" class="btn" type="button" aria-pressed="false" data-i18n="lbCompare">並排比較</button></div>
   <div id="lbCap"></div>
   <button id="lbClose" class="btn" type="button" data-i18n="close">關閉</button>
 </div>
