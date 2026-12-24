@@ -113,5 +113,5 @@ test('版面與版本',()=>{
  assert.match(html,/<span id="cacheInfo"><\/span>/);assert.doesNotMatch(html,/id="cacheInfo" class="note"/);
  const studio=read('photo-studio.js');assert.doesNotMatch(studio,/--accent|--bg\b/);assert.match(studio,/aria-labelledby','photoStudioTitle'/);
  const app=read('app.js');assert.match(app,/\$\('#lbClose'\)\.onclick = \(\) => closeLightbox\(\)/);assert.match(app,/noteInsecure/);assert.doesNotMatch(app,/const isIos/);
- for(const f of ['app.js','sw.js','functions/api/health.ts'])assert.match(read(f),/3\.2\.[2-9]/);assert.match(read('CHANGELOG.md'),/^# v3\.2\.[2-9]/);assert.match(read('CHANGELOG.md'),/^# v3\.2\.2$/m);
+ for(const f of ['app.js','sw.js','functions/api/health.ts'])assert.match(read(f),/3\.(2\.[2-9]|[3-9]\.\d+)/);assert.match(read('CHANGELOG.md'),/^# v3\.(2\.[2-9]|[3-9]\.\d+)/);assert.match(read('CHANGELOG.md'),/^# v3\.2\.2$/m);
 });

@@ -177,6 +177,6 @@ test('安全：新程式不用 innerHTML',()=>{
 });
 
 test('sw.js 快取版本與檔案清單',()=>{
- const sw=read('sw.js');assert.match(sw,/const CACHE = 'album-keeper-v3\.2\.3-fastscan';/);assert.match(sw,/'scan-engine\.js'/);
- assert.match(read('app.js'),/const VERSION = '3\.2\.3';/);assert.match(read('functions/api/health.ts'),/3\.2\.3/);assert.match(read('CHANGELOG.md'),/^# v3\.2\.3/);
+ const sw=read('sw.js');assert.match(sw,/const CACHE = 'album-keeper-v3\./);assert.match(sw,/'scan-engine\.js'/);
+ assert.match(read('app.js'),/const VERSION = '3\.(2\.3|[3-9]\.\d+)';/);assert.match(read('functions/api/health.ts'),/3\.(2\.3|[3-9]\.\d+)/);assert.match(read('CHANGELOG.md'),/^# v3\.(2\.3|[3-9]\.\d+)/);assert.match(read('CHANGELOG.md'),/^# v3\.2\.3$/m);
 });

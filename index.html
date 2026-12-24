@@ -508,6 +508,191 @@ dialog, #termsDialog{width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 
 .scan-controls{flex-wrap:wrap}
 .scan-controls .btn{max-width:100%;white-space:normal}
 #bgScanBtn{flex:1 1 100%}
+/* v3.3.0: memories, Top Picks, slideshow, rapid culling, story video studio, on-device AI search */
+.btn-cull{background:#2f6b4f;color:#fff;border-color:#2f6b4f;font-weight:700}
+.btn-cull:hover:not(:disabled){background:#285c44}
+.btn-story{background:linear-gradient(135deg,#c8643c,#e0913a);color:#fff;border-color:#c8643c;font-weight:700}
+.btn-story:hover:not(:disabled){filter:brightness(1.05)}
+.btn-gold{background:#fbf0cf;color:#6f4c0c;border-color:#e9c76f}
+:root[data-theme="dark"] .btn-cull{background:#3f8a66;border-color:#3f8a66;color:#fff}
+:root[data-theme="dark"] .btn-gold{background:#3a2f12;color:#f5d98a;border-color:#7a6326}
+:root[data-album-theme] .btn.btn-cull{background:#2f6b4f;color:#fff;border-color:#2f6b4f}
+:root[data-album-theme] .btn.btn-story{background:linear-gradient(135deg,#c8643c,#e0913a);color:#fff;border-color:#c8643c}
+:root[data-album-theme] .btn.btn-gold{background:#fbf0cf;color:#6f4c0c;border-color:#e9c76f}
+:root[data-album-theme][data-theme="dark"] .btn.btn-gold{background:#3a2f12;color:#f5d98a;border-color:#7a6326}
+.btn-sm.btn-story{background:linear-gradient(135deg,#c8643c,#e0913a);color:#fff;border-color:#c8643c;font-weight:700}
+.btn-sm.btn-warm{background:#fdefd2;color:#8a5410;border-color:#ecc98a;font-weight:700}
+:root[data-theme="dark"] .btn-sm.btn-warm{background:#3a2a12;color:#f5cd84;border-color:#7a5726}
+.group-actions{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:auto;max-width:100%}
+.group-actions .btn-sm{min-height:34px;white-space:normal}
+.place-group{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;min-width:0}
+.place-group>.group-actions{margin-left:0;padding:0 4px}
+/* memories */
+.memories-card{background:linear-gradient(135deg,#fdf1de,#fbe4d2);border:1px solid #efd6bb;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0;overflow:hidden;color:#3b2a1e}
+.memories-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.memories-head>div{min-width:0;flex:1 1 220px}
+.memories-head h3{font-family:var(--display);font-size:22px;margin:0;color:#9c4a2d}
+.memories-head p{margin:2px 0 0;color:#6b5546;font-size:14.5px}
+.memories-head .btn{flex:0 1 auto;max-width:100%;white-space:normal}
+.memory-strip{display:flex;gap:14px;overflow-x:auto;padding:8px 6px 14px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.memory-pol{flex:0 0 auto;width:128px;margin:0;background:#fff;padding:8px 8px 10px;border-radius:4px;box-shadow:0 2px 0 #efe1cc,0 10px 20px -12px rgba(120,72,30,.55);transform:rotate(var(--tilt,0deg));scroll-snap-align:start;transition:transform .2s ease}
+.memory-pol:hover,.memory-pol:focus-within{transform:rotate(0) translateY(-3px)}
+.memory-open{border:0;padding:0;background:#f6efe4;display:block;width:100%;aspect-ratio:1;cursor:pointer}
+.memory-open canvas{display:block;width:100%;height:100%}
+.memory-pol figcaption{font-family:var(--display);font-size:13px;color:#5d4a3a;text-align:center;padding-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-theme="dark"] .memories-card{background:linear-gradient(135deg,#2f241c,#3a2a20);border-color:#4a3b2e;color:var(--ink)}
+:root[data-theme="dark"] .memories-head h3{color:#f0b45a}
+:root[data-theme="dark"] .memories-head p{color:var(--muted)}
+:root[data-theme="dark"] .memory-pol{background:#352b23;box-shadow:0 2px 0 #1a1410,0 12px 22px -12px #000}
+:root[data-theme="dark"] .memory-pol figcaption{color:#e9d9c6}
+[data-album-theme="walnut"] .memories-card{border-radius:4px}[data-album-theme="walnut"] .memory-pol{border-radius:0}
+[data-album-theme="linen"] .memories-card{border-radius:14px}
+@media(prefers-reduced-motion:reduce){.memory-pol{transition:none}}
+/* aesthetic score */
+.score-badge{display:inline-flex;align-items:center;font-weight:800;font-size:13px;line-height:1;padding:5px 10px;border-radius:999px;background:linear-gradient(135deg,#f8cf62,#e7a33e);color:#432704;box-shadow:0 1px 0 rgba(120,72,30,.3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.aes-box{display:flex;flex-direction:column;gap:6px;min-width:0}
+.aes-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.aes-title{font-size:12.5px;color:var(--muted);font-weight:700}
+.score-bars{display:grid;gap:3px}
+.score-row{display:grid;grid-template-columns:minmax(0,6.6em) minmax(0,1fr) 2em;align-items:center;gap:6px;font-size:12px}
+.score-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.score-track{height:6px;border-radius:99px;background:var(--soft);overflow:hidden}
+.score-track i{display:block;height:100%;background:linear-gradient(90deg,#e7a33e,#c8643c);border-radius:99px}
+.score-num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.exif-sum{display:grid;gap:2px;margin:6px 0 0;font-size:12px}
+.exif-sum div{display:flex;gap:6px;min-width:0}
+.exif-sum dt{color:var(--muted);flex:none}
+.exif-sum dd{margin:0;overflow-wrap:anywhere;min-width:0}
+.picks-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
+.pick-card{position:relative}
+.pick-card figcaption{gap:4px}
+.pick-rank{position:absolute;top:14px;left:14px;z-index:2;background:rgba(59,42,30,.82);color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;pointer-events:none}
+.pick-rank.top3{background:linear-gradient(135deg,#f8cf62,#d98a36);color:#3b2105}
+.picks-controls .btn{white-space:normal}
+#lightbox{overflow-y:auto;justify-content:safe center}
+.lb-score{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;width:min(720px,100%);background:rgba(255,253,249,.95);color:#3b2a1e;border-radius:14px;padding:10px 14px;flex:none}
+.lb-score:empty{display:none}
+.lb-score .aes-box{flex:1 1 220px}
+.lb-score .exif-sum{flex:1 1 180px;margin:0;align-content:center}
+.lb-score .aes-title,.lb-score .score-label,.lb-score .exif-sum dt{color:#6b5e52}
+.lb-score .score-track{background:#efe1cc}
+@media(max-width:640px){#lbMedia,#lbMedia img,#lbMedia video{max-height:46vh}.lb-score{padding:8px 10px}}
+/* fullscreen dialogs */
+dialog.fs-dlg{inset:0;width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;margin:0;padding:0;border-radius:0;box-shadow:none;overflow:hidden}
+:root[data-album-theme] dialog.fs-dlg{border-radius:0}
+dialog.fs-dlg::backdrop{background:rgba(20,12,6,.86)}
+.ss-dlg{background:#16110d;color:#f6ebdd}
+.ss-dlg[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto}
+.ss-top{display:flex;align-items:center;gap:10px;padding:10px 14px;min-width:0}
+.ss-heading{font-family:var(--display);font-size:18px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ss-counter{font-variant-numeric:tabular-nums;color:#cdb8a3}
+.ss-stage{position:relative;min-height:0;overflow:hidden;margin:0 12px;border-radius:12px;background:radial-gradient(ellipse at center,#2a1f17 0%,#120d0a 75%);touch-action:pan-y}
+.ss-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(1.04) rotate(-.5deg);transition:opacity 1.1s ease,transform 6s ease-out}
+.ss-img.on{opacity:1;transform:scale(1) rotate(0)}
+.ss-img:not([src]),.ss-img[src=""]{visibility:hidden}
+.ss-cap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;padding:8px 14px;text-align:center;min-width:0}
+.ss-cap-title{font-family:var(--display);overflow-wrap:anywhere;min-width:0}
+.ss-cap-meta{color:#cdb8a3}
+.ss-bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:6px 12px}
+.ss-bar .btn{min-height:42px;padding:8px 14px}
+.ss-dlg .btn:not(.primary):not(.btn-warm):not(.ss-close){background:rgba(255,255,255,.1);color:#f6ebdd;border-color:rgba(255,255,255,.22)}
+.ss-dlg .btn.ss-close{background:#fff;color:#1c1612;border-color:#fff;min-height:42px;padding:8px 16px}
+.ss-dlg .seg{background:rgba(255,255,255,.12)}
+.ss-dlg .seg button{color:#f6ebdd;min-height:40px}
+.ss-dlg .seg button[aria-pressed="true"]{background:#c8643c;color:#fff}
+.ss-hint{text-align:center;font-size:12.5px;color:#b9a28c;padding:0 12px 10px;margin:0}
+@media(prefers-reduced-motion:reduce){.ss-img{transition:opacity .3s}.ss-img,.ss-img.on{transform:none}}
+.cull-dlg{background:var(--page);color:var(--ink)}
+.cull-dlg[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;gap:10px;padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
+.cull-top{display:flex;align-items:center;gap:10px;min-width:0}
+.cull-title{font-family:var(--display);font-size:20px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cull-progress{font-weight:800;font-variant-numeric:tabular-nums;font-size:18px;white-space:nowrap}
+.cull-dlg .btn.cull-close{min-height:42px;padding:8px 16px}
+.cull-stage{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+.cull-card{position:relative;height:100%;max-height:100%;width:min(100%,760px);display:flex;flex-direction:column;background:#fff;padding:10px 10px 34px;border-radius:6px;box-shadow:0 3px 0 #efe1cc,0 20px 40px -18px rgba(80,48,20,.55);transition:transform .14s ease,opacity .14s ease,box-shadow .14s;will-change:transform;user-select:none}
+.cull-img{flex:1;min-height:0;width:100%;object-fit:contain;background:#f6efe4;display:block;pointer-events:none}
+.cull-score{position:absolute;top:18px;right:18px}
+.cull-name{position:absolute;left:12px;right:12px;bottom:8px;font-size:13px;color:#7a6553;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cull-stamp{position:absolute;top:20px;left:20px;font-weight:900;font-size:22px;letter-spacing:.06em;padding:4px 12px;border:3px solid currentColor;border-radius:10px;transform:rotate(-10deg);opacity:0;background:rgba(255,255,255,.88);pointer-events:none}
+.cull-card[class*="-trash"] .cull-stamp{opacity:1;color:#b8323f}
+.cull-card[class*="-keep"] .cull-stamp{opacity:1;color:#2f6b4f}
+.cull-card[class*="-fav"] .cull-stamp{opacity:1;color:#a8670f}
+.cull-card.hint-trash{box-shadow:0 0 0 4px rgba(184,50,63,.6),0 20px 40px -18px rgba(80,48,20,.55)}
+.cull-card.hint-keep{box-shadow:0 0 0 4px rgba(47,107,79,.6),0 20px 40px -18px rgba(80,48,20,.55)}
+.cull-card.hint-fav{box-shadow:0 0 0 4px rgba(224,154,43,.7),0 20px 40px -18px rgba(80,48,20,.55)}
+.cull-card.fly-trash{transform:translateX(-110%) rotate(-14deg);opacity:0}
+.cull-card.fly-keep{transform:translateX(110%) rotate(14deg);opacity:0}
+.cull-card.fly-fav{transform:translateY(-110%);opacity:0}
+:root[data-theme="dark"] .cull-card{background:#352b23;box-shadow:0 3px 0 #1a1410,0 20px 40px -18px #000}
+:root[data-theme="dark"] .cull-img{background:#26201b}
+:root[data-theme="dark"] .cull-name{color:#cdb8a3}
+.cull-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cull-dlg .cull-actions .btn{min-height:58px;font-size:16.5px;font-weight:800;border:0;white-space:normal;padding:8px 6px;line-height:1.25;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.cull-dlg .cull-actions .btn.cull-trash{background:#c0394b;color:#fff}
+.cull-dlg .cull-actions .btn.cull-keep{background:#3f7d5a;color:#fff}
+.cull-dlg .cull-actions .btn.cull-fav{background:#f0b040;color:#3b2105}
+.cull-dlg .cull-actions .btn:hover{filter:brightness(1.06)}
+.cull-sub{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cull-sub .btn{flex:1 1 150px;max-width:260px;min-height:46px;white-space:normal}
+.cull-hint{text-align:center;font-size:12.5px;color:var(--muted);margin:0}
+.cull-finish{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;min-height:0}
+.cull-finish h3{font-family:var(--display);font-size:26px;margin:0}
+@media(prefers-reduced-motion:reduce){.cull-card{transition:none}}
+.sv-dlg{background:var(--card);color:var(--ink)}
+.sv-dlg[open]{display:block;overflow-y:auto;padding:16px clamp(12px,3vw,28px) calc(20px + env(safe-area-inset-bottom))}
+.sv-head{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.sv-head h3{font-family:var(--display);margin:0;font-size:24px;min-width:0}
+.sv-head .btn{min-height:42px;padding:8px 16px}
+.sv-local{color:var(--muted);font-size:14px;margin:4px 0 12px}
+.sv-body{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.sv-left,.sv-right{min-width:0;display:flex;flex-direction:column;gap:10px}
+.sv-left h4{margin:6px 0 0;font-size:16px}
+@media(max-width:899px){.sv-right{order:-1}.sv-canvas{max-height:46vh}}
+@media(min-width:900px){.sv-body{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.sv-right{position:sticky;top:0;align-self:start}}
+.sv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px 14px}
+.sv-field{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;min-width:0}
+.sv-field input,.sv-field select{width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--well);color:var(--ink);font:inherit;font-weight:500}
+.sv-check{display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px}
+.sv-count{font-size:14px;color:var(--muted);margin:0}
+.sv-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.sv-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:14px;background:var(--well);opacity:.6;min-width:0}
+.sv-item.on{opacity:1;background:var(--card);box-shadow:0 6px 14px -10px var(--shade)}
+.sv-pick{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}
+.sv-pick input{width:20px;height:20px;flex:none;accent-color:#c8643c}
+.sv-thumb{width:52px;height:52px;border-radius:4px;flex:none;background:var(--soft);border:3px solid #fff;box-shadow:0 2px 6px -2px var(--shade)}
+.sv-meta{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sv-name{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sv-meta .score-badge{align-self:flex-start;font-size:11.5px;padding:3px 7px}
+.sv-moves{display:flex;gap:4px;flex:none}
+.sv-move{min-width:38px;min-height:38px;font-size:16px}
+.sv-stage{background:#1c1612;border-radius:16px;padding:10px;display:flex;justify-content:center;align-items:center}
+.sv-canvas{display:block;max-width:100%;max-height:58vh;width:auto;height:auto;border-radius:6px;background:#fbf3e6}
+.sv-actions{display:flex;flex-wrap:wrap;gap:10px}
+.sv-actions .btn{flex:1 1 160px;white-space:normal}
+.sv-status{min-height:1.4em;font-size:14px;color:var(--muted);margin:0;overflow-wrap:anywhere}
+[data-album-theme="walnut"] .sv-item,[data-album-theme="walnut"] .sv-field input,[data-album-theme="walnut"] .sv-field select{border-radius:4px}
+/* on-device AI search */
+.ai-panel{border:1px solid var(--line);border-radius:20px;padding:16px;background:var(--well);display:flex;flex-direction:column;gap:10px;min-width:0}
+.ai-title{font-family:var(--display);font-size:20px;margin:0}
+.ai-privacy{margin:0}
+.ai-modes{flex-wrap:wrap;max-width:100%;align-self:flex-start}
+.ai-modes button{white-space:normal;text-align:center}
+.ai-pane{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ai-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0}
+.ai-row input{flex:1 1 200px;min-width:0;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+.ai-row .btn{min-height:46px;white-space:normal}
+.ai-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ai-chips-label{font-size:13px;color:var(--muted);font-weight:700}
+.ai-chip{border:1px solid var(--line);cursor:pointer;font-size:13px;padding:4px 11px;border-radius:999px;background:var(--card);min-height:32px}
+.ai-chip:hover{border-color:var(--cloth)}
+.ai-note,.ai-status,.ai-result-status{font-size:13.5px;color:var(--muted);margin:0}
+.ai-opt{border-top:1px dashed var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.ai-opt .btn{white-space:normal;text-align:left;max-width:100%;min-height:44px}
+.ai-progress{width:100%;height:10px;accent-color:#c8643c}
+.ai-results:empty{display:none}
+.ai-why{margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-album-theme="walnut"] .ai-panel{border-radius:4px}
+.query-drop label{display:block;max-width:100%;min-width:0}.query-drop input[type="file"]{max-width:100%;min-width:0}
 </style>
 </head>
 <body>
@@ -546,9 +731,9 @@ dialog, #termsDialog{width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 
 <div id="nextBatchBanner" class="wrap next-batch" hidden><div class="next-batch-in"><strong data-i18n="nextBatchLead">分批掃描</strong><button id="scanNextBatchBtn" class="btn btn-primary" type="button"></button><button id="resumeFacesBtn" class="btn btn-cloud" type="button" hidden></button></div></div>
 <nav class="wrap steps" aria-label="Views">
   <button type="button" data-step="pick" data-i18n="st1">選取</button><button type="button" data-step="scan" disabled data-i18n="st2">分析</button>
-  <button type="button" data-step="timeline" disabled data-i18n="timeline">時間軸</button><button type="button" data-step="places" disabled data-i18n="places">地點與活動</button><button type="button" data-step="people" disabled data-i18n="st4">人物</button><button type="button" data-step="categories" disabled data-i18n="categories">智慧分類</button><button type="button" data-step="similar" disabled data-i18n="cleanup">相似與清理</button><button type="button" data-step="search" disabled data-i18n="imageSearch">以圖搜相簿</button><button type="button" data-step="done" disabled data-i18n="history">完成／紀錄</button>
+  <button type="button" data-step="timeline" disabled data-i18n="timeline">時間軸</button><button type="button" id="topPicksBtn" data-step="picks" disabled data-i18n="topPicks">精選佳作</button><button type="button" data-step="places" disabled data-i18n="places">地點與活動</button><button type="button" data-step="people" disabled data-i18n="st4">人物</button><button type="button" data-step="categories" disabled data-i18n="categories">智慧分類</button><button type="button" data-step="similar" disabled data-i18n="cleanup">相似與清理</button><button type="button" data-step="search" disabled data-i18n="imageSearch">以圖搜相簿</button><button type="button" data-step="done" disabled data-i18n="history">完成／紀錄</button>
 </nav>
-<div id="batchBar" class="wrap action-bar" hidden><button id="batchSelectModeBtn" class="btn btn-util" type="button" aria-pressed="false" data-i18n="selectMode">選取模式</button><button id="batchSelectAllBtn" class="btn btn-util" type="button" data-i18n="selectAll">全選</button><button id="batchDeselectBtn" class="btn btn-util" type="button" data-i18n="deselectAll">取消全選</button><strong id="batchCount" aria-live="polite"></strong><button id="batchFavBtn" class="btn btn-warm" type="button" data-i18n="batchFavorite">加入收藏</button><button id="batchDeleteBtn" class="btn btn-danger" type="button" data-i18n="batchDelete">移至待刪除</button></div>
+<div id="batchBar" class="wrap action-bar" hidden><button id="batchSelectModeBtn" class="btn btn-util" type="button" aria-pressed="false" data-i18n="selectMode">選取模式</button><button id="batchSelectAllBtn" class="btn btn-util" type="button" data-i18n="selectAll">全選</button><button id="batchDeselectBtn" class="btn btn-util" type="button" data-i18n="deselectAll">取消全選</button><strong id="batchCount" aria-live="polite"></strong><button id="cullModeBtn" class="btn btn-cull" type="button" data-i18n="cullMode">極速挑片</button><button id="batchStoryBtn" class="btn btn-story" type="button" data-i18n="storyBtnShort">生成故事短片</button><button id="batchFavBtn" class="btn btn-warm" type="button" data-i18n="batchFavorite">加入收藏</button><button id="batchDeleteBtn" class="btn btn-danger" type="button" data-i18n="batchDelete">移至待刪除</button></div>
 <main class="wrap">
 <section id="s-pick" class="panel hero">
   <div class="start">
@@ -609,10 +794,11 @@ dialog, #termsDialog{width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 
 </section>
 <section id="s-timeline" class="panel" hidden>
 <div class="ios-tools" hidden></div><div class="android-guide" hidden></div>
-<h2 data-i18n="timeline">時間軸</h2><div class="seg" id="timelineZoom" role="group"><button type="button" data-zoom="event" data-i18n="events">活動</button><button type="button" data-zoom="month" data-i18n="months">月份</button><button type="button" data-zoom="year" data-i18n="years">年份</button></div>
+<h2 data-i18n="timeline">時間軸</h2><div id="memoriesCard" class="memories-card" hidden></div><div class="seg" id="timelineZoom" role="group"><button type="button" data-zoom="event" data-i18n="events">活動</button><button type="button" data-zoom="month" data-i18n="months">月份</button><button type="button" data-zoom="year" data-i18n="years">年份</button></div>
 <details><summary data-i18n="filters">多條件篩選</summary><div class="new-controls"><label><span data-i18n="yearMonth">年份／月份</span><select id="timelineDate"></select></label><label><span data-i18n="places">地點與活動</span><select id="timelinePlace"></select></label><label><span data-i18n="st4">人物</span><select id="timelinePerson"></select></label><label><span data-i18n="categories">智慧分類</span><select id="timelineCategory"></select></label><label><span data-i18n="keyword">檔名／路徑</span><input id="timelineQuery" type="search"></label></div><p id="timelineCount"></p><div class="new-controls"><button id="timelineClear" class="btn" type="button" data-i18n="clearFilters">清除篩選</button><button id="timelineCopy" class="btn" type="button" data-i18n="copyResults">複製篩選結果到資料夾</button><button id="timelineCollect" class="btn" type="button" data-i18n="collect">加入收藏夾</button></div></details>
-<div class="new-controls"><label><span data-i18n="archive">按時間／活動歸檔資料夾</span> <select id="archiveMode"><option value="event" data-i18n="archiveEvent">依活動</option><option value="month" data-i18n="archiveMonth">依年月</option></select></label><button class="btn" type="button" id="archiveRun" data-i18n="archive">按時間／活動歸檔資料夾</button><button class="btn" type="button" id="timelineCleanup" data-i18n="cleanup">相似與清理</button></div><div id="timelineList"></div>
-</section><section id="s-places" class="panel" hidden><h2 data-i18n="places">地點與活動</h2><div id="placesList"></div></section>
+<div class="new-controls"><label><span data-i18n="archive">按時間／活動歸檔資料夾</span> <select id="archiveMode"><option value="event" data-i18n="archiveEvent">依活動</option><option value="month" data-i18n="archiveMonth">依年月</option></select></label><button class="btn" type="button" id="archiveRun" data-i18n="archive">按時間／活動歸檔資料夾</button><button class="btn" type="button" id="timelineCleanup" data-i18n="cleanup">相似與清理</button><button class="btn btn-warm" type="button" id="timelineSlideshow" data-i18n="playSlideshow">播放幻燈片</button><button class="btn btn-gold" type="button" id="timelinePicks" data-i18n="topPicks">精選佳作</button></div><div id="timelineList"></div>
+</section>
+<section id="s-picks" class="panel" hidden><div id="topPicksPanel"><h2 data-i18n="topPicks">精選佳作</h2><p class="lead" data-i18n="topPicksLead">依清晰度、曝光、色彩、對比與構圖自動評分（0–100 分），全部在本機計算，不下載任何模型。</p><div class="new-controls picks-controls"><label><span data-i18n="topPicksShow">顯示前</span> <select id="topPicksLimit"><option value="12">12</option><option value="24" selected>24</option><option value="48">48</option><option value="96">96</option></select></label><button id="picksSlideshow" class="btn btn-warm" type="button" data-i18n="playSlideshow">播放幻燈片</button><button id="picksCull" class="btn btn-cull" type="button" data-i18n="cullMode">極速挑片</button><button id="picksStory" class="btn btn-story" type="button" data-i18n="storyBtnShort">生成故事短片</button></div><p id="topPicksEmpty" class="note info" data-i18n="topPicksEmpty" hidden>還沒有可評分的照片，請先選取並分析照片。</p><div id="topPicksList" class="tiles picks-list"></div></div></section><section id="s-places" class="panel" hidden><h2 data-i18n="places">地點與活動</h2><div id="placesList"></div></section>
 <section id="s-similar" class="panel" hidden>
   <h2 data-i18n="simTitle">相似照片</h2>
   <p class="sum" id="simSum"></p>
@@ -669,7 +855,7 @@ dialog, #termsDialog{width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 
 <h2 data-i18n="categories">智慧分類</h2><div class="new-controls"><button id="categoryRun" class="btn" type="button" data-i18n="categoryRun">開始智慧分類</button></div><progress id="categoryProgress" max="1" value="0" data-i18n-aria="categoryProgress" aria-label="智慧分類進度"></progress><p id="categoryStatus" role="status"></p><div id="categoryGrid" class="cat-grid"></div><div id="categoryItems"></div>
 </section>
 <section id="s-search" class="panel" hidden>
-<h2 data-i18n="imageSearch">以圖搜相簿</h2><div id="queryDrop" class="query-drop"><label><span data-i18n="queryPick">選擇或拖放查詢圖片</span> <input id="queryFile" type="file" accept="image/*"></label><p data-i18n="queryPaste">也可貼上圖片（Ctrl+V）</p></div><img id="queryPreview" class="query-preview" alt="查詢圖片" data-i18n-alt="queryAlt" hidden><div id="queryFaces" class="query-faces"></div><p id="queryHint"></p><p data-i18n="queryLocal">查詢圖僅留在瀏覽器記憶體，絕不上傳</p>
+<h2 data-i18n="imageSearch">以圖搜相簿</h2><section id="aiSearchPanel" class="ai-panel" aria-labelledby="aiSearchTitle"></section><div id="queryDrop" class="query-drop"><label><span data-i18n="queryPick">選擇或拖放查詢圖片</span> <input id="queryFile" type="file" accept="image/*"></label><p data-i18n="queryPaste">也可貼上圖片（Ctrl+V）</p></div><img id="queryPreview" class="query-preview" alt="查詢圖片" data-i18n-alt="queryAlt" hidden><div id="queryFaces" class="query-faces"></div><p id="queryHint"></p><p data-i18n="queryLocal">查詢圖僅留在瀏覽器記憶體，絕不上傳</p>
 <div id="searchTabs" class="seg" role="group"><button type="button" data-search="people" data-i18n="st4">人物</button><button type="button" data-search="duplicates" data-i18n="sDup">重複／壓縮版</button><button type="button" data-search="similar" data-i18n="sSimilar">相似場景</button><button type="button" data-search="places" data-i18n="sPlaces">同地點</button></div>
 <div class="new-controls"><label><span data-i18n="similarity">相似度</span> <input id="searchThreshold" type="range" min="0.25" max="0.75" step="0.01" value="0.4"><output id="thresholdValue">40% 相似度</output></label><label><span data-i18n="distance">距離</span><select id="searchRadius"><option value="500">500m</option><option value="2000">2km</option><option value="10000">10km</option></select></label><label><span data-i18n="dateFrom">日期從</span><input id="searchFrom" type="date"></label><label><span data-i18n="dateTo">日期至</span><input id="searchTo" type="date"></label><label><span data-i18n="minSize">最小大小 MB</span><input id="searchSize" type="number" min="0" step="0.1"></label><label><span data-i18n="categories">智慧分類</span><select id="searchCategory"><option value="" data-i18n="all">全部</option></select></label><label><span data-i18n="fileName">檔名</span><input id="searchKeyword" type="search"></label><label><span data-i18n="sort">排序</span><select id="searchSort"><option value="score" data-i18n="sortScore">最相似</option><option value="new" data-i18n="sortNew">最新</option><option value="old" data-i18n="sortOld">最舊</option><option value="size" data-i18n="sortSize">檔案最大</option></select></label></div>
 <p id="searchStatus" role="status"></p><div class="new-controls"><button id="searchAll" class="btn" type="button" data-i18n="selectAll">全選</button><button id="searchCollect" class="btn" type="button" data-i18n="collect">加入收藏夾</button><button id="searchMove" class="btn" type="button" data-i18n="searchMove">指定／搬進人物</button></div><div id="searchResults" class="tiles"></div>
@@ -700,6 +886,9 @@ dialog, #termsDialog{width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 
 <dialog id="iosDialog" aria-labelledby="iosDialogTitle"><h3 id="iosDialogTitle" data-i18n="iosTutorial"></h3><ol><li data-i18n="iosStepDelete"></li><li data-i18n="iosStepAlbums"></li><li data-i18n="iosStepFiles"></li></ol><div class="dlg-btns"><button id="iosCopy" class="btn" type="button" data-i18n="iosCopy"></button><button id="iosClose" class="btn" type="button" data-i18n="close"></button></div></dialog>
 <dialog id="termsDialog"><h3>使用條款與隱私權聲明（v1.0）</h3><ol><li>服務性質與適用對象：本網站為相簿整理與檢索輔助工具，僅供授權使用者或內部成員個人與團隊相簿管理之用。</li><li>本機優先處理：未登入狀態下，照片與影片的相似比對、人臉分群、智慧分類、以圖搜相簿與修圖皆於你的裝置瀏覽器本機運算，原檔不會離開裝置。</li><li>帳號登入與基本資料：使用 Google 或 LINE 登入時，本系統僅取得並保存你的登入識別碼、顯示名稱、頭像網址及 Email（若有提供），用於辨識身分與綁定整理紀錄。</li><li>操作紀錄雲端保存：登入後，你執行的檔案搬移、歸類、還原等路徑與時間點紀錄會同步保存於後端資料庫（Cloudflare D1），以便跨次查詢時間軸與回溯檔案分佈。</li><li>紀錄保存上限與自動清理：系統預設為每位使用者保留最近 50 次操作紀錄（或 90 天內），超出上限之舊紀錄將自動清理，請勿將本紀錄視為永久檔案清冊。</li><li>雲端預覽備份同步：登入並啟用同步時，系統會將整理後的影像預覽副本保存於雲端備份空間，供資料檢索與回溯使用，使用者可隨時於設定中關閉。</li><li>個人 Google Drive 備份：選擇備份至 Google Drive 時，照片係直接由你的裝置上傳至「你自己的 Google Drive」指定資料夾（最小權限 drive.file），本網站伺服器不經手亦不留存原檔。</li><li>系統管理與維護權限：系統管理代理得於維護系統運作與協助整理需要時，檢視帳號清單、操作紀錄與雲端同步預覽內容，未經授權不會對外公開或轉售。</li><li>人臉特徵與基準照責任：人臉辨識（InsightFace）與「記住的人物」特徵向量僅存於你的裝置本機（IndexedDB）；匯入他人基準照或進行人臉分類時，使用者應確保已取得當事人合理授權或屬合法私人整理範圍。</li><li>非破壞性搬移與 _待刪除 資料夾：系統整理時僅將檔案移至 _待刪除、人物、分類等資料夾，不會自動永久刪除你的原始檔案；實際刪除仍由使用者自行確認執行。</li><li>修圖與 AI 處理保留原檔：使用構圖拉正、調色、超解析度、去背摳圖或路人消除等功能時，均另存新檔而不覆蓋原圖；AI 判讀與生成結果僅供參考，不保證百分之百準確。</li><li>復原功能限制：時間軸還原仰賴資料夾內檔案尚未被外部程式改名、刪除或移位；若檔案已在系統外變動，部分項目可能無法自動復原。</li><li>重要檔案自行備份義務：執行大量檔案搬移前，建議先自行備份重要影音；因裝置斷電、磁碟異常、瀏覽器權限中斷或人為誤刪所致之檔案遺失，本網站不負賠償責任。</li><li>合法內容與著作權聲明：使用者保證所整理與同步之影像均具合法使用權利，不得利用本服務儲存、散布違法、侵權、侵害他人隱私或不當內容。</li><li>禁止濫用與未授權存取：禁止對本服務進行惡意爬蟲、逆向攻擊、冒用他人帳號或繞過權限控管；違反者系統管理代理得暫停或終止其帳號使用權。</li><li>本機儲存與 Cookie 使用：本網站使用 Cookie 維持登入工作階段，並使用瀏覽器 localStorage 與 IndexedDB 儲存設定、離線模型與分析快取，使用者可隨時於介面一鍵清除。</li><li>第三方登入與服務依賴：Google 登入、LINE 登入、Google Drive 與 Cloudflare 基礎設施受各第三方服務條款與可用性限制，若第三方服務異常，本地離線整理功能仍可獨立運作。</li><li>資料查詢與刪除權利：使用者可隨時停止使用、登出帳號，或向系統管理代理申請刪除其後端帳號紀錄與對應之雲端預覽備份；本機快取則可於網站設定自行清除。</li><li>服務變更與免責：本網站按「現況」提供，系統管理代理得視需要調整、暫停或更新功能與保存期限，並於重要變更時更新本聲明版本。</li><li>條款生效與準據法：勾選同意並登入即表示你已詳閱並接受上述全部條款；本聲明依中華民國（台灣）法律解釋與適用，如有疑問請洽系統管理代理。</li></ol><div id="termsActions"></div><button type="button" class="btn" id="termsClose" data-i18n="close">關閉</button></dialog>
 <dialog id="collectionsDlg" aria-labelledby="collectionsTitle"><h3 id="collectionsTitle" data-i18n="collectionsTitle">主題收藏夾</h3><div class="new-controls"><input id="collectionName" placeholder="收藏夾名稱" aria-label="收藏夾名稱" data-i18n-ph="collectionName" data-i18n-aria="collectionName"><button id="collectionCreate" class="btn" type="button" data-i18n="create">建立</button><button id="collectionClose" class="btn" type="button" data-i18n="close">關閉</button></div><div id="collectionsList"></div></dialog>
+<dialog id="slideshowDlg" class="fs-dlg ss-dlg" aria-label="全螢幕幻燈片" data-i18n-aria="slideshowAria"></dialog>
+<dialog id="cullDlg" class="fs-dlg cull-dlg" aria-label="極速挑片" data-i18n-aria="cullMode"></dialog>
+<dialog id="storyVideoDlg" class="fs-dlg sv-dlg" aria-label="故事短片工作室" data-i18n-aria="svTitle"></dialog>
 <dialog id="dlg" aria-labelledby="dlgTitle">
   <h3 id="dlgTitle"></h3>
   <div id="dlgBody"></div>
@@ -716,6 +905,7 @@ dialog, #termsDialog{width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 
   <div id="lbMedia"><img id="lbCompare" alt="建議保留" data-i18n-alt="keepBadge" hidden><img id="lbImg" alt=""><video id="lbVideo" controls playsinline hidden></video></div>
   <div class="lb-nav"><button id="lbPrev" class="btn" type="button" data-i18n="lbPrev">上一張</button><button id="lbNext" class="btn" type="button" data-i18n="lbNext">下一張</button><button id="lbStudio" class="btn" type="button" data-i18n="lbStudio">AI 修圖／一鍵優化</button><button id="lbSelect" class="btn btn-util" type="button" aria-pressed="false" data-i18n="selectPhoto">選取</button><button id="lbDelete" class="btn btn-danger" type="button" data-i18n="del">刪除</button><button id="lbCompareBtn" class="btn" type="button" aria-pressed="false" data-i18n="lbCompare">並排比較</button></div>
   <div id="lbCap"></div>
+  <div id="lbScore" class="lb-score" aria-live="polite"></div>
   <button id="lbClose" class="btn" type="button" data-i18n="close">關閉</button>
 </div>
 <nav id="mobileQuickBar" class="quickbar" aria-label="快速操作" data-i18n-aria="quickBarAria">
@@ -733,6 +923,9 @@ dialog, #termsDialog{width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 
 <script src="timeline-views.js"></script>
 <script src="platform-guides.js"></script>
 <script src="scan-engine.js"></script>
+<script src="curation-tools.js"></script>
+<script src="local-ai-search.js"></script>
+<script src="story-video.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

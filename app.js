@@ -1,6 +1,6 @@
 'use strict';
 /* 相簿收納大師 Album Keeper — everything runs on the device; nothing is uploaded. */
-const VERSION = '3.2.3';
+const VERSION = '3.3.0';
 const CACHE_V = 2;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -183,6 +183,11 @@ Object.assign(I18N.en,{albumThemeLabel:'Album theme',themeLinen:'Archival Linen'
 Object.assign(I18N.zh,{bgScanBtn:'縮小到背景，先逛已掃好的照片',bgBarAria:'背景掃描進度',bgPhaseFast:'快速掃描中',bgPhaseFaces:'背景人臉辨識中',bgPhasePaused:'已暫停',bgExpand:'檢視進度',bgStop:'停止',bgNewItems:'有 {n} 張新分析完成 · 重新整理',bgFacesLine:'背景人臉辨識中：{i} / {n}',bgFacesModelFail:'人臉模型載入失敗，先略過人臉辨識；其他整理功能照常可用。',bgPeopleWaiting:'正在背景辨識人臉，人物會陸續出現在這裡。',bgResumeFaces:'繼續辨識人臉（還有 {n} 張）',nextBatchLead:'分批掃描',nextBatchBtn:'還有 {n} 張未掃描 · 繼續掃下一批（最多 {m} 張）',optBatchSize:'每次掃描張數',batchAll:'全部照片',batch200:'先掃前 200 張',batch500:'先掃前 500 張',batch1000:'先掃前 1000 張',optNotify:'完成時提醒（提示音與瀏覽器通知）',notifyFastTitle:'快速掃描完成',notifyFastBody:'已分析 {n} 張，可以開始整理了。',notifyFacesTitle:'人臉辨識完成',notifyFacesBody:'已為 {n} 張辨識人臉，人物分組已更新。'});
 Object.assign(I18N['zh-Hans'],{bgScanBtn:'缩小到背景，先逛已扫好的照片',bgBarAria:'背景扫描进度',bgPhaseFast:'快速扫描中',bgPhaseFaces:'背景人脸识别中',bgPhasePaused:'已暂停',bgExpand:'查看进度',bgStop:'停止',bgNewItems:'有 {n} 张新分析完成 · 刷新',bgFacesLine:'背景人脸识别中：{i} / {n}',bgFacesModelFail:'人脸模型加载失败，先跳过人脸识别；其他整理功能照常可用。',bgPeopleWaiting:'正在背景识别人脸，人物会陆续出现在这里。',bgResumeFaces:'继续识别人脸（还有 {n} 张）',nextBatchLead:'分批扫描',nextBatchBtn:'还有 {n} 张未扫描 · 继续扫下一批（最多 {m} 张）',optBatchSize:'每次扫描张数',batchAll:'全部照片',batch200:'先扫前 200 张',batch500:'先扫前 500 张',batch1000:'先扫前 1000 张',optNotify:'完成时提醒（提示音与浏览器通知）',notifyFastTitle:'快速扫描完成',notifyFastBody:'已分析 {n} 张，可以开始整理了。',notifyFacesTitle:'人脸识别完成',notifyFacesBody:'已为 {n} 张识别人脸，人物分组已更新。'});
 Object.assign(I18N.en,{bgScanBtn:'Shrink to background and browse what is ready',bgBarAria:'Background scan progress',bgPhaseFast:'Quick scan',bgPhaseFaces:'Finding faces',bgPhasePaused:'Paused',bgExpand:'View progress',bgStop:'Stop',bgNewItems:'{n} new items ready · Refresh',bgFacesLine:'Finding faces in the background: {i} / {n}',bgFacesModelFail:'The face model failed to load, so faces are skipped. Everything else still works.',bgPeopleWaiting:'Faces are being found in the background; people will appear here as they are ready.',bgResumeFaces:'Continue finding faces ({n} left)',nextBatchLead:'Batch scan',nextBatchBtn:'{n} not scanned yet · Scan next batch (up to {m})',optBatchSize:'Photos per scan',batchAll:'All photos',batch200:'First 200 photos',batch500:'First 500 photos',batch1000:'First 1000 photos',optNotify:'Let me know when done (chime and browser notification)',notifyFastTitle:'Quick scan finished',notifyFastBody:'{n} items analysed. You can start tidying now.',notifyFacesTitle:'Face finding finished',notifyFacesBody:'Faces checked in {n} items; people groups are updated.'});
+
+/* v3.3.0: memories, slideshow, rapid culling, aesthetic Top Picks, local AI search and story videos. */
+Object.assign(I18N.zh,{topPicks:'精選佳作',topPicksLead:'依清晰度、曝光、色彩、對比與構圖自動評分（0–100 分），全部在本機計算，不下載任何模型。',topPicksShow:'顯示前',topPicksEmpty:'還沒有可評分的照片，請先選取並分析照片。',rankN:'第 {n} 名',scoreN:'{n} 分',aesTitle:'美學綜合評分',aesSharp:'清晰度',aesExposure:'曝光與光線',aesColor:'色彩豐富度',aesContrast:'對比與層次',aesComposition:'構圖與主體',exifDate:'拍攝日期',exifRes:'解析度',exifSize:'檔案大小',exifCamera:'相機',exifLens:'鏡頭',memTitleDay:'那年今日',memSubDay:'{years} 年的今天，留下了 {n} 張回憶',memTitleMonth:'往年此月',memSubMonth:'往年 {m} 月的 {n} 張回憶（{years}）',memTitleHighlight:'精選回憶',memSubHighlight:'還沒有往年同一天的照片，先為你挑出 {n} 張最動人的瞬間',memPlay:'播放回憶幻燈片',memAria:'回憶照片',slideshow:'幻燈片',slideshowAria:'全螢幕幻燈片',playSlideshow:'播放幻燈片',ssPlay:'播放',ssPause:'暫停',ssPrev:'上一張',ssNext:'下一張',ssSpeed:'播放速度',ssMusic:'輕柔音樂',ssCounter:'{i} / {n}',ssHint:'空白鍵：播放／暫停・← →：切換・Esc：關閉・手機可左右滑動',cullMode:'極速挑片',cullProgress:'{i} / {n}',cullTrash:'← 移至待刪除',cullKeep:'→ 保留下一張',cullFav:'↑ 加入收藏',cullUndo:'復原上一步（Z / Undo）',cullDone:'完成挑片',cullHint:'左滑或 ← / X：待刪除・右滑或 → / 空白鍵：保留・上滑或 ↑ / F：收藏・Z：復原・Esc：關閉',cullEmpty:'這裏沒有可挑選的照片。',cullFinished:'全部挑完了！',cullSummary:'保留 {k} 張、收藏 {f} 張、待刪除 {d} 張',cullApplied:'已更新：收藏 {f} 張、待刪除 {d} 張；到「相似與清理」可一次搬進「{folder}」。',cullFavCollection:'精選收藏',cullStampTrash:'待刪除',cullStampKeep:'保留',cullStampFav:'收藏',cullNone:'沒有可挑選的照片，請先分析照片。',storyBtn:'一鍵生成故事短片',storyBtnShort:'生成故事短片',storyFallback:'我們的故事',svTitle:'故事短片工作室',svLocal:'全部在瀏覽器本機合成，照片與音樂都不會上傳。',svPhotos:'挑選照片（已依美學評分自動挑選，可勾選與調整順序）',svInclude:'放進短片',svUp:'上移',svDown:'下移',svTitleLabel:'片頭標題',svOutroLabel:'片尾字幕',svOutroDefault:'謝謝你，一起留下這段美好的回憶',svTransition:'轉場風格',svCrossfade:'柔焦淡入淡出 (Crossfade)',svPolaroid:'拍立得滑入 (Polaroid Slide)',svKenburns:'電影緩慢推鏡 (Ken Burns Zoom)',svMusic:'背景音樂',svGuitar:'暖陽木吉他感溫柔旋律',svPiano:'古典鋼琴慢板',svTravel:'輕快旅行節奏',svCustom:'自訂上傳音樂檔（MP3/WAV/M4A）',svNone:'無背景音樂',svPickAudio:'選擇音樂檔',svMute:'靜音',svAspect:'畫面比例',svWide:'16:9 橫式',svTall:'9:16 直式短影音 (Reels/Shorts)',svSquare:'1:1 方形',svSeconds:'每張秒數',svCount:'已選 {n} 張・約 {s} 秒',svPhotoCount:'{n} 張照片',svPreview:'預覽播放',svStop:'停止預覽',svExport:'匯出故事短片',svExporting:'正在匯出 {p}%',svLoading:'正在準備照片…',svDone:'已下載故事短片（{type}）',svNoPhotos:'請至少勾選一張照片。',svUnsupported:'這個瀏覽器不支援錄製影片，請改用最新版 Chrome、Edge、Firefox 或 Safari。',svAudioFail:'無法讀取這個音樂檔，已改為無背景音樂。',svFail:'匯出失敗：{e}',aiTitle:'本機 AI 語意與文字搜圖（選用）',aiPrivacy:'搜尋 100% 在你的瀏覽器本機進行，照片不會上傳。進階模型只會在你按下按鈕後才下載。',aiModeSemantic:'畫面語意搜圖（自然語言）',aiModeOcr:'圖內文字搜圖（OCR）',aiQueryPh:'例如：海邊 夕陽、人物 2025、夜景、高分、sunset beach',aiOcrPh:'輸入圖片裏的文字，例如：發票、收據、會議',aiSearch:'搜尋',aiChips:'試試看：',aiInstant:'立即可用（0 MB）：依場景、色彩、人物、地點、日期、EXIF 與畫質關鍵字搜尋。',aiClipBtn:'載入進階 CLIP 語意模型（約 {n} MB，僅在本機執行）',aiClipLoading:'正在下載 CLIP 模型 {p}%',aiClipIndexing:'正在建立語意索引 {i}／{n}',aiClipReady:'CLIP 語意模型已就緒，搜尋會一併參考畫面語意。',aiClipReindex:'更新 CLIP 語意索引',aiClipFail:'無法載入 CLIP 模型（可能離線或被網路政策封鎖），已改用本機關鍵字搜尋。',aiOcrBtn:'掃描圖片內文字（OCR）',aiOcrSize:'優先使用瀏覽器內建文字辨識；若不支援，會下載約 {n} MB 的 Tesseract.js 辨識程式與語言檔，結果只存在本機。',aiOcrRunning:'正在辨識文字 {i}／{n}',aiOcrDone:'已掃描 {n} 張，其中 {m} 張有文字（結果存在本機，下次不必重掃）',aiOcrFail:'無法載入 OCR 辨識程式（可能離線或被網路政策封鎖），請稍後再試。',aiOcrNone:'請先按「掃描圖片內文字（OCR）」。',aiResults:'找到 {n} 張',aiPartial:'部分符合',aiNoResults:'沒有符合的照片，換個關鍵字試試。',aiCancel:'停止'});
+Object.assign(I18N['zh-Hans'],{topPicks:'精选佳作',topPicksLead:'按清晰度、曝光、色彩、对比与构图自动评分（0–100 分），全部在本机计算，不下载任何模型。',topPicksShow:'显示前',topPicksEmpty:'还没有可评分的照片，请先选择并分析照片。',rankN:'第 {n} 名',scoreN:'{n} 分',aesTitle:'美学综合评分',aesSharp:'清晰度',aesExposure:'曝光与光线',aesColor:'色彩丰富度',aesContrast:'对比与层次',aesComposition:'构图与主体',exifDate:'拍摄日期',exifRes:'分辨率',exifSize:'文件大小',exifCamera:'相机',exifLens:'镜头',memTitleDay:'那年今日',memSubDay:'{years} 年的今天，留下了 {n} 张回忆',memTitleMonth:'往年此月',memSubMonth:'往年 {m} 月的 {n} 张回忆（{years}）',memTitleHighlight:'精选回忆',memSubHighlight:'还没有往年同一天的照片，先为你挑出 {n} 张最动人的瞬间',memPlay:'播放回忆幻灯片',memAria:'回忆照片',slideshow:'幻灯片',slideshowAria:'全屏幻灯片',playSlideshow:'播放幻灯片',ssPlay:'播放',ssPause:'暂停',ssPrev:'上一张',ssNext:'下一张',ssSpeed:'播放速度',ssMusic:'轻柔音乐',ssCounter:'{i} / {n}',ssHint:'空格键：播放／暂停・← →：切换・Esc：关闭・手机可左右滑动',cullMode:'极速挑片',cullProgress:'{i} / {n}',cullTrash:'← 移至待删除',cullKeep:'→ 保留下一张',cullFav:'↑ 加入收藏',cullUndo:'复原上一步（Z / Undo）',cullDone:'完成挑片',cullHint:'左滑或 ← / X：待删除・右滑或 → / 空格键：保留・上滑或 ↑ / F：收藏・Z：复原・Esc：关闭',cullEmpty:'这里没有可挑选的照片。',cullFinished:'全部挑完了！',cullSummary:'保留 {k} 张、收藏 {f} 张、待删除 {d} 张',cullApplied:'已更新：收藏 {f} 张、待删除 {d} 张；到「相似与清理」可一次移到「{folder}」。',cullFavCollection:'精选收藏',cullStampTrash:'待删除',cullStampKeep:'保留',cullStampFav:'收藏',cullNone:'没有可挑选的照片，请先分析照片。',storyBtn:'一键生成故事短片',storyBtnShort:'生成故事短片',storyFallback:'我们的故事',svTitle:'故事短片工作室',svLocal:'全部在浏览器本机合成，照片与音乐都不会上传。',svPhotos:'挑选照片（已按美学评分自动挑选，可勾选与调整顺序）',svInclude:'放进短片',svUp:'上移',svDown:'下移',svTitleLabel:'片头标题',svOutroLabel:'片尾字幕',svOutroDefault:'谢谢你，一起留下这段美好的回忆',svTransition:'转场风格',svCrossfade:'柔焦淡入淡出 (Crossfade)',svPolaroid:'拍立得滑入 (Polaroid Slide)',svKenburns:'电影缓慢推镜 (Ken Burns Zoom)',svMusic:'背景音乐',svGuitar:'暖阳木吉他感温柔旋律',svPiano:'古典钢琴慢板',svTravel:'轻快旅行节奏',svCustom:'自定义上传音乐文件（MP3/WAV/M4A）',svNone:'无背景音乐',svPickAudio:'选择音乐文件',svMute:'静音',svAspect:'画面比例',svWide:'16:9 横式',svTall:'9:16 竖式短视频 (Reels/Shorts)',svSquare:'1:1 方形',svSeconds:'每张秒数',svCount:'已选 {n} 张・约 {s} 秒',svPhotoCount:'{n} 张照片',svPreview:'预览播放',svStop:'停止预览',svExport:'导出故事短片',svExporting:'正在导出 {p}%',svLoading:'正在准备照片…',svDone:'已下载故事短片（{type}）',svNoPhotos:'请至少勾选一张照片。',svUnsupported:'这个浏览器不支持录制视频，请改用最新版 Chrome、Edge、Firefox 或 Safari。',svAudioFail:'无法读取这个音乐文件，已改为无背景音乐。',svFail:'导出失败：{e}',aiTitle:'本机 AI 语义与文字搜图（可选）',aiPrivacy:'搜索 100% 在你的浏览器本机进行，照片不会上传。进阶模型只会在你按下按钮后才下载。',aiModeSemantic:'画面语义搜图（自然语言）',aiModeOcr:'图内文字搜图（OCR）',aiQueryPh:'例如：海边 夕阳、人物 2025、夜景、高分、sunset beach',aiOcrPh:'输入图片里的文字，例如：发票、收据、会议',aiSearch:'搜索',aiChips:'试试看：',aiInstant:'立即可用（0 MB）：按场景、色彩、人物、地点、日期、EXIF 与画质关键词搜索。',aiClipBtn:'加载进阶 CLIP 语义模型（约 {n} MB，仅在本机运行）',aiClipLoading:'正在下载 CLIP 模型 {p}%',aiClipIndexing:'正在建立语义索引 {i}／{n}',aiClipReady:'CLIP 语义模型已就绪，搜索会一并参考画面语义。',aiClipReindex:'更新 CLIP 语义索引',aiClipFail:'无法加载 CLIP 模型（可能离线或被网络策略阻止），已改用本机关键词搜索。',aiOcrBtn:'扫描图片内文字（OCR）',aiOcrSize:'优先使用浏览器内置文字识别；若不支持，会下载约 {n} MB 的 Tesseract.js 识别程序与语言文件，结果只存在本机。',aiOcrRunning:'正在识别文字 {i}／{n}',aiOcrDone:'已扫描 {n} 张，其中 {m} 张有文字（结果存在本机，下次不必重扫）',aiOcrFail:'无法加载 OCR 识别程序（可能离线或被网络策略阻止），请稍后再试。',aiOcrNone:'请先按「扫描图片内文字（OCR）」。',aiResults:'找到 {n} 张',aiPartial:'部分符合',aiNoResults:'没有符合的照片，换个关键词试试。',aiCancel:'停止'});
+Object.assign(I18N.en,{topPicks:'Top Picks',topPicksLead:'Scored 0–100 on sharpness, exposure, colour, contrast and composition. Everything is worked out on this device; no model is downloaded.',topPicksShow:'Show top',topPicksEmpty:'There are no scored photos yet. Pick and scan some photos first.',rankN:'No. {n}',scoreN:'{n} pts',aesTitle:'Aesthetic score',aesSharp:'Sharpness',aesExposure:'Exposure & light',aesColor:'Colour vibrancy',aesContrast:'Contrast & depth',aesComposition:'Composition & subject',exifDate:'Taken',exifRes:'Resolution',exifSize:'File size',exifCamera:'Camera',exifLens:'Lens',memTitleDay:'On this day',memSubDay:'On this day in {years}: {n} memories',memTitleMonth:'This month in past years',memSubMonth:'{n} memories from month {m} in earlier years ({years})',memTitleHighlight:'Highlights',memSubHighlight:'No photos from this day in earlier years yet, so here are {n} of your loveliest moments',memPlay:'Play memories slideshow',memAria:'Memory photos',slideshow:'Slideshow',slideshowAria:'Fullscreen slideshow',playSlideshow:'Play slideshow',ssPlay:'Play',ssPause:'Pause',ssPrev:'Previous',ssNext:'Next',ssSpeed:'Speed',ssMusic:'Gentle music',ssCounter:'{i} / {n}',ssHint:'Space: play / pause · ← →: browse · Esc: close · swipe on phones',cullMode:'Rapid cull',cullProgress:'{i} / {n}',cullTrash:'← To delete',cullKeep:'→ Keep, next',cullFav:'↑ Favourite',cullUndo:'Undo last (Z / Undo)',cullDone:'Finish culling',cullHint:'Swipe left or ← / X: to delete · swipe right or → / Space: keep · swipe up or ↑ / F: favourite · Z: undo · Esc: close',cullEmpty:'There are no photos to cull here.',cullFinished:'All done!',cullSummary:'Kept {k}, favourited {f}, marked {d} to delete',cullApplied:'Updated: {f} favourites, {d} marked to delete. Move them into "{folder}" from Similar & Cleanup.',cullFavCollection:'Favourites',cullStampTrash:'Delete',cullStampKeep:'Keep',cullStampFav:'Favourite',cullNone:'There are no photos to cull. Scan some photos first.',storyBtn:'One-click story video',storyBtnShort:'Make story video',storyFallback:'Our story',svTitle:'Story Video Studio',svLocal:'Everything is put together in this browser; photos and music are never uploaded.',svPhotos:'Photos (picked by aesthetic score; tick and reorder as you like)',svInclude:'Include',svUp:'Move up',svDown:'Move down',svTitleLabel:'Opening title',svOutroLabel:'Closing caption',svOutroDefault:'Thank you for making these memories with us',svTransition:'Transition',svCrossfade:'Soft crossfade (Crossfade)',svPolaroid:'Instant-print slide (Polaroid Slide)',svKenburns:'Slow cinematic zoom (Ken Burns Zoom)',svMusic:'Music',svGuitar:'Warm sunny acoustic guitar',svPiano:'Classical piano adagio',svTravel:'Upbeat travel rhythm',svCustom:'Upload your own music (MP3/WAV/M4A)',svNone:'No music',svPickAudio:'Choose a music file',svMute:'Mute',svAspect:'Aspect ratio',svWide:'16:9 landscape',svTall:'9:16 vertical (Reels/Shorts)',svSquare:'1:1 square',svSeconds:'Seconds per photo',svCount:'{n} photos · about {s} s',svPhotoCount:'{n} photos',svPreview:'Preview',svStop:'Stop preview',svExport:'Export story video',svExporting:'Exporting {p}%',svLoading:'Preparing photos…',svDone:'Story video downloaded ({type})',svNoPhotos:'Tick at least one photo.',svUnsupported:'This browser cannot record video. Please use the latest Chrome, Edge, Firefox or Safari.',svAudioFail:'That music file could not be read, so the video will have no music.',svFail:'Export failed: {e}',aiTitle:'On-device AI search by meaning and text (optional)',aiPrivacy:'Search runs 100% in your browser; photos are never uploaded. The advanced models download only when you press their buttons.',aiModeSemantic:'Search by scene (natural language)',aiModeOcr:'Search text in images (OCR)',aiQueryPh:'e.g. sunset beach, portrait 2025, night, top rated, 海邊',aiOcrPh:'Type words that appear in the image, e.g. receipt, invoice, meeting',aiSearch:'Search',aiChips:'Try:',aiInstant:'Ready now (0 MB): searches scene, colour, people, place, date, EXIF and quality keywords.',aiClipBtn:'Load the advanced CLIP model (about {n} MB, runs on this device)',aiClipLoading:'Downloading the CLIP model {p}%',aiClipIndexing:'Building the meaning index {i} of {n}',aiClipReady:'The CLIP model is ready; searches now also use the meaning of each picture.',aiClipReindex:'Update the CLIP index',aiClipFail:'The CLIP model could not be loaded (offline or blocked by a network policy). Keyword search still works.',aiOcrBtn:'Scan text in images (OCR)',aiOcrSize:'Uses the browser\'s built-in text detection when available; otherwise about {n} MB of Tesseract.js and language data are downloaded. Results stay on this device.',aiOcrRunning:'Reading text {i} of {n}',aiOcrDone:'Scanned {n} images, {m} with text (saved on this device, so there is no need to scan again)',aiOcrFail:'The OCR engine could not be loaded (offline or blocked by a network policy). Please try again later.',aiOcrNone:'Press "Scan text in images (OCR)" first.',aiResults:'{n} found',aiPartial:'partial matches',aiNoResults:'No photos match. Try another word.',aiCancel:'Stop'});
 
 /* ---------- state ---------- */
 const S = {
@@ -1000,6 +1005,7 @@ async function showLightbox() {
     }
     $('#lbCompareBtn').setAttribute('aria-pressed', String(lbCompare));
     $('#lbCap').textContent = it.path + (it.w ? ' · ' + it.w + '×' + it.h : '') + (it.dur ? ' · ' + fmtDur(it.dur) : '') + ' · ' + fmtBytes(it.size || 0);
+    renderLightboxScore(it);
   } catch (e) { console.warn('lightbox', e); }
 }
 async function openLightbox(id, contextIds) {
@@ -1571,6 +1577,9 @@ function renderCollections() {
     button(t('rename'),async () => { const input=el('input'); input.value=c.name; input.setAttribute('aria-label', t('collectionName')); if (await ask({title:t('rename'),body:input})) { const name=cleanName(input.value); if (!name || extra.collections.some(x=>x!==c && x.name===name)) { toast(t('nameTaken')); return; } c.name=name; await saveCollections(); renderCollections(); } });
     button(t('del'),async () => { if (await ask({title:t('deleteCollection'),body:t('deleteCollectionBody',{f:c.name}),okText:t('del')})) { extra.collections=extra.collections.filter(x=>x!==c); await saveCollections(); renderCollections(); } });
     button(t('exportCsvShort'),() => { const quote=v => { let s=String(v); if (/^[\s]*[=+@-]/.test(s)) s="'"+s; return '"'+s.replace(/"/g,'""')+'"'; }; const url=URL.createObjectURL(new Blob(['\ufeff'+[t('csvPath'),...c.paths].map(quote).join('\r\n')],{type:'text/csv;charset=utf-8'})); const a=el('a'); a.href=url; a.download=cleanName(c.name)+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); });
+    const favItems=()=>S.items.filter(it=>!it.gone&&!it.err&&c.paths.includes(it.path));
+    button(t('playSlideshow'),()=>{const items=favItems();$('#collectionsDlg').close();openSlides(items,c.name);});
+    button(t('storyBtnShort'),()=>{const items=favItems();$('#collectionsDlg').close();openStory(items,c.name,null);});
     button(t('moveIntoCollection'),async () => { const items=S.items.filter(it=>!it.gone && c.paths.includes(it.path)); $('#collectionsDlg').close(); await batchMove(items,[folders().fav,cleanName(c.name)]); }); root.append(row);
   }
 }
@@ -1650,13 +1659,15 @@ function renderTimeline() {
   const filters={yearMonth:$('#timelineDate').value,eventOrPlaceId:$('#timelinePlace').value,personId:$('#timelinePerson').value,categoryId:$('#timelineCategory').value,query:$('#timelineQuery').value};
   const matched=timelineState.matched=AlbumTimeline.filterTimelineItems(items,filters,ctx);$('#timelineCount').textContent=t('matched',{n:matched.length});
   $$('#timelineZoom button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.zoom===timelineState.zoom)));
+  renderMemories();
   const root=$('#timelineList');root.replaceChildren();const set=new Set(matched);
   const groups=timelineState.zoom==='event'?ctx.events.map(e=>({...e,items:e.items.filter(it=>set.has(it))})).filter(e=>e.items.length):timelineState.zoom==='month'?AlbumTimeline.buildTimelineMonths(matched,periodOptions):AlbumTimeline.buildTimelineYears(matched,periodOptions);
   for(const group of groups){const section=el('section','timeline-group'),header=el('div','timeline-head'),title=el('h3','',group.title||group.label);header.append(title,el('span','chip',t('itemCount',{n:group.items.length}))); if (group.dateStart != null) {const start=timelineDateLabel(group.dateStart),end=timelineDateLabel(group.dateEnd);header.append(el('span','',start===end?start:start+' – '+end));}
+    header.append(groupButtons(group.items,group.title||group.label,group.dateStart));
     if(timelineState.zoom==='event'){const edit=el('button','btn-sm','✎');edit.type='button';edit.setAttribute('aria-label',t('renameEvent'));edit.onclick=async()=>{const input=el('input');input.value=group.title;if(await ask({title:t('renameEvent'),body:input})){timelineState.names[group.id]=input.value.trim();await DB.put('app_state','timelineEventNames',timelineState.names);renderTimeline();}};header.append(edit);}
     section.append(header);if(timelineState.zoom==='year'){const b=el('button','btn',t('months'));b.type='button';b.onclick=()=>{$('#timelineDate').value=group.key;timelineState.zoom='month';renderTimeline();};section.append(b);}section.append(timelineGrid(group.items));root.append(section);}
 }
-function renderPlaces(){const root=$('#placesList');root.replaceChildren();const data=AlbumTimeline.buildLocationClusters(timelineLive(),{lang:S.lang,customEventNames:timelineState.names});for(const group of [...data.clusters,...data.noGpsEvents]){const details=el('details','timeline-group'),summary=el('summary','',`${group.label||group.title} · ${group.dateRangeLabel||''} · ${group.count}`);const cover=cv(160,160);cover.dataset.id=group.coverItem.id;watchThumb(cover);summary.prepend(cover);details.append(summary,timelineGrid(group.items));root.append(details);}if(data.noGpsEvents.length){const h=el('h3','',t('noGps'));const first=root.children[data.clusters.length];root.insertBefore(h,first||null);}}
+function renderPlaces(){const root=$('#placesList');root.replaceChildren();const data=AlbumTimeline.buildLocationClusters(timelineLive(),{lang:S.lang,customEventNames:timelineState.names});for(const group of [...data.clusters,...data.noGpsEvents]){const details=el('details','timeline-group'),summary=el('summary','',`${group.label||group.title} · ${group.dateRangeLabel||''} · ${group.count}`);const cover=cv(160,160);cover.dataset.id=group.coverItem.id;watchThumb(cover);summary.prepend(cover);details.append(summary,timelineGrid(group.items));const wrap=el('div','place-group');wrap.append(details,groupButtons(group.items,group.label||group.title,group.dateStart));root.append(wrap);}if(data.noGpsEvents.length){const h=el('h3','',t('noGps'));const first=root.children[data.clusters.length];root.insertBefore(h,first||null);}}
 async function copyTimelineItems(items,parts){if(!items.length){toast(t('noItems'));return;}if(S.source?.type!=='dir'){toast(t('needFolder'));return;}if(!await ensureWrite()){toast(t('needPerm'));return;}let failed=0;for(const it of items){try{await copyItem(it,parts.map(x=>AlbumTimeline.sanitizeFolderSegment(x)));}catch(e){failed++;console.warn('copy',e);}}await persistUndo(true);toast(t('copiedCount',{n:items.length-failed}));}
 /* Archive plans use the events of every live item, so a filtered subset keeps the same event ids and custom names. */
 async function archiveTimeline(){const items=timelineState.matched,plan=AlbumTimeline.buildArchivePlan(items,$('#archiveMode').value,timelineState.names,{events:liveEvents(timelineLive()),lang:S.lang});if(!plan.length){toast(t('noItems'));return;}if(S.source?.type!=='dir'){toast(t('needFolder'));return;}if(!await ask({title:t('archive'),body:t('archiveConfirm',{n:plan.length})}))return;if(!await ensureWrite()){toast(t('needPerm'));return;}const start=S.log.length;let failed=0;busy.show(t('moving',{i:0,n:plan.length}));for(const [i,row] of plan.entries()){busy.set(t('moving',{i:i+1,n:plan.length}),(i+1)/plan.length);try{await moveItem(row.item,[row.targetFolder]);}catch(e){failed++;console.warn('archive',e);}}busy.hide();await finishBatch(start,'exif');toast(t('archivedCount',{n:plan.length-failed}));renderTimeline();}
@@ -1704,7 +1715,7 @@ function renderPlatformGuides(){
  $$('.android-guide').forEach(root=>{root.hidden=!platform.isAndroid;root.replaceChildren();if(!platform.isAndroid)return;const direct=platform.supportsDirPicker&&!S.dirBlocked,d=el('details'),summary=el('summary','',t('androidTitle')),folder=el('p','',t('androidFolder')),chrome=el('p',!platform.isChrome||!direct?'highlight':'',platform.isChrome&&!direct?t(S.dirBlocked?'noteBlocked':!window.isSecureContext?'noteInsecure':'androidUpdate'):t('androidChrome')),script=el('p','',t('androidScript'));d.append(summary,folder,chrome,script);const b=el('button','btn','apply_moves.sh');b.type='button';b.onclick=()=>{if(!S.items.length){toast(t('scanFirst'));return;}try{saveGuideFile('apply_moves.sh',AlbumPlatformGuides.buildMoveShellScript(guideMoves()),'text/plain;charset=utf-8');}catch(e){toast(t('exportFailed',{error:e.message}));}};d.append(b);root.append(d);});
 }
 
-const ORDER = ['pick', 'scan', 'timeline', 'places', 'people', 'categories', 'similar', 'organize', 'search', 'done'];   // same order as the nav
+const ORDER = ['pick', 'scan', 'timeline', 'picks', 'places', 'people', 'categories', 'similar', 'organize', 'search', 'done'];   // same order as the nav
 function updateStepsFade() { const n = $('.steps'); n.classList.toggle('more-right', n.scrollWidth - n.clientWidth - n.scrollLeft > 4); }
 function go(step) {
   S.step = step;
@@ -1735,6 +1746,7 @@ function renderPick() {
 function render() {
   if (S.step === 'pick') renderPick();
   else if (S.step === 'timeline') renderTimeline();
+  else if (S.step === 'picks') renderTopPicks();
   else if (S.step === 'places') renderPlaces();
   else if (S.step === 'similar') renderSimilar();
   else if (S.step === 'people') renderPeople();
@@ -1754,7 +1766,7 @@ function applyLang() {
   setPaused(!!S.paused);
   $$('#langSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang))); window.AlbumCloud?.setLanguage(S.lang); $('#themeBtn').setAttribute('aria-label', t('themeAria'));
   $('.steps').setAttribute('aria-label', t('stepsAria')); $('#ver').textContent = t('version', { v: VERSION });
-  renderHub(); renderPlatformGuides(); render(); refreshHome();
+  renderHub(); renderPlatformGuides(); render(); refreshHome(); if (aiPanel) aiPanel.refresh();
 }
 const darkMq = window.matchMedia('(prefers-color-scheme:dark)');
 function applyTheme() {
@@ -1801,7 +1813,7 @@ function quickAction(kind) {
     b.click();
   } else if (kind === 'fav') $('#collectionsBtn').click();
 }
-const batchViews = new Set(['timeline','places','people','categories','similar','search','scan']);
+const batchViews = new Set(['timeline','picks','places','people','categories','similar','search','scan']);
 let selectionAnchor = null;
 function visiblePhotoIds() {
   const panel=$('#s-'+S.step); if(!panel) return [];
@@ -1846,6 +1858,8 @@ async function resetProject(){
   // a new generation makes every unfinished scan task drop its result; then wait for both phases to wind down
   S.scanGen++; await stopBackground(); stopBgTimer(); closeWorkerPool(); S.bg=AlbumScan.createScanState();
   if(!$('#lightbox').hidden)closeLightbox();else releaseLightboxMedia();
+  for(const id of ['slideshowDlg','cullDlg','storyVideoDlg'])if($('#'+id).open)$('#'+id).close();
+  curationState.picks=[];curationState.memories=null;
   resetRun(); S.source=null; S.dir=null; S.folderName=''; S.known=[]; S.people=[]; S.dups=[]; S.moved=[]; S.facesDone=false; extra.category=null;extra.query=null;timelineState.matched=[]; selectionAnchor=null;
   for(const id of ['timelineDate','timelinePlace','timelinePerson','timelineCategory','timelineQuery','searchKeyword','searchFrom','searchTo'])$('#'+id).value='';
   scanProgress(0,'','');$('#scanEta').textContent='';go('pick');renderBgBar();renderNextBatch();return true;
@@ -1863,11 +1877,130 @@ function initProjectControls(){
   const observer=new MutationObserver(()=>{if(batchViews.has(S.step))decoratePhotoCards();});observer.observe(document.querySelector('main'),{childList:true,subtree:true});
 }
 
+/* ---------- v3.3.0: curation, memories, rapid culling, story videos and on-device AI search ---------- */
+const aesScore = AlbumCuration.createScorer();
+const curationState = { picksLimit: 24, picks: [], memories: null };
+let aiPanel = null;
+const livePhotos = items => (items || []).filter(it => it && !it.err && !it.gone && (it.kind !== 'video' || it.poster));
+const itemKey = it => it.path + '|' + it.size + '|' + it.mtime;
+/* A displayable URL for one item: the poster for a video, otherwise an object URL of the file (HEIC is converted). */
+async function imageUrlFor(it) { return it.kind === 'video' ? it.poster || '' : lightboxUrl(it); }
+function releaseImageUrl(url) { if (url && url.startsWith('blob:')) URL.revokeObjectURL(url); }
+/* A decoded copy, at most `side` pixels on the long edge, for canvas work (story video, OCR). */
+async function imageFor(it, side = 1600) {
+  if (it.kind === 'video') return loadImg(it.poster);
+  const file = await getFile(it); return decode(file, side, await readDims(file));
+}
+function curationCtx() { return { t, getItem: id => S.byId.get(id), loadUrl: imageUrlFor, releaseUrl: releaseImageUrl, scoreOf: aesScore, dateLabel: timelineDateLabel }; }
+function openSlides(items, title, startIndex = 0) {
+  const list = livePhotos(items); if (!list.length) { toast(t('noItems')); return; }
+  AlbumCuration.openSlideshow($('#slideshowDlg'), { ...curationCtx(), ids: list.map(it => it.id), title, startIndex, interval: 5000 });
+}
+/* What "Rapid cull" works on: the ticked photos, otherwise everything the open view is about. */
+function cullScope() {
+  const picked = livePhotos([...S.selected].map(id => S.byId.get(id)));
+  if (picked.length) return picked;
+  if (S.step === 'timeline') return livePhotos(timelineState.matched.length ? timelineState.matched : timelineLive());
+  if (S.step === 'similar') return livePhotos([...new Set(S.groups.flatMap(g => g.ids))].map(id => S.byId.get(id)));
+  if (S.step === 'picks') return livePhotos(curationState.picks.map(r => r.item));
+  const visible = livePhotos(visiblePhotoIds().map(id => S.byId.get(id)));
+  return visible.length ? visible : livePhotos(timelineLive());
+}
+function openCull(items) {
+  const list = livePhotos(items || cullScope()); if (!list.length) { toast(t('cullNone')); return; }
+  AlbumCuration.openCulling($('#cullDlg'), { ...curationCtx(), ids: list.map(it => it.id), onFinish: applyCull });
+}
+/* Culling decisions join the existing flows: "to delete" ticks the item for the delete folder in Similar & Cleanup
+   (nothing moves yet), "favourite" adds it to a collection, "keep" clears an earlier delete tick. */
+async function applyCull(summary) {
+  if (!summary.reviewed) return;
+  for (const id of summary.trash) { S.del.add(id); S.reviewedDel.add(id); S.manualOverrides.set(id, true); }
+  for (const id of [...summary.keep, ...summary.fav]) if (S.del.has(id)) { S.del.delete(id); S.reviewedDel.add(id); S.manualOverrides.set(id, false); }
+  if (summary.fav.length) {
+    extra.collections = await DB.get('app_state', 'collections') || [];
+    const name = t('cullFavCollection'); let c = extra.collections.find(x => x.name === name);
+    if (!c) { c = { name, paths: [] }; extra.collections.push(c); }
+    c.paths = [...new Set(c.paths.concat(summary.fav.map(id => S.byId.get(id)).filter(Boolean).map(it => it.path)))];
+    await saveCollections();
+  }
+  toast(t('cullApplied', { f: summary.fav.length, d: summary.trash.length, folder: folders().del }));
+  render();
+}
+function openStory(items, title, dateStart) {
+  const list = livePhotos(items); if (!list.length) { toast(t('noItems')); return; }
+  AlbumStoryVideo.openStudio($('#storyVideoDlg'), { t, items: list, title, dateStart, scoreOf: aesScore, fallbackTitle: t('storyFallback'), loadImage: it => imageFor(it, 1600), drawThumb: (canvas, it) => { canvas.dataset.id = it.id; watchThumb(canvas); }, toast });
+}
+function groupButtons(items, title, dateStart) {
+  const box = el('span', 'group-actions'), slides = el('button', 'btn-sm btn-warm', t('slideshow')), story = el('button', 'btn-sm btn-story', t('storyBtn'));
+  slides.type = story.type = 'button'; slides.setAttribute('aria-label', t('playSlideshow') + ' · ' + title); story.setAttribute('aria-label', t('storyBtn') + ' · ' + title);
+  slides.onclick = () => openSlides(items, title); story.onclick = () => openStory(items, title, dateStart);
+  box.append(slides, story); return box;
+}
+/* "On this day" strip at the top of the timeline: always shown once photos are loaded. */
+function renderMemories() {
+  const card = $('#memoriesCard'), items = timelineLive(); card.replaceChildren();
+  const mem = curationState.memories = AlbumCuration.selectMemories(items, { now: Date.now(), limit: 10, scoreOf: aesScore });
+  card.hidden = !mem.items.length; if (!mem.items.length) return;
+  const years = mem.years.slice(0, 3).join('、'), n = mem.items.length;
+  const titleKey = mem.mode === 'onThisDay' ? 'memTitleDay' : mem.mode === 'sameMonth' ? 'memTitleMonth' : 'memTitleHighlight';
+  const sub = mem.mode === 'onThisDay' ? t('memSubDay', { years, n: mem.total }) : mem.mode === 'sameMonth' ? t('memSubMonth', { m: mem.month, n: mem.total, years }) : t('memSubHighlight', { n });
+  const head = el('div', 'memories-head'), text = el('div'), play = el('button', 'btn primary', t('memPlay'));
+  play.type = 'button'; play.id = 'memoriesPlay'; play.onclick = () => openSlides(mem.items, t(titleKey));
+  text.append(el('h3', '', t(titleKey)), el('p', '', sub)); head.append(text, play);
+  const strip = el('div', 'memory-strip'), ids = mem.items.map(it => it.id); strip.setAttribute('role', 'list'); strip.setAttribute('aria-label', t('memAria'));
+  mem.items.forEach((it, i) => {
+    const fig = el('figure', 'memory-pol'), open = el('button', 'memory-open'), canvas = cv(200, 200), ts = AlbumTimeline.getPhotoTimestamp(it);
+    fig.setAttribute('role', 'listitem'); fig.style.setProperty('--tilt', ((i % 3) - 1) * 2.2 + 'deg');
+    open.type = 'button'; open.setAttribute('aria-label', it.name); canvas.dataset.id = it.id; watchThumb(canvas); open.append(canvas); open.onclick = () => openLightbox(it.id, ids);
+    fig.append(open, el('figcaption', '', ts ? timelineDateLabel(ts) : it.name)); strip.append(fig);
+  });
+  card.append(head, strip);
+}
+/* Top Picks: the highest aesthetic scores with their breakdown and EXIF summary. */
+function renderTopPicks() {
+  const root = $('#topPicksList'); root.replaceChildren();
+  const rows = curationState.picks = AlbumCuration.rankTopPicks(timelineLive(), { limit: curationState.picksLimit, scoreOf: aesScore });
+  $('#topPicksLimit').value = String(curationState.picksLimit);
+  $('#topPicksEmpty').hidden = !!rows.length; for (const id of ['picksSlideshow', 'picksCull', 'picksStory']) $('#' + id).disabled = !rows.length;
+  const ids = rows.map(r => r.item.id);
+  for (const r of rows) {
+    const it = r.item, fig = el('figure', 'tile pick-card'), open = el('button', 'thumb'), canvas = cv(264, 264), mount = el('div', 'mount');
+    open.type = 'button'; open.setAttribute('aria-label', it.name); canvas.dataset.id = it.id; watchThumb(canvas); open.append(canvas); open.onclick = () => openLightbox(it.id, ids);
+    if (it.kind === 'video') open.append(el('span', 'play', '▶'));
+    for (const k of ['c1', 'c2', 'c3', 'c4']) mount.append(el('i', k)); mount.append(open);
+    const cap = el('figcaption'), rank = el('span', 'pick-rank' + (r.rank <= 3 ? ' top3' : ''), t('rankN', { n: r.rank }));
+    cap.append(AlbumCuration.buildScoreBreakdown(r.score, t, { compact: true }), AlbumCuration.buildExifSummary(it, t, { fmtBytes, dateLabel: timelineDateLabel }), el('div', 'fname', it.path));
+    fig.append(mount, rank, cap); root.append(fig);
+  }
+}
+function renderLightboxScore(it) {
+  const box = $('#lbScore'); if (!box) return; box.replaceChildren();
+  if (!it) return; box.append(AlbumCuration.buildScoreBreakdown(aesScore(it), t, { compact: true }), AlbumCuration.buildExifSummary(it, t, { fmtBytes, dateLabel: timelineDateLabel }));
+}
+function aiSearchContext(items) {
+  const ctx = timelineContext(items), map = groups => { const m = new Map(); for (const g of groups) for (const it of g.items || []) if (!m.has(it)) m.set(it, g); return m; };
+  const ev = map(ctx.events), pl = map(ctx.locations.clusters), people = new Map();
+  for (const p of ctx.people) for (const it of p.items) { if (!people.has(it)) people.set(it, []); if (p.name) people.get(it).push(p.name); }
+  return { eventOf: it => ev.get(it)?.title || '', placeOf: it => pl.get(it)?.label || ev.get(it)?.placeLabel || '', peopleOf: it => people.get(it) || [], categoryLabels: it => (it.categories || []).map(catLabel) };
+}
+function initCuration() {
+  // the AI panel only builds its DOM here; models download only when their buttons are pressed
+  aiPanel = AlbumLocalAI.mountPanel($('#aiSearchPanel'), { t, lang: () => S.lang, getItems: () => S.items, keyOf: itemKey, scoreOf: aesScore, searchContext: aiSearchContext, renderTile: (it, ids) => mediaTile(it, ids), imageUrl: async it => { const im = await imageFor(it, 384); const c = cv(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); im.close?.(); return c.toDataURL('image/jpeg', .85); }, releaseUrl: () => {}, imageFor: it => imageFor(it, 1600), toast });
+  $('#cullModeBtn').onclick = () => openCull();
+  $('#batchStoryBtn').onclick = () => { const picked = livePhotos([...S.selected].map(id => S.byId.get(id))), items = picked.length ? picked : cullScope(); openStory(items, '', null); };
+  $('#timelineSlideshow').onclick = () => openSlides(timelineState.matched.length ? timelineState.matched : timelineLive(), t('timeline'));
+  $('#timelinePicks').onclick = () => go('picks');
+  $('#topPicksLimit').onchange = e => { curationState.picksLimit = +e.target.value || 24; renderTopPicks(); };
+  $('#picksSlideshow').onclick = () => openSlides(curationState.picks.map(r => r.item), t('topPicks'));
+  $('#picksCull').onclick = () => openCull(curationState.picks.map(r => r.item));
+  $('#picksStory').onclick = () => openStory(curationState.picks.map(r => r.item), t('topPicks'), null);
+}
+
 /* ---------- start ---------- */
 function start(saved) {
   const keep = saved && saved.set ? saved : null;
   Object.assign(S.set, store.get('set', {}), keep ? keep.set : {}); S.lang = (keep && keep.lang) || AlbumPlatformGuides.resolveUiLang(savedLang(), navigator.languages, navigator.language);
-  initExtras(); initTimeline();
+  initExtras(); initTimeline(); initCuration();
   $('#iosDismiss').onclick = () => { store.set('iosGuideDismissed', true); renderPlatformGuides(); };
   $('#iosClose').onclick = () => $('#iosDialog').close();
   $('#iosCopy').onclick = async () => { try { await navigator.clipboard.writeText([t('iosStepDelete'),t('iosStepAlbums'),t('iosStepFiles')].join('\n\n')); toast(t('copied')); } catch(e) { toast(t('copyManual')); } };
@@ -1892,7 +2025,7 @@ function start(saved) {
     S.set.notify = e.target.checked; saveSet(); primeChime();
     if (S.set.notify && typeof Notification !== 'undefined' && Notification.permission === 'default') { try { Notification.requestPermission().catch(() => {}); } catch (err) { /* older browsers take a callback; skip */ } }
   };
-  $('#langSeg button').forEach(b => { b.onclick = () => setLang(b.dataset.lang); });
+  $$('#langSeg button').forEach(b => { b.onclick = () => setLang(b.dataset.lang); });
   applyAlbumTheme(false);
   const themeDlg=$('#themePickerDlg');
   $('#themePickerBtn').onclick=()=>themeDlg.showModal();
