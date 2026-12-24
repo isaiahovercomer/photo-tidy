@@ -1,6 +1,6 @@
 'use strict';
 /* 相簿收納大師 Album Keeper — everything runs on the device; nothing is uploaded. */
-const VERSION = '3.1.0';
+const VERSION = '3.1.1';
 const CACHE_V = 2;
 
 const $ = (s, r = document) => r.querySelector(s);

@@ -3,6 +3,18 @@
 (() => {
   let user = null, config = {}, language = 'zh';
   const proxyLabel = () => language === 'zh-CN' ? '系统管理代理' : language === 'en' ? 'System Admin Proxy' : '系統管理代理';
+    const SVG_NS='http://www.w3.org/2000/svg';
+  function svgEl(attrs, paths) { const s=document.createElementNS(SVG_NS,'svg'); for (const [k,v] of Object.entries(attrs)) s.setAttribute(k,v); for (const [d,fill] of paths) { const p=document.createElementNS(SVG_NS,'path'); p.setAttribute('d',d); p.setAttribute('fill',fill); s.append(p); } return s; }
+  function googleIcon() { return svgEl({viewBox:'0 0 48 48', width:'20', height:'20', focusable:'false'}, [
+    ['M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z','#FFC107'],
+    ['M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z','#FF3D00'],
+    ['M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z','#4CAF50'],
+    ['M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z','#1976D2'],
+  ]); }
+  function lineIcon() { return svgEl({viewBox:'0 0 24 24', width:'22', height:'22', focusable:'false'}, [
+    ['M12 3C6.48 3 2 6.62 2 11.08c0 4 3.56 7.35 8.37 7.98.33.07.77.22.88.5.1.26.07.66.03.92l-.14.85c-.04.25-.2.99.87.54 1.07-.45 5.77-3.4 7.87-5.82C21.3 14.5 22 12.87 22 11.08 22 6.62 17.52 3 12 3z','#ffffff'],
+    ['M9.1 8.55h-.95a.3.3 0 0 0-.3.3v4.3c0 .17.13.3.3.3h.95a.3.3 0 0 0 .3-.3v-4.3a.3.3 0 0 0-.3-.3zm6.75 0h-.95a.3.3 0 0 0-.3.3v2.55l-1.96-2.72a.37.37 0 0 0-.07-.06l-.02-.02h-.02l-.03-.02h-1a.3.3 0 0 0-.3.3v4.3c0 .17.13.3.3.3h.95a.3.3 0 0 0 .3-.3v-2.55l1.97 2.73a.3.3 0 0 0 .15.1h.05l.04.01h.89a.3.3 0 0 0 .3-.3v-4.3a.3.3 0 0 0-.3-.32zm-4.27 3.62H9.97V8.55a.3.3 0 0 0-.3-.3h-.95a.3.3 0 0 0-.3.3v4.3c0 .08.03.15.08.21a.3.3 0 0 0 .22.09h2.86a.3.3 0 0 0 .3-.3v-.95a.3.3 0 0 0-.3-.3zm-4.3-3.62H5.7a.3.3 0 0 0-.3.3v4.3a.3.3 0 0 0 .3.3h1.58a.3.3 0 0 0 .3-.3v-.95a.3.3 0 0 0-.3-.3h-.63v-.37h.63a.3.3 0 0 0 .3-.3v-.95a.3.3 0 0 0-.3-.3h-.63v-.37h.63a.3.3 0 0 0 .3-.3v-.95a.3.3 0 0 0-.3-.3z','#06C755'],
+  ]); }
   const node = (tag, text) => { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; };
   const button = (text, action) => { const b = node('button', text); b.type = 'button'; b.className = 'btn'; b.onclick = action; return b; };
   const api = async (url, options) => { const response = await fetch(url, { credentials: 'same-origin', ...options }); if (!response.ok) throw new Error('HTTP ' + response.status); return response.json(); };
@@ -131,8 +143,23 @@
   function showTerms(mode) {
     termsActions.replaceChildren();
     if (mode === 'login') {
-      const label=node('label'), check=node('input'); check.type='checkbox'; label.append(check,document.createTextNode('我已詳閱並同意以上 20 點使用條款與隱私權聲明')); termsActions.append(label);
-      for (const provider of ['google','line']) { const b=button('使用 '+(provider==='google'?'Google':'LINE')+' 登入',()=>{ sessionStorage.setItem('ak_pending_terms_version','v1.0'); location.href='/api/auth/'+provider+'/start'; }); b.disabled=true; check.addEventListener('change',()=>{b.disabled=!check.checked || !config[provider];}); termsActions.append(b); }
+      const lang = document.documentElement.lang, hans = lang === 'zh-Hans', en = lang === 'en';
+      const T = {
+        agree: hans ? '我已详阅并同意以上 20 点使用条款与隐私权声明' : en ? 'I have read and agree to all 20 points of the Terms of Use and Privacy Statement' : '我已詳閱並同意以上 20 點使用條款與隱私權聲明',
+        google: hans ? '使用 Google 账号登录' : en ? 'Sign in with Google' : '使用 Google 帳號登入',
+        line: hans ? '使用 LINE 账号登录' : en ? 'Log in with LINE' : '使用 LINE 帳號登入',
+      };
+      const label=node('label'), check=node('input'); check.type='checkbox'; check.id='termsAgree'; label.className='terms-agree'; label.append(check,document.createTextNode(T.agree)); termsActions.append(label);
+      const oauth=node('div'); oauth.className='oauth-row';
+      for (const provider of ['google','line']) {
+        const b=node('button'); b.type='button'; b.className='oauth-btn oauth-'+provider;
+        const icon=node('span'); icon.className='oauth-icon'; icon.setAttribute('aria-hidden','true');
+        icon.append(provider==='google'?googleIcon():lineIcon());
+        b.append(icon, node('span', T[provider]));
+        b.onclick=()=>{ sessionStorage.setItem('ak_pending_terms_version','v1.0'); location.href='/api/auth/'+provider+'/start'; };
+        b.disabled=true; check.addEventListener('change',()=>{b.disabled=!check.checked || !config[provider];}); oauth.append(b);
+      }
+      termsActions.append(oauth);
     } else if (mode === 'consent') {
       const b=button('同意並繼續',async()=>{b.disabled=true;try{await acceptTerms();terms.close();}catch(_){alert('無法儲存同意紀錄，請稍後再試。');}finally{b.disabled=false;}}); termsActions.append(b);
     }
