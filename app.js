@@ -57,7 +57,7 @@ const I18N = {
     doneDel: '移到「{f}」：{n} 個', donePpl: '搬進人物資料夾：{n} 個', doneCopies: '另外複製：{n} 份',
     doneErr: '{n} 個檔案搬移失敗，留在原處。',
     undo: '復原這次的全部搬移', undoing: '正在復原 {i}／{n}', undone: '已復原 {n} 個檔案。', restart: '整理另一批',
-    privacy: '照片和影片只在這台裝置上處理；備份需自行開啟。', version: '版本 v{v}',
+    privacy: '照片和影片只在這台裝置上處理，不會上傳。', version: '版本 v{v}',
     knownTitle: '已記住的人物', knownEmpty: '還沒有記住任何人。', forget: '忘記', forgetAll: '全部忘記', close: '關閉',
     video: '影片', lbVideo: '影片在此只顯示一個畫面',
     bkTitle: '雲端備份', bkAsk: '輸入備份鑰匙。鑰匙正確才會把檔案上傳到你自己的雲端空間；之後只要連線就自動備份，不再詢問。',
@@ -115,7 +115,7 @@ const I18N = {
     doneDel: 'Moved to "{f}": {n} items', donePpl: 'Moved into people folders: {n} items', doneCopies: 'Extra copies: {n}',
     doneErr: '{n} files could not be moved and stayed where they were.',
     undo: 'Undo every move from this session', undoing: 'Undoing {i} of {n}', undone: '{n} files put back.', restart: 'Tidy another batch',
-    privacy: 'Photos and videos are processed on this device; backup is opt-in.', version: 'Version v{v}',
+    privacy: 'Photos and videos are processed on this device and never uploaded.', version: 'Version v{v}',
     knownTitle: 'Remembered people', knownEmpty: 'Nobody is remembered yet.', forget: 'Forget', forgetAll: 'Forget everyone', close: 'Close',
     video: 'Video', lbVideo: 'shows one frame only here',
     bkTitle: 'Cloud backup', bkAsk: 'Enter the backup key. With the right key, files upload to your own cloud storage; after that it backs up automatically whenever you are online, without asking again.',
@@ -891,7 +891,6 @@ function renderPick() {
   $('#pickDir').hidden = !can; $('#pickFiles').classList.toggle('primary', !can);
   $('#pickNote').textContent = S.dirBlocked ? t('noteBlocked') : can ? t('noteDirOk') : t('noteNoDir');
   $('#optSub').closest('label').hidden = !can;
-  $('#optBackup').closest('label').hidden = !can;    // backup moves files, so it needs folder access
   renderKnownCount();
 }
 function render() {
@@ -913,12 +912,11 @@ function saveSet() { store.set('set', S.set); store.set('lang', S.lang); }
 function start(saved) {
   const keep = saved && saved.set ? saved : null;
   Object.assign(S.set, store.get('set', {}), keep ? keep.set : {}); S.lang = (keep && keep.lang) || store.get('lang', 'zh');
-  S.bk.key = store.get('bk', '');
-  $('#optSub').checked = S.set.sub; $('#optVideos').checked = S.set.vids; $('#optFaces').checked = S.set.faces; $('#optBackup').checked = S.set.backup;
+  S.set.backup = false;   // backup is not enabled in this build
+  $('#optSub').checked = S.set.sub; $('#optVideos').checked = S.set.vids; $('#optFaces').checked = S.set.faces;
   $('#optSub').onchange = e => { S.set.sub = e.target.checked; saveSet(); };
   $('#optVideos').onchange = e => { S.set.vids = e.target.checked; saveSet(); };
   $('#optFaces').onchange = e => { S.set.faces = e.target.checked; saveSet(); };
-  $('#optBackup').onchange = e => { toggleBackup(e.target.checked); };
   $('#langBtn').onclick = () => { S.lang = S.lang === 'zh' ? 'en' : 'zh'; saveSet(); applyLang(); };
   $('#pickDir').onclick = pickDir;
   $('#pickFiles').onclick = () => $('#fileInput').click();
