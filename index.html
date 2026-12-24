@@ -21,9 +21,6 @@ var d=m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&display=swap">
 <style>
 @font-face{font-family:"Noto Sans SC Hans";src:url("./vendor/fonts/NotoSansSC-Hans-subset.woff2") format("woff2");font-display:swap}
 html[lang="zh-Hans"]{--body:"Noto Sans SC Hans","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;--display:var(--body)}
@@ -225,21 +222,40 @@ dialog h3{font-size:22px;margin-bottom:10px}
 #placesList summary canvas{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none}
 .timeline-group{margin:1.5rem 0}.timeline-group h3{overflow-wrap:anywhere}
 .android-guide details{padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--well)} .android-guide summary{cursor:pointer;font-weight:600}.android-guide p{margin:10px 0}.android-guide .highlight{background:var(--warn-bg);color:var(--warn);padding:10px;border-radius:8px}.ios-tools{display:flex;flex-wrap:wrap;gap:8px}.ios-tools p{width:100%}
+
+/* Archival paper, cloth and functional action colours */
+:root{--page:#FAF6F0;--well:#F3ECE1;--card:#FFFDF9;--line:#E2D7C5;--ink:#241E1A;--muted:#6B5E52;--cloth:#1F4E43;--cloth-deep:#183D34;--on-cloth:#FFFDF9;--soft:#e7eee7;--shade:rgba(36,30,26,.16);--display:"Noto Serif TC","Source Han Serif TC","Songti TC",Georgia,serif;--body:"Noto Sans TC",system-ui,-apple-system,sans-serif}
+:root[data-theme="dark"]{--page:#171411;--well:#211C18;--card:#27211C;--line:#53473C;--ink:#F3ECE2;--muted:#B8A99A;--cloth:#2D7060;--cloth-deep:#183D34;--on-cloth:#FFFDF9;--soft:#263a32;--shade:rgba(0,0,0,.4)}
+html[lang="zh-Hans"]{--display:"Noto Serif TC","Source Han Serif SC","Songti SC",Georgia,serif}
+body{font-variant-numeric:tabular-nums}.panel{border:1px solid var(--line);box-shadow:0 2px 3px var(--shade),0 18px 40px -28px var(--shade)}
+.top{flex-wrap:nowrap}.brand img{padding:3px;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 5px var(--shade)}.brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.tools{flex-wrap:nowrap;align-items:center}.tools button{background:var(--well)}
+#langSeg{flex-wrap:nowrap;background:var(--well);border:1px solid var(--line)}#langSeg button{border:0;min-width:0;height:36px;padding:0 7px;font-size:13px}
+.account-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:14px}.cloud-account{flex:1 1 auto;display:flex;gap:8px;min-width:0}.account-group,.backup-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}.account-group{flex:1;padding:7px;background:var(--card);border:1px solid var(--line);border-radius:12px}.backup-group{padding:7px;background:var(--well);border:1px solid var(--line);border-radius:12px}.account-name{font-weight:700;overflow-wrap:anywhere}.cloud-account img{width:32px;height:32px}.account-wrap .btn,.cloud-account .btn{min-height:40px;padding:7px 11px;font-size:14px;border-radius:9px}
+.btn-primary,.btn.primary{background:#1F4E43;color:#FFFDF9;border-color:#1F4E43;box-shadow:0 2px 4px var(--shade)}.btn-primary:hover,.btn.primary:hover{background:#183D34}.btn-cloud{color:#234B7A;background:#EBF2FA;border-color:#B4CBE6}.btn-warm{color:#8C500E;background:#FDF3E2;border-color:#E6C790}.btn-admin{color:#5B3A63;background:#F4ECF6;border-color:#D4BEDB}.btn-danger{color:#A63636;background:#FDF1F1;border-color:#E7B8B8}.btn-util{color:var(--ink);background:var(--well);border-color:var(--line)}
+[data-theme="dark"] .btn-primary,[data-theme="dark"] .btn.primary{background:#2D7060;border-color:#2D7060;color:#fff}[data-theme="dark"] .btn-cloud{color:#B8D4F5;background:#1E2E42;border-color:#355375}[data-theme="dark"] .btn-warm{color:#F3C982;background:#362817;border-color:#6B4E26}[data-theme="dark"] .btn-admin{color:#DEC3E6;background:#312236;border-color:#5C4066}[data-theme="dark"] .btn-danger{color:#F2A5A5;background:#3A1E1E;border-color:#6E3838}
+.sync-toggle{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;cursor:pointer}.sync-toggle input{appearance:none;width:38px;height:22px;margin:0;border-radius:20px;background:#91867a;position:relative;transition:background .2s}.sync-toggle input:checked{background:#1F4E43}.sync-toggle input:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}.sync-toggle input:checked:after{transform:translateX(16px)}
+.steps{background:var(--well);border:1px solid var(--line);border-radius:15px;padding:8px 12px 8px;margin-bottom:16px;scroll-padding-inline:12px}.steps button{min-height:40px}.steps button.on{background:#1F4E43;color:#fff;border-color:#1F4E43}
+.cover{background:#d8cbb7;border-right:1px solid var(--line)}.cover svg{filter:drop-shadow(0 5px 8px rgba(36,30,26,.18))}.start{background:var(--card)}.trust li{padding:4px 0}
+dialog, #termsDialog{width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 24px);box-sizing:border-box;overflow-x:hidden;border:1px solid var(--line);background:var(--card)}dialog h3{padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)}dialog :is(div,section,button,p,details){min-width:0;overflow-wrap:anywhere}dialog> .dialog-footer{display:flex;justify-content:flex-end;border-top:1px solid var(--line);margin-top:18px;padding-top:14px}.dialog-content{min-width:0}.dialog-content input{max-width:100%}
+.admin-tabs{display:flex;gap:4px;background:var(--well);border-radius:12px;padding:4px;margin-bottom:14px}.admin-tabs .btn{flex:1;min-height:44px;padding:8px;font-size:14px}.admin-tabs .btn[aria-selected="true"]{background:#5B3A63;border-color:#5B3A63;color:#fff}[data-theme="dark"] .admin-tabs .btn[aria-selected="true"]{background:#70477b;border-color:#70477b;color:#fff}
+.admin-list{display:grid;gap:8px}.admin-user-card{display:grid;width:100%;text-align:left;gap:5px;padding:12px;border:1px solid var(--line);background:var(--well);border-radius:12px;color:var(--ink)}.admin-user-top{display:flex;align-items:center;gap:8px;min-width:0}.admin-user-top strong{flex:1;min-width:0;overflow-wrap:anywhere}.provider-badge,.operation-count{border-radius:99px;padding:2px 8px;font-size:12px;font-weight:700;flex-shrink:0}.provider-badge{background:#EBF2FA;color:#234B7A}.provider-badge.line{background:#e7f4e8;color:#225d36}.operation-count{background:var(--card);color:var(--muted)}.admin-user-id{font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;word-break:break-all}.admin-user-date{font-size:13px;color:var(--muted)}.cloud-session{background:var(--well);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.cloud-grid{grid-template-columns:repeat(auto-fill,minmax(min(120px,100%),1fr))}.dialog-content button{max-width:100%;overflow-wrap:anywhere}.cloud-grid button{min-width:0;overflow:hidden}.cloud-grid span{display:block;overflow-wrap:anywhere}
+.account-id{display:inline-flex;align-items:center;gap:8px;min-width:0;margin-right:auto}.account-actions{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.btn-logout{margin-left:auto}
+@media(max-width:600px){.brand{gap:6px}.brand img{width:34px;height:34px}.brand h1{font-size:18px}.tools{gap:3px}.tools #themeBtn{min-width:40px;width:40px;padding:0}.account-wrap{align-items:stretch}.cloud-account{flex-basis:100%}.account-group,.backup-group{width:100%;padding:9px 10px}.account-group{row-gap:8px}.account-id{order:1;flex:1 1 auto}.btn-logout{order:2;margin-left:auto}.account-actions{order:3;flex-basis:100%}.backup-group{gap:8px}.backup-group .btn-primary{flex:1 1 auto}.steps{margin-left:16px;margin-right:16px}.cover{border-right:0;border-bottom:1px solid var(--line)}}
+
 </style>
 </head>
 <body>
 <header class="wrap top">
   <div class="brand"><img src="icons/icon-192.png" alt="" width="40" height="40"><h1 data-i18n="appName">相簿收納大師</h1></div>
-  <div id="cloudAccount" class="cloud-account"></div>
   <div class="tools">
     <button id="themeBtn" type="button" aria-label="切換深色或淺色">
       <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
       <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.500M19.5 12H22M4.9 4.900l1.8 1.800M17.3 17.300l1.8 1.800M4.9 19.100l1.8-1.800M17.3 6.700l1.8-1.8"/></svg>
     </button>
-    <button id="collectionsBtn" type="button" data-i18n="collections">收藏夾</button>
     <div class="seg" id="langSeg" role="group" aria-label="Language"><button type="button" data-lang="zh">繁中</button><button type="button" data-lang="zh-Hans">簡中</button><button type="button" data-lang="en">EN</button></div>
   </div>
 </header>
+<div class="wrap account-wrap"><div id="cloudAccount" class="cloud-account"></div><button id="collectionsBtn" class="btn btn-warm" type="button" data-i18n="collections">收藏夾</button></div>
 <div class="wrap new-controls" id="topExportBar" hidden><button class="btn exportCsv" type="button" data-i18n="exportCsv">匯出原路徑 → 新路徑對照表（CSV）</button><button class="btn exportMd" type="button" data-i18n="exportMd">匯出整理統計報告（Markdown）</button></div>
 <nav class="wrap steps" aria-label="Views">
   <button type="button" data-step="pick" data-i18n="st1">選取</button><button type="button" data-step="scan" disabled data-i18n="st2">分析</button>
