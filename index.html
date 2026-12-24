@@ -14,7 +14,10 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0c6b58">
+<meta name="theme-color" content="#eaf1ed">
+<script>/* set the theme before the first paint: light unless the person chose otherwise */
+(function(){var m="light";try{m=JSON.parse(localStorage.getItem("pt.theme"))||"light"}catch(e){}
+var d=m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"})();</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -22,139 +25,245 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&display=swap">
 <style>
-/* layout: one column of step panels, a step rail under the header, a sticky action bar at the foot of each review step */
-:root{--paper:#f1f4f1;--card:#fff;--ink:#17211c;--muted:#5b6a62;--line:#d3dbd5;--accent:#0c6b58;--on-accent:#fff;--drop:#b3361f;--drop-bg:#fbe9e5;--warn:#7a4f00;--warn-bg:#fff1cf;
---display:"LXGW WenKai TC","PingFang TC","Microsoft JhengHei",serif;--body:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111815;--card:#1a2420;--ink:#e7efe9;--muted:#9aaba2;--line:#2d3b35;--accent:#4cc3a5;--on-accent:#06241c;--drop:#ff8f76;--drop-bg:#3a1c16;--warn:#f1c453;--warn-bg:#352b0f;color-scheme:dark}}
-:root[data-theme="dark"]{--paper:#111815;--card:#1a2420;--ink:#e7efe9;--muted:#9aaba2;--line:#2d3b35;--accent:#4cc3a5;--on-accent:#06241c;--drop:#ff8f76;--drop-bg:#3a1c16;--warn:#f1c453;--warn-bg:#352b0f;color-scheme:dark}
+/* idea: a cloth-bound photo album. Spruce cloth, clean pages, amber photo corners marking what is kept.
+   The corners are the one flourish; everything else stays quiet. */
+:root{--page:#eaf1ed;--card:#ffffff;--well:#f4f8f5;--ink:#1b2b26;--muted:#53665e;--line:#cfdcd5;--cloth:#17614f;--cloth-deep:#0f473a;--on-cloth:#ffffff;--soft:#d9ebe3;--amber:#f0ab3d;--blush:#f3cdb8;--drop:#ad3a2a;--drop-bg:#fbeae6;--warn:#6b4700;--warn-bg:#fff2d6;--shade:rgba(20,60,48,.13);
+--display:"LXGW WenKai TC","PingFang TC","Microsoft JhengHei",serif;--body:system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color-scheme:light}
+:root[data-theme="dark"]{--page:#14201c;--card:#1d2c27;--well:#17241f;--ink:#edf4f0;--muted:#a9bbb3;--line:#35483f;--cloth:#6fcfb1;--cloth-deep:#1c5445;--on-cloth:#08281f;--soft:#234138;--amber:#f3b95a;--blush:#c99580;--drop:#ff9c88;--drop-bg:#3b211c;--warn:#f6cf80;--warn-bg:#372c14;--shade:rgba(0,0,0,.35);color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);-webkit-text-size-adjust:100%}
-h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.3}
+body{background:var(--page);color:var(--ink);font:16px/1.65 var(--body);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.35}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+p{margin:0}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 [hidden]{display:none!important}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px}
-.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px 16px;min-height:48px;font-weight:600}
-.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.link{background:none;border:0;padding:4px 2px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
-.chip{display:inline-block;font-size:12px;line-height:1.4;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
-.note{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding-left:16px;padding-right:16px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 18px;min-height:50px;font-weight:600}
+.btn.primary{background:var(--cloth);color:var(--on-cloth);border-color:var(--cloth)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.link{background:none;border:0;padding:6px 2px;min-height:36px;color:var(--cloth);text-decoration:underline;text-underline-offset:4px}
+.chip{display:inline-block;font-size:12px;line-height:1.5;padding:1px 8px;border-radius:6px;background:var(--soft);color:var(--ink);font-weight:600}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:12px 14px;font-size:15px}
+.note.info{background:var(--soft);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:14px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{width:40px;height:40px;border-radius:10px;flex:none}
+.brand h1{font-size:22px}
+.tools{display:flex;gap:6px;flex:none}
+.tools button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-width:44px;height:44px;padding:0 10px;font-weight:600;font-size:15px;display:grid;place-items:center}
+.tools svg{width:20px;height:20px}
+[data-theme="light"] .i-sun,[data-theme="dark"] .i-moon{display:none}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:16px}
+.steps button{position:relative;border:0;background:none;padding:0 0 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+.steps button+button::before{content:"";position:absolute;top:14px;right:calc(50% + 18px);width:calc(100% - 36px);height:2px;background:var(--line)}
+.steps b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);background:var(--card);font-size:14px;font-variant-numeric:tabular-nums}
+.steps .on{color:var(--ink);font-weight:700}
+.steps .on b{background:var(--cloth);border-color:var(--cloth);color:var(--on-cloth)}
+.steps .past b{border-color:var(--cloth);color:var(--cloth)}
+.steps button.on::before,.steps button.past::before{background:var(--cloth)}
+.steps button:disabled{cursor:default}
+
+/* panels */
+.panel{background:var(--card);border-radius:18px;padding:22px 18px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 0 var(--line),0 14px 34px -22px var(--shade)}
+.panel h2{font-size:25px}
+.lead{color:var(--muted);max-width:36em}
+
+/* first step */
+#s-pick{padding:0;overflow:hidden;gap:0}
+.cover{background:var(--cloth-deep);padding:20px 18px 0;display:grid;place-items:end center}
+.cover svg{width:100%;max-width:420px;height:auto;display:block}
+.start{padding:22px 18px;display:flex;flex-direction:column;gap:16px}
+.start h2{font-size:28px}
+.pickrow{display:flex;flex-wrap:wrap;gap:10px}
+.pickrow .btn{flex:1 1 170px}
+.pickrow .primary{min-height:56px;font-size:17px}
+.trust{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.trust li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.trust svg{width:26px;height:26px;color:var(--cloth)}
+.trust b{display:block}
+.trust span{color:var(--muted);font-size:15px}
+.more{border-top:1px solid var(--line);padding:20px 18px;display:grid;gap:20px;background:var(--well)}
+.opts{border:0;padding:0;margin:0;display:flex;flex-direction:column}
+.opts legend,.more h3{font:700 16px/1.5 var(--body);padding:0;margin-bottom:4px}
+.opts label{display:flex;gap:12px;align-items:flex-start;padding:8px 0;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--cloth);flex:none}
+.known{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px;color:var(--muted)}
+.how{margin:0;padding-left:1.4em;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.how li::marker{color:var(--cloth);font-weight:700}
+@media (min-width:820px){
+  #s-pick{display:grid;grid-template-columns:1fr 1fr}
+  .cover{padding:36px 28px 0}.cover svg{max-width:460px}
+  .start{padding:36px 34px}.start h2{font-size:34px}
+  .more{grid-column:1/-1;grid-template-columns:1fr 1fr;padding:26px 34px;gap:34px}
+  .panel:not(#s-pick){padding:30px 32px}
+}
+
+/* photo corners: the mark of a photo that stays in the album */
+.mount{position:relative}
+.mount>i{position:absolute;width:22px;height:22px;background:var(--amber);z-index:1;pointer-events:none}
+.mount>.c1{top:-3px;left:-3px;clip-path:polygon(0 0,100% 0,0 100%)}
+.mount>.c2{top:-3px;right:-3px;clip-path:polygon(0 0,100% 0,100% 100%)}
+.mount>.c3{bottom:-3px;left:-3px;clip-path:polygon(0 0,0 100%,100% 100%)}
+.mount>.c4{bottom:-3px;right:-3px;clip-path:polygon(100% 0,0 100%,100% 100%)}
+
+/* scanning */
+#s-scan{align-items:center;text-align:center}
+.scanpic{width:min(64vw,240px);aspect-ratio:1;background:var(--soft);margin:6px 0}
+.scanpic canvas{width:100%;height:100%;display:block}
+.bar{width:100%;height:10px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--cloth);border-radius:99px;transition:width .2s}
+.scanline{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}
+.scanfile{color:var(--muted);font-size:14px;overflow-wrap:anywhere;min-height:1.6em}
+
+/* reviewing */
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:15px}
+.seg{display:inline-flex;background:var(--soft);border-radius:11px;padding:3px}
+.seg button{border:0;background:none;padding:6px 14px;min-height:40px;border-radius:9px;font-size:15px}
+.seg button[aria-pressed="true"]{background:var(--card);font-weight:700;box-shadow:0 1px 3px var(--shade)}
+.sum{font-weight:600;font-size:17px}
+.list{display:flex;flex-direction:column;gap:22px}
+.grp{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:12px}
+.grp header{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;justify-content:space-between;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px 12px}
+.tile{margin:0;display:flex;flex-direction:column;position:relative}
+.tile .thumb{border:0;padding:0;background:var(--soft);display:block;aspect-ratio:1;position:relative;width:100%}
+.tile canvas{display:block;width:100%;height:100%}
+.tile .play{position:absolute;inset:0;margin:auto;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:16px;padding-left:3px;pointer-events:none}
+.tile.drop .mount>i{display:none}
+.tile.drop canvas{opacity:.42;filter:grayscale(.6)}
+.tile figcaption{padding:6px 0 0;display:flex;flex-direction:column;font-size:13px;color:var(--muted)}
+.tile .fname{overflow-wrap:anywhere}
+.tile .meta{font-variant-numeric:tabular-nums}
+.tog{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);min-height:44px;font-weight:600}
+.tog input{accent-color:var(--drop);margin:0}
+.tile.drop .tog{color:var(--drop)}
+.badge{position:absolute;top:10px;left:10px;z-index:2;background:var(--card);color:var(--ink);font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.act{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);margin:0 -18px -22px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-radius:0 0 18px 18px;display:flex;flex-wrap:wrap;gap:8px;z-index:3}
+.act .btn{flex:1 1 140px}
+.act .btn.primary{flex:1 1 100%}
+@media (min-width:820px){.act{margin:0 -32px -30px;padding:14px 32px}.act .btn.primary{flex:2 1 300px}}
+
+/* people */
+#pplCtrl{display:grid;gap:14px}
+.cl{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.cl-faces{display:flex;gap:8px;overflow:hidden}
+.cl-faces img,.fz img{width:62px;height:62px;border-radius:50%;object-fit:cover;flex:none;background:var(--soft)}
+.cl-name{display:flex;flex-direction:column;gap:3px;max-width:420px}
+.cl-name label{font-size:14px;color:var(--muted)}
+.cl-name input,.field select{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px;background:var(--well);width:100%;font-size:16px}
+.cl-meta{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:14px;color:var(--muted)}
+.fzs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.fz{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px}
+.fz button{border:0;background:none;padding:0;border-radius:50%}
+.fz label{display:flex;align-items:center;gap:5px;min-height:36px}
+.fz input{margin:0}
+.fz.off img{opacity:.35}
+.field{display:flex;flex-direction:column;gap:4px;font-size:15px;max-width:420px}
+
+/* done, footer, dialogs */
+.done-list{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+footer{color:var(--muted);font-size:14px;padding-top:22px;padding-bottom:32px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.theme{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:22px 20px;width:min(92vw,460px);max-height:86vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,30,24,.55)}
+dialog h3{font-size:22px;margin-bottom:10px}
+#dlgBody{display:flex;flex-direction:column;gap:10px}
+#dlgBody ul{margin:0;padding-left:1.2em}
+.dlg-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.dlg-btns .btn{flex:1 1 120px}
+.krow{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
+#lightbox img{max-width:100%;max-height:calc(100% - 110px);object-fit:contain}
+#lbCap{color:#fff;font-size:14px;text-align:center;overflow-wrap:anywhere}
+#lbClose{background:#fff;color:#111;border:0}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--page);padding:10px 16px;border-radius:12px;font-size:15px;z-index:30;max-width:90vw;text-align:center}
+#copyBox{width:100%;min-height:160px;border:1px solid var(--line);border-radius:10px;background:var(--well);color:var(--ink);padding:8px;font:14px/1.5 var(--body)}
 </style>
 </head>
 <body>
-
-<style>
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:10px}
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
-.brand svg{flex:none}
-.brand h1{font-size:22px}
-#langBtn{min-height:40px;padding:6px 12px}
-.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding-bottom:12px}
-.steps button{border:0;background:none;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--muted);border-top:3px solid var(--line)}
-.steps button b{font-variant-numeric:tabular-nums;font-size:12px}
-.steps button.on{color:var(--accent);border-top-color:var(--accent);font-weight:700}
-.steps button.past{color:var(--ink);border-top-color:var(--accent)}
-.steps button:disabled{cursor:default}
-</style>
 <header class="wrap top">
-  <div class="brand">
-    <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="8" width="40" height="34" rx="6" fill="none" stroke="var(--accent)" stroke-width="4" opacity=".45"/><rect x="8" y="20" width="42" height="36" rx="7" fill="var(--accent)"/><circle cx="29" cy="34" r="7" fill="var(--on-accent)"/><path d="M15 52c2-8 8-11 14-11s12 3 14 11z" fill="var(--on-accent)"/></svg>
-    <h1 data-i18n="appName">相簿收納大師</h1>
+  <div class="brand"><img src="icons/icon-192.png" alt="" width="40" height="40"><h1 data-i18n="appName">相簿收納大師</h1></div>
+  <div class="tools">
+    <button id="themeBtn" type="button" aria-label="切換深色或淺色">
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.500M19.5 12H22M4.9 4.900l1.8 1.800M17.3 17.300l1.8 1.800M4.9 19.100l1.8-1.800M17.3 6.700l1.8-1.8"/></svg>
+    </button>
+    <button id="langBtn" type="button" aria-label="Switch to English">EN</button>
   </div>
-  <button id="langBtn" class="btn" type="button" aria-label="Switch to English">EN</button>
 </header>
 <nav class="wrap steps" aria-label="步驟">
-  <button type="button" data-step="pick" class="on"><b>1</b><span data-i18n="st1">選照片</span></button>
+  <button type="button" data-step="pick" class="on"><b>1</b><span data-i18n="st1">選取</span></button>
   <button type="button" data-step="scan" disabled><b>2</b><span data-i18n="st2">分析</span></button>
   <button type="button" data-step="similar" disabled><b>3</b><span data-i18n="st3">相似</span></button>
   <button type="button" data-step="people" disabled><b>4</b><span data-i18n="st4">人物</span></button>
   <button type="button" data-step="done" disabled><b>5</b><span data-i18n="st5">完成</span></button>
 </nav>
-
 <main class="wrap">
-
-<style>
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
-.panel h2{font-size:21px}
-.lead{margin:0;color:var(--muted);max-width:65ch}
-.pickrow{display:flex;flex-wrap:wrap;gap:10px}
-.pickrow .btn{flex:1 1 180px}
-.opts{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0;display:flex;flex-direction:column;gap:6px}
-.opts legend{font-size:13px;color:var(--muted);padding:0 6px}
-.opts label{display:flex;gap:10px;align-items:flex-start;min-height:32px}
-.opts input{width:20px;height:20px;margin-top:3px;accent-color:var(--accent);flex:none}
-.known{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
-.how{margin:0;padding-left:1.3em;color:var(--muted);font-size:15px;display:flex;flex-direction:column;gap:4px}
-</style>
 <section id="s-pick" class="panel">
-  <h2 data-i18n="pickTitle">先選要整理的照片</h2>
-  <p class="lead" data-i18n="pickLead">照片全程留在這台裝置上處理，不會上傳。每次搬移之前都會先列出清單，等你確認才動手。</p>
-  <div class="pickrow">
-    <button id="pickDir" class="btn primary" type="button" data-i18n="pickDir">選擇資料夾</button>
-    <button id="pickFiles" class="btn" type="button" data-i18n="pickFiles">選擇檔案</button>
-    <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
+  <div class="cover">
+    <svg viewBox="0 -14 420 264" role="img" aria-labelledby="coverT"><title id="coverT" data-i18n="coverAlt">一本打開的相簿，照片用相角貼好</title>
+      <defs>
+        <g id="corners" fill="#f0ab3d"><path d="M-3-3h17l-17 17zM69-3v17L52-3zM-3 57V40l17 17zM69 57H52l17-17z"/></g>
+        <g id="hill"><path fill="#bfe0ea" d="M0 0h66v54H0z"/><circle cx="50" cy="14" r="7" fill="#f7c66b"/><path fill="#6fae8f" d="M0 40l20-18 16 14 12-9 18 15v12H0z"/><path fill="#3f8a70" d="M0 48l24-10 42 12v4H0z"/></g>
+        <g id="folk"><path fill="#f7e3cf" d="M0 0h66v54H0z"/><path fill="#17614f" d="M8 54c0-13 7-19 15-19s15 6 15 19z"/><path fill="#c9694f" d="M32 54c0-11 6-16 13-16s13 5 13 16z"/><circle cx="23" cy="24" r="9" fill="#d99b78"/><path d="M13 23c0-15 20-15 20 0-6-1-9-3-11-6-2 3-5 5-9 6z" fill="#3b2a25"/><circle cx="45" cy="29" r="8" fill="#e3ae8b"/><path d="M36 30c-2-15 20-15 18 0-3-2-4-4-5-7-3 3-8 4-13 7z" fill="#6b4331"/></g>
+        <g id="solo"><path fill="#d5e6ef" d="M0 0h66v54H0z"/><path fill="#e59b4c" d="M14 54c0-14 8-20 19-20s19 6 19 20z"/><circle cx="33" cy="22" r="11" fill="#d99b78"/><path d="M21 21c-1-18 25-18 24 0-7 0-12-3-14-7-2 4-6 6-10 7z" fill="#2e2320"/></g>
+      </defs>
+      <path d="M22 62h376a8 8 0 0 1 8 8v180H14V70a8 8 0 0 1 8-8z" fill="#2c7d68"/>
+      <path d="M30 56c70-8 140-6 180 10 40-16 110-18 180-10v194H30z" fill="#fff"/>
+      <path d="M210 66c-10-4-22-7-35-9v193h35zM210 66c10-4 22-7 35-9v193h-35z" fill="#17614f" opacity=".05"/>
+      <g transform="translate(52 82)"><use href="#hill"/><use href="#corners"/></g>
+      <g transform="translate(132 86) rotate(1)"><use href="#folk"/><use href="#corners"/></g>
+      <g transform="translate(52 164)"><use href="#solo"/><use href="#corners"/></g>
+      <g transform="translate(132 168) rotate(-1)"><use href="#hill"/><use href="#corners"/></g>
+      <g transform="translate(228 88) scale(1.95)"><use href="#folk"/><use href="#corners"/></g>
+      <rect x="252" y="208" width="84" height="8" rx="4" fill="#cfdcd5"/><rect x="252" y="224" width="52" height="8" rx="4" fill="#e3ebe7"/>
+      <g transform="translate(304 2) rotate(9)"><path d="M-5-5h76v72H-5z" fill="#0b2f26" opacity=".25" transform="translate(3 4)"/><path d="M-5-5h76v72H-5z" fill="#fff"/><use href="#solo"/></g>
+    </svg>
   </div>
-  <p id="pickNote" class="note"></p>
-  <fieldset class="opts">
-    <legend data-i18n="optLegend">分析選項</legend>
-    <label for="optSub"><input type="checkbox" id="optSub" checked><span data-i18n="optSub">包含子資料夾</span></label>
-    <label for="optVideos"><input type="checkbox" id="optVideos" checked><span data-i18n="optVideos">影片也一起整理</span></label>
-    <label for="optFaces"><input type="checkbox" id="optFaces" checked><span data-i18n="optFaces">辨識人臉並分群（第一次會下載約 12 MB 的模型）</span></label>
-  </fieldset>
-  <div class="known"><span id="knownCount"></span><button id="knownBtn" class="link" type="button" data-i18n="manage">管理</button></div>
-  <ol class="how">
-    <li data-i18n="how1">找出相似或重複的照片，建議留下最清楚的一張。</li>
-    <li data-i18n="how2">把同一張臉的照片歸在一起，你替每一群輸入一次名字。</li>
-    <li data-i18n="how3">確認後搬進以名字命名的資料夾；下次同一個人會自動帶入名字。</li>
-  </ol>
+  <div class="start">
+    <h2 data-i18n="pickTitle">把重要的照片，好好收進相簿</h2>
+    <p class="lead" data-i18n="pickLead"></p>
+    <div class="pickrow">
+      <button id="pickDir" class="btn primary" type="button" data-i18n="pickDir">選擇資料夾</button>
+      <button id="pickFiles" class="btn" type="button" data-i18n="pickFiles">選擇檔案</button>
+      <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
+    </div>
+    <p id="pickNote" class="note"></p>
+    <ul class="trust">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9.5 12l2 2 3.5-4"/></svg><div><b data-i18n="tr1">照片不離開這台裝置</b><span data-i18n="tr1b"></span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6l1.5 1.500L8 5M4 12l1.5 1.500L8 11M4 18l1.5 1.500L8 17M12 6.500h8M12 12.500h8M12 18.500h8"/></svg><div><b data-i18n="tr2">你確認了才動手</b><span data-i18n="tr2b"></span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-4"/></svg><div><b data-i18n="tr3">搬錯了可以復原</b><span data-i18n="tr3b"></span></div></li>
+    </ul>
+  </div>
+  <div class="more">
+    <div>
+      <fieldset class="opts">
+        <legend data-i18n="optLegend">分析選項</legend>
+        <label for="optSub"><input type="checkbox" id="optSub" checked><span data-i18n="optSub"></span></label>
+        <label for="optVideos"><input type="checkbox" id="optVideos" checked><span data-i18n="optVideos"></span></label>
+        <label for="optFaces"><input type="checkbox" id="optFaces" checked><span data-i18n="optFaces"></span></label>
+      </fieldset>
+      <div class="known"><span id="knownCount"></span><button id="knownBtn" class="link" type="button" data-i18n="manage">管理</button></div>
+    </div>
+    <div><h3 data-i18n="howTitle">整理的順序</h3>
+      <ol class="how"><li data-i18n="how1"></li><li data-i18n="how2"></li><li data-i18n="how3"></li></ol>
+    </div>
+  </div>
 </section>
-
-<style>
-.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .2s}
-.scanline{font-variant-numeric:tabular-nums;font-weight:600}
-.scanfile{color:var(--muted);font-size:14px;overflow-wrap:anywhere;min-height:1.6em;margin:0}
-</style>
 <section id="s-scan" class="panel" hidden>
   <h2 data-i18n="scanTitle">正在分析</h2>
-  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="scanBarBox"><i id="scanBar"></i></div>
+  <div class="scanpic mount"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><canvas id="scanCv" width="480" height="480" aria-hidden="true"></canvas></div>
   <div class="scanline" id="scanLine"></div>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="scanBarBox"><i id="scanBar"></i></div>
   <p class="scanfile" id="scanFile"></p>
-  <button id="stopBtn" class="btn" type="button" data-i18n="stop">停止，先看目前的結果</button>
+  <button id="stopBtn" class="btn" type="button" data-i18n="stop"></button>
 </section>
-
-<style>
-.ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;background:var(--card);padding:8px 12px;min-height:40px}
-.seg button+button{border-left:1px solid var(--line)}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}
-.sum{margin:0;font-weight:600}
-.list{display:flex;flex-direction:column;gap:12px}
-.grp{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--paper)}
-.grp header{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;font-size:14px;font-weight:600}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
-.tile{margin:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);display:flex;flex-direction:column;position:relative}
-.tile.drop{border-color:var(--drop)}
-.tile .thumb{border:0;padding:0;background:var(--line);display:block;aspect-ratio:1;position:relative}
-.tile canvas{display:block;width:100%;height:100%}
-.tile .play{position:absolute;inset:0;margin:auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:18px;padding-left:3px;pointer-events:none}
-.tile.drop canvas{opacity:.55}
-.tile figcaption{padding:6px 8px 8px;display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
-.tile .fname{overflow-wrap:anywhere}
-.tile .meta{font-variant-numeric:tabular-nums}
-.tog{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);min-height:32px;font-weight:600}
-.tog input{width:20px;height:20px;accent-color:var(--drop);flex:none}
-.tile.drop .tog{color:var(--drop)}
-.badge{position:absolute;top:6px;left:6px;background:var(--accent);color:var(--on-accent);font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px}
-.act{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);margin:0 -16px -18px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-radius:0 0 14px 14px;display:flex;flex-wrap:wrap;gap:8px;z-index:2}
-.act .btn{flex:1 1 140px}
-.act .btn.primary{flex:1 1 100%}
-</style>
 <section id="s-similar" class="panel" hidden>
   <h2 data-i18n="simTitle">相似照片</h2>
   <p class="sum" id="simSum"></p>
@@ -170,24 +279,6 @@ button{cursor:pointer}
   </div>
 </section>
 
-<style>
-.cl{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--paper)}
-.cl-faces{display:flex;gap:6px;overflow:hidden}
-.cl-faces img,.fz img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;background:var(--line)}
-.cl-name{display:flex;flex-direction:column;gap:2px}
-.cl-name label{font-size:12px;color:var(--muted)}
-.cl-name input{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;background:var(--card);width:100%;font-size:16px}
-.cl-meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--muted)}
-.chip.auto{border-color:var(--accent);color:var(--accent)}
-.fzs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
-.fz{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}
-.fz button{border:0;background:none;padding:0;border-radius:50%}
-.fz label{display:flex;align-items:center;gap:4px;min-height:28px}
-.fz input{width:18px;height:18px;accent-color:var(--accent)}
-.fz.off img{opacity:.35}
-.field{display:flex;flex-direction:column;gap:4px;font-size:14px}
-.field select{border:1px solid var(--line);border-radius:10px;padding:10px;min-height:46px;background:var(--card);max-width:100%}
-</style>
 <section id="s-people" class="panel" hidden>
   <h2 data-i18n="peopleTitle">人物分類</h2>
   <p class="sum" id="pplSum"></p>
@@ -195,7 +286,7 @@ button{cursor:pointer}
     <div class="ctrl"><span data-i18n="faceSens">分群標準</span>
       <div class="seg" id="faceSeg" role="group"><button type="button" data-v="strict" data-i18n="strict">嚴格</button><button type="button" data-v="std" data-i18n="std">標準</button><button type="button" data-v="loose" data-i18n="loose">寬鬆</button></div>
     </div>
-    <div class="field" style="margin-top:10px"><label for="multiRule" data-i18n="multiRule">一張照片有好幾位已命名的人時</label>
+    <div class="field"><label for="multiRule" data-i18n="multiRule">一張照片有好幾位已命名的人時</label>
       <select id="multiRule"><option value="group" data-i18n="mGroup">放進「合照」資料夾</option><option value="copy" data-i18n="mCopy">每個人的資料夾各放一份</option><option value="largest" data-i18n="mLargest">只放進臉最大的那個人的資料夾</option></select>
     </div>
   </div>
@@ -208,9 +299,6 @@ button{cursor:pointer}
   </div>
 </section>
 
-<style>
-.done-list{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
-</style>
 <section id="s-done" class="panel" hidden>
   <h2 data-i18n="doneTitle">完成</h2>
   <ul class="done-list" id="doneList"></ul>
@@ -222,28 +310,9 @@ button{cursor:pointer}
 
 </main>
 
-<style>
-footer{color:var(--muted);font-size:13px;text-align:center;padding-top:18px;padding-bottom:28px;display:flex;flex-direction:column;gap:2px}
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:18px 16px;width:min(92vw,460px);max-height:86vh;overflow:auto}
-dialog::backdrop{background:rgba(0,0,0,.5)}
-dialog h3{font-size:19px;margin-bottom:8px}
-#dlgBody{display:flex;flex-direction:column;gap:8px;font-size:15px}
-#dlgBody ul{margin:0;padding-left:1.2em}
-#dlgBody p{margin:0}
-.dlg-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.dlg-btns .btn{flex:1 1 120px}
-.krow{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
-#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px}
-#lightbox img{max-width:100%;max-height:calc(100% - 90px);object-fit:contain}
-#lbCap{color:#fff;font-size:13px;text-align:center;overflow-wrap:anywhere}
-#lbClose{background:#fff;color:#111;border:0}
-#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:99px;font-size:14px;z-index:30;max-width:90vw;text-align:center}
-#bkChip{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.14);padding:7px 12px;border-radius:99px;font-size:13px;z-index:15;cursor:pointer;max-width:80vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bk-input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;background:var(--paper);color:var(--ink);font-size:16px}
-#copyBox{width:100%;min-height:160px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:8px;font:13px/1.5 ui-monospace,monospace}
-</style>
 <footer class="wrap">
   <span data-i18n="privacy">照片只在這台裝置上處理，不會上傳。</span>
+  <div class="theme"><span data-i18n="themeLabel">外觀</span><div class="seg" id="themeSeg" role="group"><button type="button" data-v="light" data-i18n="thLight">淺色</button><button type="button" data-v="dark" data-i18n="thDark">深色</button><button type="button" data-v="auto" data-i18n="thAuto">跟隨系統</button></div></div>
   <span id="ver"></span>
 </footer>
 
@@ -265,7 +334,6 @@ dialog h3{font-size:19px;margin-bottom:8px}
   <button id="lbClose" class="btn" type="button" data-i18n="close">關閉</button>
 </div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<button id="bkChip" type="button" aria-live="polite" hidden></button>
 
 <script src="app.js"></script>
 </body>

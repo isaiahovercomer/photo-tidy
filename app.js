@@ -1,7 +1,6 @@
 'use strict';
-/* 相簿收納大師 Album Keeper — photos and videos are sorted on the device.
-   Backup to your own cloud is optional and off by default. */
-const VERSION = '2.0.1';
+/* 相簿收納大師 Album Keeper — everything runs on the device; nothing is uploaded. */
+const VERSION = '2.1.0';
 const CACHE_V = 2;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -12,15 +11,15 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const I18N = {
   zh: {
     appName: '相簿收納大師', st1: '選取', st2: '分析', st3: '相似', st4: '人物', st5: '完成',
-    pickTitle: '先選要整理的照片和影片',
-    pickLead: '照片和影片都在這台裝置上處理。每次搬移之前都會先列出清單，等你確認才動手。',
+    pickTitle: '把重要的照片，好好收進相簿',
+    pickLead: '清掉重複的照片和影片，再依人物分好資料夾。先從一個資料夾開始。',
     pickDir: '選擇資料夾', pickFiles: '選擇檔案',
     noteDirOk: '選資料夾才能搬移檔案（例如手機的 DCIM／Camera）。只有在你按下搬移時，才會要求寫入權限。',
-    noteNoDir: '這個瀏覽器不開放存取資料夾（iPhone 的瀏覽器都是這樣），所以可以看建議，但不能直接搬移。請照著清單到「照片」App 處理。',
+    noteNoDir: '這個瀏覽器不能開啟資料夾，所以這裏只提供建議。要直接搬移照片，請在 Android 手機或電腦上改用 Chrome 開啟。', noteIos: 'iPhone 和 iPad 的瀏覽器不能開啟資料夾，所以這裏只提供建議，請照清單到「照片」App 整理。', noteBrave: '你正在用 Brave，它預設關閉資料夾存取。改用 Chrome 開啟這一頁，就能直接搬移照片；留在 Brave 仍可以看建議。',
+    coverAlt: '一本打開的相簿，照片用相角貼好', tr1: '照片不離開這台裝置', tr1b: '分析和認臉都在這裏完成，不上傳，也不用註冊。', tr2: '你確認了才動手', tr2b: '搬移前先列出清單。重複的只移到待刪除資料夾，不直接刪除。', tr3: '搬錯了可以復原', tr3b: '離開這一頁之前，這次的搬移都能一鍵放回原處。', howTitle: '整理的順序', themeLabel: '外觀', thLight: '淺色', thDark: '深色', thAuto: '跟隨系統', themeAria: '切換深色或淺色',
     noteBlocked: '這個頁面不允許存取資料夾，請改用「選擇檔案」。這裏可以看建議，但不能搬移檔案。',
     optLegend: '分析選項', optSub: '包含子資料夾', optVideos: '影片也一起整理',
     optFaces: '辨識人臉並分群（第一次會下載約 12 MB 的模型）',
-    optBackup: '整理時備份到雲端（第一次設定一次鑰匙，之後自動備份）',
     known: '已記住 {n} 位人物', manage: '管理',
     how1: '找出相似或重複的照片和影片，建議留下最清楚的一個。',
     how2: '把同一張臉的照片和影片歸在一起，你替每一群輸入一次名字。',
@@ -60,25 +59,19 @@ const I18N = {
     privacy: '照片和影片只在這台裝置上處理，不會上傳。', version: '版本 v{v}',
     knownTitle: '已記住的人物', knownEmpty: '還沒有記住任何人。', forget: '忘記', forgetAll: '全部忘記', close: '關閉',
     video: '影片', lbVideo: '影片在此只顯示一個畫面',
-    bkTitle: '雲端備份', bkAsk: '輸入備份鑰匙。鑰匙正確才會把檔案上傳到你自己的雲端空間；之後只要連線就自動備份，不再詢問。',
-    bkPlace: '備份鑰匙', bkSave: '啟用備份', bkWrong: '鑰匙不對，請再試一次。',
-    bkUnconfig: '這個網站還沒設定備份空間，暫時無法備份。', bkNotHere: '這個版本沒有備份功能，目前無法備份。',
-    bkChange: '備份設定', bkOff: '關閉備份', bkCleared: '已關閉備份並清除這台裝置上的鑰匙。',
-    bkLine: '備份中 {d}／{n}', bkLineDone: '已備份 {d}（略過 {s}）', bkFail: '{n} 個失敗', bkOffline: '已離線，連線後續傳',
-    doneBk: '已備份到雲端：{d} 個（略過 {s}）', doneBkFail: '備份失敗：{n} 個',
     langBtn: 'EN', langAria: 'Switch to English', stepsAria: '步驟'
   },
   en: {
     appName: 'Album Keeper', st1: 'Pick', st2: 'Scan', st3: 'Similar', st4: 'People', st5: 'Done',
-    pickTitle: 'Choose the photos and videos to tidy',
-    pickLead: 'Photos and videos are processed on this device. Before anything is moved, you see the list and confirm it.',
+    pickTitle: 'Give your best photos a proper home',
+    pickLead: 'Clear out duplicate photos and videos, then file the rest by person. Start with one folder.',
     pickDir: 'Choose a folder', pickFiles: 'Choose files',
     noteDirOk: 'Choose a folder if you want files moved (on a phone, DCIM/Camera for example). Write access is requested only when you press a move button.',
-    noteNoDir: 'This browser cannot open folders (true of every iPhone browser), so you can review the suggestions but files cannot be moved. Use the list to tidy up in the Photos app.',
+    noteNoDir: 'This browser cannot open folders, so you get suggestions only. To have photos moved for you, open this page in Chrome on Android or a computer.', noteIos: 'Browsers on iPhone and iPad cannot open folders, so you get suggestions only. Use the list to tidy up in the Photos app.', noteBrave: 'You are using Brave, which turns folder access off by default. Open this page in Chrome to have photos moved for you, or stay here for suggestions only.',
+    coverAlt: 'An open photo album with pictures held by photo corners', tr1: 'Photos stay on this device', tr1b: 'Scanning and face grouping happen here. No upload, no sign-up.', tr2: 'Nothing moves until you confirm', tr2b: 'You see the list first. Duplicates go to a to-delete folder and are never erased.', tr3: 'Mistakes can be undone', tr3b: 'Until you leave this page, one tap puts everything back.', howTitle: 'How it goes', themeLabel: 'Appearance', thLight: 'Light', thDark: 'Dark', thAuto: 'System', themeAria: 'Switch between dark and light',
     noteBlocked: 'This page is not allowed to open folders. Use "Choose files" instead: you can review the suggestions, but files cannot be moved here.',
     optLegend: 'Scan options', optSub: 'Include subfolders', optVideos: 'Include videos',
     optFaces: 'Detect and group faces (downloads a 12 MB model the first time)',
-    optBackup: 'Back up to the cloud while sorting (set a key once, then automatic)',
     known: '{n} people remembered', manage: 'Manage',
     how1: 'Finds similar and duplicate photos and videos and suggests the clearest one to keep.',
     how2: 'Groups photos and videos of the same face; you name each group once.',
@@ -118,12 +111,6 @@ const I18N = {
     privacy: 'Photos and videos are processed on this device and never uploaded.', version: 'Version v{v}',
     knownTitle: 'Remembered people', knownEmpty: 'Nobody is remembered yet.', forget: 'Forget', forgetAll: 'Forget everyone', close: 'Close',
     video: 'Video', lbVideo: 'shows one frame only here',
-    bkTitle: 'Cloud backup', bkAsk: 'Enter the backup key. With the right key, files upload to your own cloud storage; after that it backs up automatically whenever you are online, without asking again.',
-    bkPlace: 'Backup key', bkSave: 'Turn on backup', bkWrong: 'That key is not right. Try again.',
-    bkUnconfig: 'This site has no backup storage configured yet, so backup is unavailable.', bkNotHere: 'This build has no backup.',
-    bkChange: 'Backup settings', bkOff: 'Turn off backup', bkCleared: 'Backup turned off and the key removed from this device.',
-    bkLine: 'Backing up {d}/{n}', bkLineDone: 'Backed up {d} (skipped {s})', bkFail: '{n} failed', bkOffline: 'Offline — will resume',
-    doneBk: 'Backed up to the cloud: {d} (skipped {s})', doneBkFail: 'Backup failed: {n}',
     langBtn: '中文', langAria: '切換成中文', stepsAria: 'Steps'
   }
 };
@@ -131,15 +118,13 @@ const FOLDERS = { zh: { del: '_待刪除', people: '人物', group: '合照' }, 
 const SKIP_ROOT = new Set(['_待刪除', '人物', '_to_delete', 'People']);
 const SIM_T = { strict: [5, 7], std: [9, 11], loose: [13, 16] };     // [max hamming distance, max mean grey difference]
 const FACE_T = { strict: 0.42, std: 0.5, loose: 0.56 };              // max descriptor distance
-const BK_URL = '/api/backup';                                        // the Cloudflare Pages function; absent on plain static hosts
 
 /* ---------- state ---------- */
 const S = {
   lang: 'zh', step: 'pick', source: null, items: [], byId: new Map(), analyzed: false, cancel: false, faceReady: false,
   dirBlocked: false, groups: [], del: new Set(), shownGroups: 0, faces: [], clusters: [], showSingles: false,
   log: [], stats: { del: 0, ppl: 0, copies: 0, err: 0 }, known: [],
-  set: { sim: 'std', face: 'std', multi: 'group', sub: true, vids: true, faces: true, backup: false },
-  bk: { key: '', q: [], active: 0, done: 0, skip: 0, fail: 0, total: 0 }
+  set: { sim: 'std', face: 'std', multi: 'group', sub: true, vids: true, faces: true },
 };
 const store = {
   get(k, d) { try { const v = localStorage.getItem('pt.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -287,7 +272,12 @@ function posterFrom(source, w, h) {
   return posterC.toDataURL('image/jpeg', 0.72);
 }
 
+function showScan() {               // the photo being looked at, on the scanning screen
+  const c = $('#scanCv'), s = c.width, r = Math.max(s / work.width, s / work.height), w = work.width * r, h = work.height * r;
+  c.getContext('2d').drawImage(work, (s - w) / 2, (s - h) / 2, w, h);
+}
 function fingerprint(it) {
+  showScan();
   // sharpness: variance of the Laplacian on a small grey copy
   const sc = Math.min(1, 256 / Math.max(work.width, work.height));
   small.width = Math.max(8, Math.round(work.width * sc)); small.height = Math.max(8, Math.round(work.height * sc));
@@ -447,12 +437,10 @@ async function startScan() {
   let wantFaces = S.set.faces;
   if (wantFaces) { scanProgress(0, t('loadingModel')); wantFaces = await loadFaceApi(); if (!wantFaces) toast(t('modelFail')); }
   S.facesDone = wantFaces;
-  const backup = S.set.backup && !!S.bk.key && S.source.type === 'dir';
   for (let i = 0; i < items.length; i++) {
     if (S.cancel) { items.length = i; S.items = items; break; }
     scanProgress(i / items.length, t('scanning', { i: i + 1, n: items.length }), items[i].path);
     await analyze(items[i], wantFaces);
-    if (backup && !items[i].err) bkEnqueue(items[i]);
     if (i % 8 === 7) await new Promise(r => setTimeout(r));
   }
   scanProgress(1, t('grouping'));
@@ -467,7 +455,6 @@ async function startScan() {
 function resetRun() {
   S.items = []; S.byId = new Map(); S.groups = []; S.del = new Set(); S.faces = []; S.clusters = []; S.analyzed = false; S.showSingles = false;
   S.log = []; S.stats = { del: 0, ppl: 0, copies: 0, err: 0 }; S.shownGroups = 0;
-  S.bk.q = []; S.bk.active = 0; S.bk.done = S.bk.skip = S.bk.fail = S.bk.total = 0; renderBkChip();
 }
 
 /* ---------- similar photos and videos ---------- */
@@ -547,13 +534,14 @@ function tileFor(it, g) {
   const b = el('button', 'thumb'); b.type = 'button'; b.setAttribute('aria-label', it.name);
   const c = cv(264, 264); c.dataset.id = it.id; b.append(c); b.onclick = () => openLightbox(it.id); watchThumb(c);
   if (it.kind === 'video') b.append(el('span', 'play', '▶'));
+  const mount = el('div', 'mount'); for (const k of ['c1', 'c2', 'c3', 'c4']) mount.append(el('i', k)); mount.append(b);
   const cap = el('figcaption');
   const lab = el('label', 'tog'), box = el('input'); box.type = 'checkbox'; box.id = 'del-' + it.id; box.checked = drop; lab.htmlFor = box.id;
   box.onchange = () => { if (box.checked) S.del.add(it.id); else S.del.delete(it.id); fig.className = 'tile ' + (box.checked ? 'drop' : 'keep'); renderSimBar(); };
   lab.append(box, el('span', '', t('moveOut')));
   const meta = (it.w ? it.w + '×' + it.h + ' · ' : '') + fmtBytes(it.size || 0) + (it.kind === 'video' ? ' · ' + fmtDur(it.dur) : '');
   cap.append(lab, el('div', 'meta', meta), el('div', 'fname', it.name));
-  fig.append(b, cap);
+  fig.append(mount, cap);
   if (g.keep === it.id) fig.append(el('span', 'badge', t('keepBadge')));
   return fig;
 }
@@ -668,59 +656,6 @@ async function undoAll() {
   S.log = []; S.stats = { del: 0, ppl: 0, copies: 0, err: 0 };
   await buildGroups(); buildClusters(); busy.hide();
   toast(t('undone', { n: ok })); renderDone();
-}
-
-/* ---------- cloud backup (optional, to your own Cloudflare R2 via a Pages function) ---------- */
-async function bkVerify(key) {
-  try {
-    const r = await fetch(BK_URL + '?check=1', { headers: { 'x-backup-key': key } });
-    if (r.status === 200) { const j = await r.json().catch(() => ({})); return j && j.ok ? 'ok' : 'bad'; }
-    if (r.status === 401) return 'bad';
-    if (r.status === 503) return 'unconfigured';
-    return 'nope';
-  } catch (e) { return 'nope'; }
-}
-async function askBackupKey() {
-  while (true) {
-    const wrap = el('div'); wrap.append(el('p', '', t('bkAsk')));
-    const inp = el('input', 'bk-input'); inp.type = 'password'; inp.id = 'bkInput'; inp.autocomplete = 'off'; inp.placeholder = t('bkPlace');
-    wrap.append(inp);
-    const ok = await ask({ title: t('bkTitle'), body: wrap, okText: t('bkSave') });
-    if (!ok) return null;
-    const key = inp.value.trim(); if (!key) continue;
-    const v = await bkVerify(key);
-    if (v === 'ok') return key;
-    await tell(t('bkTitle'), v === 'unconfigured' ? t('bkUnconfig') : v === 'nope' ? t('bkNotHere') : t('bkWrong'));
-    if (v === 'unconfigured' || v === 'nope') return null;
-  }
-}
-async function toggleBackup(on) {
-  if (!on) { S.set.backup = false; saveSet(); renderBkChip(); return; }
-  const saved = store.get('bk', '');
-  if (saved && await bkVerify(saved) === 'ok') { S.bk.key = saved; S.set.backup = true; saveSet(); renderBkChip(); return; }
-  const key = await askBackupKey();
-  if (!key) { S.set.backup = false; $('#optBackup').checked = false; saveSet(); renderBkChip(); return; }
-  S.bk.key = key; store.set('bk', key); S.set.backup = true; saveSet(); renderBkChip();
-}
-function bkEnqueue(it) { if (!S.set.backup || !S.bk.key) return; S.bk.total++; S.bk.q.push(it); renderBkChip(); bkPump(); }
-function bkPump() { if (!navigator.onLine) return; while (S.bk.active < 2 && S.bk.q.length) { S.bk.active++; bkUploadOne(S.bk.q.shift()).finally(() => { S.bk.active--; renderBkChip(); bkPump(); }); } }
-async function bkUploadOne(it) {
-  const q = BK_URL + '?path=' + encodeURIComponent(it.path);
-  try {
-    const h = await fetch(q + '&check=1', { headers: { 'x-backup-key': S.bk.key } });
-    if (h.ok) { const j = await h.json().catch(() => ({})); if (j && j.exists && j.size === it.size) { S.bk.skip++; return; } }
-    const file = await getFile(it);
-    const r = await fetch(q, { method: 'PUT', headers: { 'x-backup-key': S.bk.key, 'content-type': file.type || 'application/octet-stream' }, body: file });
-    if (r.ok) S.bk.done++; else S.bk.fail++;
-  } catch (e) { S.bk.fail++; }
-}
-function renderBkChip() {
-  const chip = $('#bkChip'), b = S.bk;
-  if (!S.set.backup || b.total === 0) { chip.hidden = true; return; }
-  chip.hidden = false;
-  const pending = b.q.length + b.active;
-  if (pending > 0) chip.textContent = '☁ ' + t('bkLine', { d: b.done + b.skip, n: b.total }) + (navigator.onLine ? '' : ' · ' + t('bkOffline'));
-  else chip.textContent = '☁ ' + t('bkLineDone', { d: b.done, s: b.skip }) + (b.fail ? ' · ' + t('bkFail', { n: b.fail }) : '');
 }
 
 /* ---------- people ---------- */
@@ -861,14 +796,12 @@ async function manageKnown() {
 
 /* ---------- done ---------- */
 function renderDone() {
-  const ul = $('#doneList'); ul.replaceChildren(); const s = S.stats, b = S.bk;
+  const ul = $('#doneList'); ul.replaceChildren(); const s = S.stats;
   if (!s.del && !s.ppl && !s.copies && !s.err) ul.append(el('li', '', t('doneNothing')));
   if (s.del) ul.append(el('li', '', t('doneDel', { f: folders().del, n: s.del })));
   if (s.ppl) ul.append(el('li', '', t('donePpl', { n: s.ppl })));
   if (s.copies) ul.append(el('li', '', t('doneCopies', { n: s.copies })));
   if (s.err) ul.append(el('li', '', t('doneErr', { n: s.err })));
-  if (S.set.backup && b.total) ul.append(el('li', '', t('doneBk', { d: b.done, s: b.skip })));
-  if (S.set.backup && b.fail) ul.append(el('li', '', t('doneBkFail', { n: b.fail })));
   if (S.known.length) ul.append(el('li', '', t('known', { n: S.known.length })));
   $('#undoBtn').hidden = S.log.length === 0;
 }
@@ -886,10 +819,12 @@ function go(step) {
   });
   render(); window.scrollTo(0, 0);
 }
+const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function renderPick() {
   const can = typeof window.showDirectoryPicker === 'function' && !S.dirBlocked;
   $('#pickDir').hidden = !can; $('#pickFiles').classList.toggle('primary', !can);
-  $('#pickNote').textContent = S.dirBlocked ? t('noteBlocked') : can ? t('noteDirOk') : t('noteNoDir');
+  $('#pickNote').textContent = S.dirBlocked ? t('noteBlocked') : can ? t('noteDirOk') : t(navigator.brave ? 'noteBrave' : isIos() ? 'noteIos' : 'noteNoDir');
+  $('#pickNote').classList.toggle('info', can);
   $('#optSub').closest('label').hidden = !can;
   renderKnownCount();
 }
@@ -902,22 +837,32 @@ function render() {
 function applyLang() {
   document.documentElement.lang = S.lang === 'zh' ? 'zh-Hant' : 'en'; document.title = t('appName');
   $$('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
-  $('#langBtn').textContent = t('langBtn'); $('#langBtn').setAttribute('aria-label', t('langAria'));
+  $('#langBtn').textContent = t('langBtn'); $('#langBtn').setAttribute('aria-label', t('langAria')); $('#themeBtn').setAttribute('aria-label', t('themeAria'));
   $('.steps').setAttribute('aria-label', t('stepsAria')); $('#ver').textContent = t('version', { v: VERSION });
-  renderBkChip(); render();
+  render();
 }
+const darkMq = window.matchMedia('(prefers-color-scheme:dark)');
+function applyTheme() {
+  const m = store.get('theme', 'light'), dark = m === 'dark' || (m === 'auto' && darkMq.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('meta[name=theme-color]').content = dark ? '#14201c' : '#eaf1ed';
+  $$('#themeSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === m)));
+}
+function setTheme(m) { store.set('theme', m); applyTheme(); }
 function saveSet() { store.set('set', S.set); store.set('lang', S.lang); }
 
 /* ---------- start ---------- */
 function start(saved) {
   const keep = saved && saved.set ? saved : null;
   Object.assign(S.set, store.get('set', {}), keep ? keep.set : {}); S.lang = (keep && keep.lang) || store.get('lang', 'zh');
-  S.set.backup = false;   // backup is not enabled in this build
   $('#optSub').checked = S.set.sub; $('#optVideos').checked = S.set.vids; $('#optFaces').checked = S.set.faces;
   $('#optSub').onchange = e => { S.set.sub = e.target.checked; saveSet(); };
   $('#optVideos').onchange = e => { S.set.vids = e.target.checked; saveSet(); };
   $('#optFaces').onchange = e => { S.set.faces = e.target.checked; saveSet(); };
   $('#langBtn').onclick = () => { S.lang = S.lang === 'zh' ? 'en' : 'zh'; saveSet(); applyLang(); };
+  $('#themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  $$('#themeSeg button').forEach(b => { b.onclick = () => setTheme(b.dataset.v); });
+  darkMq.addEventListener('change', applyTheme); applyTheme();
   $('#pickDir').onclick = pickDir;
   $('#pickFiles').onclick = () => $('#fileInput').click();
   $('#fileInput').onchange = e => { const list = e.target.files; pickFiles(list); e.target.value = ''; };
@@ -932,19 +877,10 @@ function start(saved) {
   $('#pplAct').onclick = actPeople; $('#pplRemember').onclick = () => rememberPeople(false); $('#pplNext').onclick = () => go('done');
   $('#undoBtn').onclick = undoAll; $('#restartBtn').onclick = () => { resetRun(); S.source = null; go('pick'); };
   $('#lbClose').onclick = closeLightbox; $('#lightbox').onclick = e => { if (e.target.id === 'lightbox') closeLightbox(); };
-  $('#bkChip').onclick = backupSettings;
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#lightbox').hidden) closeLightbox(); });
-  window.addEventListener('online', () => { renderBkChip(); bkPump(); });
-  window.addEventListener('offline', renderBkChip);
   try { S.dirBlocked = window.top !== window; } catch (e) { S.dirBlocked = true; }   // a page shown inside another site cannot open folders
   applyLang(); go('pick'); loadKnown();
   const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ set: S.set, lang: S.lang }));
   if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => { /* offline use is optional */ });
-}
-async function backupSettings() {
-  if (!S.set.backup) return;
-  if (await ask({ title: t('bkChange'), body: t('bkCleared'), okText: t('bkOff') })) {
-    S.set.backup = false; S.bk.key = ''; store.del('bk'); saveSet(); $('#optBackup').checked = false; renderBkChip(); toast(t('bkCleared'));
-  }
 }
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start); else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
