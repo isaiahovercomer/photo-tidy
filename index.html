@@ -191,6 +191,7 @@ dialog h3{font-size:22px;margin-bottom:10px}
 
 .cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.cat-card{min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:6px;color:var(--ink);text-align:left;overflow:hidden}.cat-card canvas{display:block;width:100%;aspect-ratio:1;border-radius:10px;object-fit:cover}.cat-card span{display:block;overflow-wrap:anywhere}.new-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.new-controls label{display:flex;flex-direction:column;min-width:0}.new-controls input,.new-controls select{max-width:100%}.query-drop{border:2px dashed var(--line);border-radius:14px;padding:16px}.query-preview{max-width:160px;max-height:160px;object-fit:contain}.query-faces img{width:64px;height:64px;object-fit:cover}.query-faces button[aria-pressed=true]{outline:3px solid var(--cloth)}.steps{grid-template-columns:repeat(7,minmax(0,1fr))}.steps button{min-width:0;overflow-wrap:anywhere}.top{flex-wrap:wrap}.seg{max-width:100%;flex-wrap:wrap}.tools{flex-wrap:wrap}@media(max-width:600px){.steps{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px}.steps button::before{display:none}}@media(min-width:700px){.cat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .cloud-account{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}.cloud-account img{border-radius:50%}.cloud-account span,.cloud-session{overflow-wrap:anywhere}.cloud-session{border-bottom:1px solid var(--line);padding:8px 0}.cloud-account button{max-width:100%}
+#termsDialog{width:min(760px,94vw);max-height:90vh;overflow:auto}#termsDialog li{margin:.8em 0;line-height:1.65}.steps{flex-wrap:wrap} .steps button{min-width:0} .cloud-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.cloud-grid img{width:100%;aspect-ratio:1;object-fit:cover} dialog{max-width:94vw;max-height:90vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -206,14 +207,14 @@ dialog h3{font-size:22px;margin-bottom:10px}
     <div class="seg" id="langSeg" role="group" aria-label="Language"><button type="button" data-lang="zh">繁中</button><button type="button" data-lang="zh-Hans">簡中</button><button type="button" data-lang="en">EN</button></div>
   </div>
 </header>
-<div class="wrap"><button class="btn exportCsv" type="button">匯出原路徑 → 新路徑對照表（CSV）</button> <button class="btn exportMd" type="button">匯出整理統計報告（Markdown）</button></div>
+<div class="wrap" id="topExportBar" hidden><button class="btn exportCsv" type="button">匯出原路徑 → 新路徑對照表（CSV）</button> <button class="btn exportMd" type="button">匯出整理統計報告（Markdown）</button></div>
 <nav class="wrap steps" aria-label="步驟">
   <button type="button" data-step="pick" class="on"><b>1</b><span data-i18n="st1">選取</span></button>
   <button type="button" data-step="scan" disabled><b>2</b><span data-i18n="st2">分析</span></button>
   <button type="button" data-step="similar" disabled><b>3</b><span data-i18n="st3">相似</span></button>
   <button type="button" data-step="people" disabled><b>4</b><span data-i18n="st4">人物</span></button>
-  <button type="button" data-step="categories" disabled><span>智慧分類</span></button>
-  <button type="button" data-step="search" disabled><span>以圖搜相簿</span></button>
+  <button type="button" data-step="categories" disabled><b>類</b><span>智慧分類</span></button>
+  <button type="button" data-step="search" disabled><b>搜</b><span>以圖搜相簿</span></button>
   <button type="button" data-step="done" disabled><b>5</b><span data-i18n="st5">完成</span></button>
 </nav>
 <main class="wrap">
@@ -251,7 +252,7 @@ dialog h3{font-size:22px;margin-bottom:10px}
     <button id="lastDir" class="btn primary" type="button" hidden></button>
     <p id="cacheInfo" class="note"></p><button id="clearCache" class="btn" type="button">清除分析快取</button>
     <ul class="trust">
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9.5 12l2 2 3.5-4"/></svg><div><b data-i18n="tr1">照片不離開這台裝置</b><span data-i18n="tr1b"></span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9.5 12l2 2 3.5-4"/></svg><div><b data-i18n="tr1">未登入純本機處理</b><span data-i18n="tr1b"></span></div></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6l1.5 1.500L8 5M4 12l1.5 1.500L8 11M4 18l1.5 1.500L8 17M12 6.500h8M12 12.500h8M12 18.500h8"/></svg><div><b data-i18n="tr2">你確認了才動手</b><span data-i18n="tr2b"></span></div></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-4"/></svg><div><b data-i18n="tr3">搬錯了可以復原</b><span data-i18n="tr3b"></span></div></li>
     </ul>
@@ -282,7 +283,7 @@ dialog h3{font-size:22px;margin-bottom:10px}
 </section>
 <section id="s-similar" class="panel" hidden>
   <h2 data-i18n="simTitle">相似照片</h2>
-  <p class="sum" id="simSum"></p>
+  <p class="sum" id="simSum"></p><button id="scoreGroups" class="btn" type="button">合照人臉評分</button>
   <p class="note" id="simBad" hidden></p>
   <div class="field"><label for="simSearch">搜尋檔名或子資料夾</label><input id="simSearch" type="search" autocomplete="off"></div>
   <div class="ctrl"><span data-i18n="sens">比對標準</span>
@@ -348,12 +349,15 @@ dialog h3{font-size:22px;margin-bottom:10px}
 
 </main>
 
+<span id="r2SyncStatus" role="status" aria-live="polite"></span>
 <footer class="wrap">
-  <span data-i18n="privacy">照片在這台裝置上處理；可選擇備份到 Google Drive。</span>
+  <button id="termsLink" class="link" type="button">使用條款與隱私權聲明</button>
+  <span data-i18n="privacy">未登入時在本機處理；登入後可選擇同步雲端預覽或備份至 Google Drive。</span>
   <div class="theme"><span data-i18n="themeLabel">外觀</span><div class="seg" id="themeSeg" role="group"><button type="button" data-v="light" data-i18n="thLight">淺色</button><button type="button" data-v="dark" data-i18n="thDark">深色</button><button type="button" data-v="auto" data-i18n="thAuto">跟隨系統</button></div></div>
   <span id="ver"></span>
 </footer>
 
+<dialog id="termsDialog"><h3>使用條款與隱私權聲明（v1.0）</h3><ol><li>服務性質與適用對象：本網站為相簿整理與檢索輔助工具，僅供授權使用者或內部成員個人與團隊相簿管理之用。</li><li>本機優先處理：未登入狀態下，照片與影片的相似比對、人臉分群、智慧分類、以圖搜相簿與修圖皆於你的裝置瀏覽器本機運算，原檔不會離開裝置。</li><li>帳號登入與基本資料：使用 Google 或 LINE 登入時，本系統僅取得並保存你的登入識別碼、顯示名稱、頭像網址及 Email（若有提供），用於辨識身分與綁定整理紀錄。</li><li>操作紀錄雲端保存：登入後，你執行的檔案搬移、歸類、還原等路徑與時間點紀錄會同步保存於後端資料庫（Cloudflare D1），以便跨次查詢時間軸與回溯檔案分佈。</li><li>紀錄保存上限與自動清理：系統預設為每位使用者保留最近 50 次操作紀錄（或 90 天內），超出上限之舊紀錄將自動清理，請勿將本紀錄視為永久檔案清冊。</li><li>雲端預覽備份同步：登入並啟用同步時，系統會將整理後的影像預覽副本保存於雲端備份空間，供資料檢索與回溯使用，使用者可隨時於設定中關閉。</li><li>個人 Google Drive 備份：選擇備份至 Google Drive 時，照片係直接由你的裝置上傳至「你自己的 Google Drive」指定資料夾（最小權限 drive.file），本網站伺服器不經手亦不留存原檔。</li><li>系統管理與維護權限：系統管理代理得於維護系統運作與協助整理需要時，檢視帳號清單、操作紀錄與雲端同步預覽內容，未經授權不會對外公開或轉售。</li><li>人臉特徵與基準照責任：人臉辨識（InsightFace）與「記住的人物」特徵向量僅存於你的裝置本機（IndexedDB）；匯入他人基準照或進行人臉分類時，使用者應確保已取得當事人合理授權或屬合法私人整理範圍。</li><li>非破壞性搬移與 _待刪除 資料夾：系統整理時僅將檔案移至 _待刪除、人物、分類等資料夾，不會自動永久刪除你的原始檔案；實際刪除仍由使用者自行確認執行。</li><li>修圖與 AI 處理保留原檔：使用構圖拉正、調色、超解析度、去背摳圖或路人消除等功能時，均另存新檔而不覆蓋原圖；AI 判讀與生成結果僅供參考，不保證百分之百準確。</li><li>復原功能限制：時間軸還原仰賴資料夾內檔案尚未被外部程式改名、刪除或移位；若檔案已在系統外變動，部分項目可能無法自動復原。</li><li>重要檔案自行備份義務：執行大量檔案搬移前，建議先自行備份重要影音；因裝置斷電、磁碟異常、瀏覽器權限中斷或人為誤刪所致之檔案遺失，本網站不負賠償責任。</li><li>合法內容與著作權聲明：使用者保證所整理與同步之影像均具合法使用權利，不得利用本服務儲存、散布違法、侵權、侵害他人隱私或不當內容。</li><li>禁止濫用與未授權存取：禁止對本服務進行惡意爬蟲、逆向攻擊、冒用他人帳號或繞過權限控管；違反者系統管理代理得暫停或終止其帳號使用權。</li><li>本機儲存與 Cookie 使用：本網站使用 Cookie 維持登入工作階段，並使用瀏覽器 localStorage 與 IndexedDB 儲存設定、離線模型與分析快取，使用者可隨時於介面一鍵清除。</li><li>第三方登入與服務依賴：Google 登入、LINE 登入、Google Drive 與 Cloudflare 基礎設施受各第三方服務條款與可用性限制，若第三方服務異常，本地離線整理功能仍可獨立運作。</li><li>資料查詢與刪除權利：使用者可隨時停止使用、登出帳號，或向系統管理代理申請刪除其後端帳號紀錄與對應之雲端預覽備份；本機快取則可於網站設定自行清除。</li><li>服務變更與免責：本網站按「現況」提供，系統管理代理得視需要調整、暫停或更新功能與保存期限，並於重要變更時更新本聲明版本。</li><li>條款生效與準據法：勾選同意並登入即表示你已詳閱並接受上述全部條款；本聲明依中華民國（台灣）法律解釋與適用，如有疑問請洽系統管理代理。</li></ol><div id="termsActions"></div><button type="button" class="btn" id="termsClose">關閉</button></dialog>
 <dialog id="collectionsDlg"><h3>主題收藏夾</h3><div class="new-controls"><input id="collectionName" placeholder="收藏夾名稱" aria-label="收藏夾名稱"><button id="collectionCreate" class="btn" type="button">建立</button><button id="collectionClose" class="btn" type="button">關閉</button></div><div id="collectionsList"></div></dialog>
 <dialog id="dlg" aria-labelledby="dlgTitle">
   <h3 id="dlgTitle"></h3>
@@ -369,7 +373,7 @@ dialog h3{font-size:22px;margin-bottom:10px}
 </dialog>
 <div id="lightbox" hidden>
   <div id="lbMedia"><img id="lbCompare" alt="建議保留" hidden><img id="lbImg" alt=""><video id="lbVideo" controls playsinline hidden></video></div>
-  <div><button id="lbPrev" class="btn" type="button">上一張</button> <button id="lbNext" class="btn" type="button">下一張</button> <button id="lbCompareBtn" class="btn" type="button">並排比較</button></div>
+  <div><button id="lbPrev" class="btn" type="button">上一張</button> <button id="lbNext" class="btn" type="button">下一張</button> <button id="lbStudio" class="btn" type="button">AI 修圖／一鍵優化</button> <button id="lbCompareBtn" class="btn" type="button">並排比較</button></div>
   <div id="lbCap"></div>
   <button id="lbClose" class="btn" type="button" data-i18n="close">關閉</button>
 </div>
@@ -379,6 +383,7 @@ dialog h3{font-size:22px;margin-bottom:10px}
 <script src="smart-categories.js"></script>
 <script src="lenso-search.js"></script>
 <script src="cloud.js"></script>
+<script src="photo-studio.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
