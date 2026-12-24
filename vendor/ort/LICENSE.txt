@@ -1,0 +1,1 @@
+MIT License — ONNX Runtime Web (Microsoft Corporation)

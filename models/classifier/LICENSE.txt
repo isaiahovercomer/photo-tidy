@@ -1,0 +1,2 @@
+MobileNetV2 (mobilenetv2-12.onnx) — ONNX Model Zoo (Apache License 2.0)
+Source: https://github.com/onnx/models (validated/vision/classification/mobilenet/model/mobilenetv2-12.onnx)

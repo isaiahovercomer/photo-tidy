@@ -1,0 +1,9 @@
+name = "album-keeper"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "album-keeper-db"
+database_id = "db571fd3-471f-404f-95b5-2e4304d31aaf"
+migrations_dir = "migrations"

@@ -1,0 +1,14 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const context = { window: {} };
+vm.createContext(context);
+for (const file of ['smart-categories.js', 'lenso-search.js']) vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
+const smart = context.window.AlbumSmartCategories;
+const search = context.window.AlbumLensoSearch;
+assert.equal(Object.keys(smart.labels).length, 20);
+assert.equal(search.hamming(0, 0, 0xffffffff, 0xffffffff), 64);
+assert.equal(search.cosine([1, 0], [1, 0]), 1);
+assert.ok(Math.abs(search.distance({lat: 0, lng: 0}, {lat: 0, lng: 1}) - 111195) < 100);
+assert.equal(smart.sceneVector(Array(8).fill(1), Array(24).fill(1)).length, 32);
+console.log('Phase B2 helpers passed');
