@@ -1,0 +1,3 @@
+ALTER TABLE users ADD COLUMN terms_version TEXT;
+ALTER TABLE users ADD COLUMN terms_accepted_at INTEGER;
+ALTER TABLE users ADD COLUMN r2_sync_enabled INTEGER NOT NULL DEFAULT 1;

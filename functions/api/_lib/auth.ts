@@ -1,5 +1,6 @@
 export interface Env {
   DB?: D1Database;
+  BACKUP_BUCKET?: R2Bucket;
   SESSION_SECRET?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
@@ -79,4 +80,17 @@ export async function upsertUser(env: Env, session: Session, sub: string): Promi
   await env.DB.prepare(`INSERT INTO users (id, provider, provider_user_id, email, display_name, avatar_url, created_at, last_active_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(provider, provider_user_id) DO UPDATE SET email = excluded.email, display_name = excluded.display_name, avatar_url = excluded.avatar_url, last_active_at = excluded.last_active_at`)
     .bind(session.uid, session.provider, sub, session.email, session.displayName, session.avatarUrl, now, now).run();
+}
+
+export const CURRENT_TERMS_VERSION = 'v1.0';
+export async function getUserAccountState(env: Env, uid: string): Promise<{ termsVersion: string | null; termsAcceptedAt: number | null; r2SyncEnabled: boolean }> {
+  const defaults = { termsVersion: null, termsAcceptedAt: null, r2SyncEnabled: true };
+  if (!env.DB) return defaults;
+  try {
+    const row = await env.DB.prepare('SELECT terms_version, terms_accepted_at, r2_sync_enabled FROM users WHERE id = ?').bind(uid).first<{ terms_version: string | null; terms_accepted_at: number | null; r2_sync_enabled: number | null }>();
+    return { termsVersion: row?.terms_version ?? null, termsAcceptedAt: row?.terms_accepted_at ?? null, r2SyncEnabled: row?.r2_sync_enabled == null ? true : Boolean(row.r2_sync_enabled) };
+  } catch (error) {
+    if (/no such column/i.test(String(error))) return defaults;
+    throw error;
+  }
 }

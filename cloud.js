@@ -1,7 +1,8 @@
 'use strict';
 /* History metadata and explicitly requested Drive backups. */
 (() => {
-  let user = null, config = {};
+  let user = null, config = {}, language = 'zh';
+  const proxyLabel = () => language === 'zh-CN' ? '系统管理代理' : language === 'en' ? 'System Admin Proxy' : '系統管理代理';
   const node = (tag, text) => { const n = document.createElement(tag); if (text != null) n.textContent = text; return n; };
   const button = (text, action) => { const b = node('button', text); b.type = 'button'; b.className = 'btn'; b.onclick = action; return b; };
   const api = async (url, options) => { const response = await fetch(url, { credentials: 'same-origin', ...options }); if (!response.ok) throw new Error('HTTP ' + response.status); return response.json(); };
@@ -24,13 +25,14 @@
   }
   function renderAccount() {
     const bar = document.getElementById('cloudAccount'); bar.replaceChildren();
-    if (!user) { document.getElementById('driveDone').hidden = true; bar.append(button('登入', () => auth.d.showModal())); return; }
+    if (!user) { document.getElementById('driveDone').hidden = true; bar.append(button('登入', () => showTerms('login'))); return; }
     if (user.avatarUrl) {
       try { const url = new URL(user.avatarUrl); if (url.protocol === 'https:') { const avatar = node('img'); avatar.src = url.href; avatar.alt = ''; avatar.width = 28; avatar.height = 28; avatar.referrerPolicy = 'no-referrer'; bar.append(avatar); } } catch (_) { /* Ignore invalid provider URL. */ }
     }
     bar.append(node('span', user.displayName || ''), button('整理紀錄', showHistory), button('備份到我的 Google Drive', showDrive));
     const done = document.getElementById('driveDone'); done.hidden = false; done.onclick = showDrive;
-    if (user.isOwner === true) bar.append(button('站長後台', showAdmin));
+    const syncLabel=node('label'), sync=node('input'); sync.type='checkbox'; sync.checked=user.r2SyncEnabled===true; sync.onchange=async()=>{sync.disabled=true;try{await postJson('/api/auth/preferences','PATCH',{r2SyncEnabled:sync.checked});user.r2SyncEnabled=sync.checked;}catch(_){sync.checked=!sync.checked;alert('無法更新同步設定。');}finally{sync.disabled=false;}}; syncLabel.append(sync,document.createTextNode('雲端預覽同步')); bar.append(syncLabel,button('雲端預覽',showBackup));
+    if (user.isOwner === true) bar.append(button(proxyLabel(), showAdmin));
     bar.append(button('登出', async () => { try { await api('/api/auth/logout', { method: 'POST' }); user = null; renderAccount(); } catch (_) { alert('登出失敗，請稍後再試。'); } }));
   }
   async function showHistory() {
@@ -121,36 +123,83 @@
     });
     driveDlg.content.replaceChildren(select, destination, start, cancel, progress, status);
   }
+  const terms = document.getElementById('termsDialog'), termsActions = document.getElementById('termsActions');
+  document.getElementById('termsClose').onclick = () => terms.close();
+  document.getElementById('termsLink').onclick = () => showTerms('read');
+  const postJson = (url, method, body) => api(url, {method, headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  async function acceptTerms() { await postJson('/api/auth/consent','POST',{version:'v1.0'}); user.termsVersion='v1.0'; sessionStorage.removeItem('ak_pending_terms_version'); renderAccount(); }
+  function showTerms(mode) {
+    termsActions.replaceChildren();
+    if (mode === 'login') {
+      const label=node('label'), check=node('input'); check.type='checkbox'; label.append(check,document.createTextNode('我已詳閱並同意以上 20 點使用條款與隱私權聲明')); termsActions.append(label);
+      for (const provider of ['google','line']) { const b=button('使用 '+(provider==='google'?'Google':'LINE')+' 登入',()=>{ sessionStorage.setItem('ak_pending_terms_version','v1.0'); location.href='/api/auth/'+provider+'/start'; }); b.disabled=true; check.addEventListener('change',()=>{b.disabled=!check.checked || !config[provider];}); termsActions.append(b); }
+    } else if (mode === 'consent') {
+      const b=button('同意並繼續',async()=>{b.disabled=true;try{await acceptTerms();terms.close();}catch(_){alert('無法儲存同意紀錄，請稍後再試。');}finally{b.disabled=false;}}); termsActions.append(b);
+    }
+    if (!terms.open) terms.showModal();
+  }
+  const backupDlg=dialog('backupDlg','雲端預覽'), previewDlg=dialog('backupPreviewDlg','預覽');
+  function preview(key, isAdmin) { const img=node('img'); img.style.maxWidth='100%'; img.src=(isAdmin?'/api/admin/r2-file?key=':'/api/backup/file?key=')+encodeURIComponent(key); img.alt='雲端預覽'; previewDlg.content.replaceChildren(img); previewDlg.d.showModal(); }
+  async function browseBackup(container, isAdmin, userId='', prefix='') {
+    container.replaceChildren(node('p','載入中…'));
+    try {
+      const query=new URLSearchParams(); if(userId)query.set('userId',userId); if(prefix)query.set('prefix',prefix);
+      const data=await api((isAdmin?'/api/admin/r2-browse':'/api/backup/list')+'?'+query);
+      container.replaceChildren();
+      if(isAdmin && !userId) { for(const u of data.users || []) container.append(button((u.displayName || u.id)+' · '+u.itemCount+' 項',()=>browseBackup(container,true,u.id))); return; }
+      const crumb=node('div'); if(isAdmin)crumb.append(button('帳號',()=>browseBackup(container,true))); crumb.append(button('根目錄',()=>browseBackup(container,isAdmin,userId,'')));
+      let path=''; for(const part of prefix.split('/').filter(Boolean)){path+=part+'/'; const target=path; crumb.append(document.createTextNode(' / '),button(part,()=>browseBackup(container,isAdmin,userId,target)));} container.append(crumb);
+      for(const folder of data.folders || []) { const name=typeof folder==='string'?folder:folder.name, target=typeof folder==='string'?prefix+folder+'/':folder.prefix; container.append(button(name+(typeof folder==='object'?' · '+folder.count+' 項':''),()=>browseBackup(container,isAdmin,userId,target))); }
+      if(data.suggestions?.length) { const box=node('section'); box.append(node('h4','資料夾結構建議')); for(const suggestion of data.suggestions) box.append(node('p',typeof suggestion==='string'?suggestion:JSON.stringify(suggestion))); container.append(box); }
+      const grid=node('div');grid.className='cloud-grid'; for(const item of data.items || []) {const b=button('',()=>preview(item.key,isAdmin));const img=node('img');img.loading='lazy';img.alt=item.name;img.src=(isAdmin?'/api/admin/r2-file?key=':'/api/backup/file?key=')+encodeURIComponent(item.key);b.append(img,node('span',item.name));grid.append(b);}container.append(grid); if(data.truncated)container.append(node('p','結果過多，僅顯示部分項目。'));
+    } catch (_) {container.replaceChildren(node('p','無法載入雲端預覽。'));}
+  }
+  function showBackup(){backupDlg.d.showModal();browseBackup(backupDlg.content,false);}
+  async function createPreviewBackupBlob(file) {
+    const url=URL.createObjectURL(file); let source;
+    try {
+      if(file.type.startsWith('video/')) { source=document.createElement('video'); source.preload='metadata';source.muted=true;source.playsInline=true;source.src=url; await new Promise((resolve,reject)=>{source.onloadeddata=resolve;source.onerror=reject;}); }
+      else {source=new Image();source.src=url;await new Promise((resolve,reject)=>{source.onload=resolve;source.onerror=reject;});}
+      const w=source.videoWidth || source.naturalWidth, h=source.videoHeight || source.naturalHeight; if(!w || !h)throw new Error('dimensions'); const scale=Math.min(1,Math.sqrt(5000000/(w*h))); const c=document.createElement('canvas');c.width=Math.max(1,Math.floor(w*scale));c.height=Math.max(1,Math.floor(h*scale));c.getContext('2d').drawImage(source,0,0,c.width,c.height);
+      const encode=type=>new Promise(resolve=>c.toBlob(resolve,type,.86)); let blob=await encode('image/webp');if(!blob || blob.type!=='image/webp' || blob.size>5.5*1024*1024)blob=await encode('image/jpeg');if(!blob)throw new Error('encode');return blob;
+    } finally {if(source?.tagName==='VIDEO'){source.removeAttribute('src');source.load();} URL.revokeObjectURL(url);}
+  }
+  let syncQueue=Promise.resolve();
+  function syncMovedPreviews(folderName, movedEntries) {
+    if(!user || user.termsVersion!=='v1.0' || user.r2SyncEnabled!==true || !movedEntries.length)return;
+    const uid=user.id; syncQueue=syncQueue.then(async()=>{let errors=0,i=0;const status=document.getElementById('r2SyncStatus'); for(const entry of movedEntries) {if(!user || user.id!==uid || user.termsVersion!=='v1.0' || user.r2SyncEnabled!==true)break; status.textContent='雲端預覽備份同步中 '+(++i)+'/'+movedEntries.length; try {const file=entry.item.file || await entry.item.handle.getFile();const blob=await createPreviewBackupBlob(file);const data=new FormData();data.append('file',blob,'preview.'+(blob.type==='image/webp'?'webp':'jpg'));data.append('folderName',folderName);data.append('targetPath',entry.targetPath);await api('/api/backup/thumb',{method:'POST',body:data});}catch(_){errors++;}} status.textContent=errors?'雲端預覽同步失敗 '+errors+' 項':'雲端預覽同步完成';}).catch(()=>{});
+  }
+  window.AlbumKeeperCloud={syncMovedPreviews};
+
   async function showAdmin() {
-    admin.d.showModal(); admin.content.replaceChildren(node('p', '載入中…'));
+    admin.d.querySelector('h3').textContent=proxyLabel(); admin.d.showModal(); const tabs=node('div'), area=node('div'); tabs.append(button('帳號與操作紀錄',()=>loadAdminHistory(area)),button('雲端備份瀏覽',()=>browseBackup(area,true))); admin.content.replaceChildren(tabs,area); loadAdminHistory(area);
+  }
+  async function loadAdminHistory(area) {
+    area.replaceChildren(node('p', '載入中…'));
     try {
       const data = await api('/api/admin/users'); const list = node('div'), timeline = node('div');
       for (const u of data.users || []) {
         const label = [u.provider, u.display_name, u.email || u.provider_user_id, new Date(u.last_active_at).toLocaleString(), u.op_count + ' 次'].join(' · ');
         list.append(button(label, async () => { try { const h = await api('/api/admin/user-history?userId=' + encodeURIComponent(u.id)); listSessions(timeline, h.sessions || []); } catch (_) { timeline.replaceChildren(node('p', '無法載入使用者紀錄。')); } }));
       }
-      admin.content.replaceChildren(list, timeline);
-    } catch (_) { admin.content.replaceChildren(node('p', '無法載入站長後台。')); }
+      area.replaceChildren(list, timeline);
+    } catch (_) { area.replaceChildren(node('p', '無法載入系統管理代理。')); }
   }
   const driveDlg = dialog('driveDlg', '備份到我的 Google Drive');
-  const auth = dialog('authDlg', '登入'), historyDlg = dialog('historyDlg', '我的整理紀錄'), admin = dialog('adminDlg', '站長後台');
-  auth.content.append(node('p', '未登入可完全免費離線使用全部本機功能。登入後，系統只會將你的「操作路徑與時間點紀錄」同步至雲端（每人保留最近 50 次或 90 天），照片與影片只會在你啟動 Google Drive 備份時上傳至你的 Drive。'));
-  const loginButtons = {};
-  for (const provider of ['google', 'line']) { const b = button('使用 ' + (provider === 'google' ? 'Google' : 'LINE') + ' 登入', () => { location.href = '/api/auth/' + provider + '/start'; }); b.disabled = true; loginButtons[provider] = b; auth.content.append(b); }
-  const note = node('p', '伺服器尚未設定 OAuth 金鑰，本機功能完全不受影響'); auth.content.append(note);
+  const auth = dialog('authDlg', '登入'), historyDlg = dialog('historyDlg', '我的整理紀錄'), admin = dialog('adminDlg', '系統管理代理');
   async function init() {
     const params = new URLSearchParams(location.hash.slice(1));
     if (params.has('auth_ok') || params.has('auth_error')) { const message = params.has('auth_ok') ? '登入成功' : '登入失敗，請稍後再試。'; history.replaceState(history.state, '', location.pathname + location.search); const toast = document.getElementById('toast'); if (toast) { toast.textContent = message; toast.hidden = false; setTimeout(() => { toast.hidden = true; }, 3500); } }
     const results = await Promise.allSettled([api('/api/auth/config'), api('/api/auth/me')]);
     if (results[0].status === 'fulfilled') config = results[0].value;
     if (results[1].status === 'fulfilled') user = results[1].value.user;
-    for (const provider of ['google', 'line']) loginButtons[provider].disabled = !config[provider];
-    note.hidden = !!(config.google && config.line); renderAccount();
+    renderAccount();
+    if(user && user.termsVersion !== 'v1.0') { if(sessionStorage.getItem('ak_pending_terms_version') === 'v1.0') { try { await acceptTerms(); } catch (_) { showTerms('consent'); } } else showTerms('consent'); }
   }
   async function recordSession(session) {
     if (!user || !session.entries || !session.entries.length) return false;
     try { await api('/api/history', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(session) }); return true; } catch (_) { return false; }
   }
-  window.AlbumCloud = { recordSession, setLanguage() {} };
+  window.AlbumCloud = { recordSession, setLanguage(lang) { language=lang; renderAccount(); } };
   renderAccount(); init();
 })();

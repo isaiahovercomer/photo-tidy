@@ -1,6 +1,6 @@
 'use strict';
 /* 相簿收納大師 Album Keeper — everything runs on the device; nothing is uploaded. */
-const VERSION = '3.0.0';
+const VERSION = '3.1.0';
 const CACHE_V = 2;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -16,7 +16,7 @@ const I18N = {
     pickDir: '選擇資料夾', pickFiles: '選擇檔案',
     noteDirOk: '選資料夾才能搬移檔案（例如手機的 DCIM／Camera）。只有在你按下搬移時，才會要求寫入權限。',
     noteNoDir: '這個瀏覽器不能開啟資料夾，所以這裏只提供建議。要直接搬移照片，請在 Android 手機或電腦上改用 Chrome 開啟。', noteIos: 'iPhone 和 iPad 的瀏覽器不能開啟資料夾，所以這裏只提供建議，請照清單到「照片」App 整理。', noteBrave: '你正在用 Brave，它預設關閉資料夾存取。改用 Chrome 開啟這一頁，就能直接搬移照片；留在 Brave 仍可以看建議。',
-    coverAlt: '一本打開的相簿，照片用相角貼好', tr1: '照片不離開這台裝置', tr1b: '分析和認臉都在這裏完成，不上傳，也不用註冊。', tr2: '你確認了才動手', tr2b: '搬移前先列出清單。重複的只移到待刪除資料夾，不直接刪除。', tr3: '搬錯了可以復原', tr3b: '離開這一頁之前，這次的搬移都能一鍵放回原處。', howTitle: '整理的順序', themeLabel: '外觀', thLight: '淺色', thDark: '深色', thAuto: '跟隨系統', themeAria: '切換深色或淺色',
+    coverAlt: '一本打開的相簿，照片用相角貼好', tr1: '未登入純本機處理', tr1b: '未登入時照片僅於裝置運算；登入後可同步紀錄與雲端預覽備份，隨時可於設定關閉', tr2: '你確認了才動手', tr2b: '搬移前先列出清單。重複的只移到待刪除資料夾，不直接刪除。', tr3: '搬錯了可以復原', tr3b: '離開這一頁之前，這次的搬移都能一鍵放回原處。', howTitle: '整理的順序', themeLabel: '外觀', thLight: '淺色', thDark: '深色', thAuto: '跟隨系統', themeAria: '切換深色或淺色',
     noteBlocked: '這個頁面不允許存取資料夾，請改用「選擇檔案」。這裏可以看建議，但不能搬移檔案。',
     optLegend: '分析選項', optSub: '包含子資料夾', optVideos: '影片也一起整理',
     optFaces: '辨識人臉並分群（第一次會下載約 12 MB 的模型）',
@@ -56,7 +56,7 @@ const I18N = {
     doneDel: '移到「{f}」：{n} 個', donePpl: '搬進人物資料夾：{n} 個', doneCopies: '另外複製：{n} 份',
     doneErr: '{n} 個檔案搬移失敗，留在原處。',
     undo: '復原這次的全部搬移', undoing: '正在復原 {i}／{n}', undone: '已復原 {n} 個檔案。', restart: '整理另一批',
-    privacy: '照片和影片在這台裝置上處理；只有你啟動備份時才會上傳至 Google Drive。', version: '版本 v{v}',
+    privacy: '未登入時在本機處理；登入後可選擇同步雲端預覽或備份至 Google Drive。', version: '版本 v{v}',
     knownTitle: '已記住的人物', knownEmpty: '還沒有記住任何人。', forget: '忘記', forgetAll: '全部忘記', close: '關閉',
     video: '影片', lbVideo: '影片在此只顯示一個畫面',
     langBtn: 'EN', langAria: 'Switch to English', stepsAria: '步驟'
@@ -68,7 +68,7 @@ const I18N = {
     pickDir: '选择资料夹', pickFiles: '选择档案',
     noteDirOk: '选资料夹才能搬移档案（例如手机的 DCIM／Camera）。只有在你按下搬移时，才会要求写入权限。',
     noteNoDir: '这个浏览器不能开启资料夹，所以这里只提供建议。要直接搬移照片，请在 Android 手机或电脑上改用 Chrome 开启。', noteIos: 'iPhone 和 iPad 的浏览器不能开启资料夹，所以这里只提供建议，请照清单到「照片」App 整理。', noteBrave: '你正在用 Brave，它预设关闭资料夹存取。改用 Chrome 开启这一页，就能直接搬移照片；留在 Brave 仍可以看建议。',
-    coverAlt: '一本打开的相簿，照片用相角贴好', tr1: '照片不离开这台装置', tr1b: '分析和认脸都在这里完成，不上传，也不用注册。', tr2: '你确认了才动手', tr2b: '搬移前先列出清单。重复的只移到待删除资料夹，不直接删除。', tr3: '搬错了可以复原', tr3b: '离开这一页之前，这次的搬移都能一键放回原处。', howTitle: '整理的顺序', themeLabel: '外观', thLight: '浅色', thDark: '深色', thAuto: '跟随系统', themeAria: '切换深色或浅色',
+    coverAlt: '一本打开的相簿，照片用相角贴好', tr1: '未登录纯本机处理', tr1b: '未登录时照片仅于设备运算；登录后可同步记录与云端预览备份，随时可于设置关闭', tr2: '你确认了才动手', tr2b: '搬移前先列出清单。重复的只移到待删除资料夹，不直接删除。', tr3: '搬错了可以复原', tr3b: '离开这一页之前，这次的搬移都能一键放回原处。', howTitle: '整理的顺序', themeLabel: '外观', thLight: '浅色', thDark: '深色', thAuto: '跟随系统', themeAria: '切换深色或浅色',
     noteBlocked: '这个页面不允许存取资料夹，请改用「选择档案」。这里可以看建议，但不能搬移档案。',
     optLegend: '分析选项', optSub: '包含子资料夹', optVideos: '影片也一起整理',
     optFaces: '辨识人脸并分群（第一次会下载约 12 MB 的模型）',
@@ -108,7 +108,7 @@ const I18N = {
     doneDel: '移到「{f}」：{n} 个', donePpl: '搬进人物资料夹：{n} 个', doneCopies: '另外复制：{n} 份',
     doneErr: '{n} 个档案搬移失败，留在原处。',
     undo: '复原这次的全部搬移', undoing: '正在复原 {i}／{n}', undone: '已复原 {n} 个档案。', restart: '整理另一批',
-    privacy: '照片和视频在这台设备上处理；只有你启动备份时才会上传至 Google Drive。', version: '版本 v{v}',
+    privacy: '未登录时在本机处理；登录后可选择同步云端预览或备份至 Google Drive。', version: '版本 v{v}',
     knownTitle: '已记住的人物', knownEmpty: '还没有记住任何人。', forget: '忘记', forgetAll: '全部忘记', close: '关闭',
     video: '影片', lbVideo: '影片在此只显示一个画面',
     langBtn: 'EN', langAria: 'Switch to English', stepsAria: '步骤'
@@ -120,7 +120,7 @@ const I18N = {
     pickDir: 'Choose a folder', pickFiles: 'Choose files',
     noteDirOk: 'Choose a folder if you want files moved (on a phone, DCIM/Camera for example). Write access is requested only when you press a move button.',
     noteNoDir: 'This browser cannot open folders, so you get suggestions only. To have photos moved for you, open this page in Chrome on Android or a computer.', noteIos: 'Browsers on iPhone and iPad cannot open folders, so you get suggestions only. Use the list to tidy up in the Photos app.', noteBrave: 'You are using Brave, which turns folder access off by default. Open this page in Chrome to have photos moved for you, or stay here for suggestions only.',
-    coverAlt: 'An open photo album with pictures held by photo corners', tr1: 'Photos stay on this device', tr1b: 'Scanning and face grouping happen here. No upload, no sign-up.', tr2: 'Nothing moves until you confirm', tr2b: 'You see the list first. Duplicates go to a to-delete folder and are never erased.', tr3: 'Mistakes can be undone', tr3b: 'Until you leave this page, one tap puts everything back.', howTitle: 'How it goes', themeLabel: 'Appearance', thLight: 'Light', thDark: 'Dark', thAuto: 'System', themeAria: 'Switch between dark and light',
+    coverAlt: 'An open photo album with pictures held by photo corners', tr1: 'Local processing when signed out', tr1b: 'Photos are processed on your device when signed out. When signed in, records and cloud previews can sync and can be disabled in settings.', tr2: 'Nothing moves until you confirm', tr2b: 'You see the list first. Duplicates go to a to-delete folder and are never erased.', tr3: 'Mistakes can be undone', tr3b: 'Until you leave this page, one tap puts everything back.', howTitle: 'How it goes', themeLabel: 'Appearance', thLight: 'Light', thDark: 'Dark', thAuto: 'System', themeAria: 'Switch between dark and light',
     noteBlocked: 'This page is not allowed to open folders. Use "Choose files" instead: you can review the suggestions, but files cannot be moved here.',
     optLegend: 'Scan options', optSub: 'Include subfolders', optVideos: 'Include videos',
     optFaces: 'Detect and group faces (downloads a 12 MB model the first time)',
@@ -160,7 +160,7 @@ const I18N = {
     doneDel: 'Moved to "{f}": {n} items', donePpl: 'Moved into people folders: {n} items', doneCopies: 'Extra copies: {n}',
     doneErr: '{n} files could not be moved and stayed where they were.',
     undo: 'Undo every move from this session', undoing: 'Undoing {i} of {n}', undone: '{n} files put back.', restart: 'Tidy another batch',
-    privacy: 'Photos and videos are processed on this device and uploaded to Google Drive only when you start a backup.', version: 'Version v{v}',
+    privacy: 'Signed-out processing is local. Signed-in users can enable cloud previews or back up to Google Drive.', version: 'Version v{v}',
     knownTitle: 'Remembered people', knownEmpty: 'Nobody is remembered yet.', forget: 'Forget', forgetAll: 'Forget everyone', close: 'Close',
     video: 'Video', lbVideo: 'shows one frame only here',
     langBtn: '中文', langAria: '切換成中文', stepsAria: 'Steps'
@@ -634,8 +634,10 @@ async function buildGroups() {
   for (const arr of map.values()) {
     if (arr.length < 2) continue;
     arr.sort((a, b) => better(a, b) ? -1 : 1);
+    const hasFaces = arr.some(x => x.faces?.length);
+    if (hasFaces) { for (const it of arr) it.faceQuality = AlbumInsightFace.scorePhotoFaces(it.faces || [], it.faces?.[0]?.sourceWidth || it.w, it.faces?.[0]?.sourceHeight || it.h); arr.sort((a,b) => b.faceQuality.totalScore - a.faceQuality.totalScore); }
     const exact = arr.every(x => x.size === arr[0].size && x.hi === arr[0].hi && x.lo === arr[0].lo);
-    S.groups.push({ ids: arr.map(x => x.id), keep: arr[0].id, exact });
+    S.groups.push({ ids: arr.map(x => x.id), keep: arr[0].id, exact, hasFaces });
     for (let k = 1; k < arr.length; k++) S.del.add(arr[k].id);
   }
   for (const [id, selected] of S.manualOverrides) { if (S.groups.some(g => g.ids.includes(id))) { if (selected) S.del.add(id); else S.del.delete(id); } }
@@ -722,7 +724,8 @@ function tileFor(it, g) {
   cap.append(lab, search, collect, el('div', 'meta', meta), el('div', 'fname', it.path));
   fig.append(mount, cap);
   if (g.ids.reduce((a, id) => (S.byId.get(id).dateTime || Infinity) < (S.byId.get(a).dateTime || Infinity) ? id : a, g.ids[0]) === it.id) cap.append(el('div', 'chip', '最早原檔'));
-  if (g.keep === it.id) fig.append(el('span', 'badge', t('keepBadge')));
+  if (it.faceQuality?.tags.length) cap.append(el('div','chip',it.faceQuality.tags.join(' · ')));
+  if (g.keep === it.id) fig.append(el('span', 'badge', g.hasFaces ? '推薦保留（最佳人臉）' : t('keepBadge')));
   return fig;
 }
 function groupCard(g, idx) {
@@ -789,6 +792,8 @@ function afterSimilar() { go(S.facesDone ? 'people' : 'done'); }
 
 /* Only metadata from completed operations is sent to the signed-in account. */
 function recordCloudOperation(start, opType) {
+  const moved = S.log.slice(start).filter(e => e.action === 'move' && e.it).map(e => ({item:e.it, targetPath:e.toPath}));
+  if (S.source?.root && moved.length) window.AlbumKeeperCloud?.syncMovedPreviews(S.source.root.name, moved);
   const entries = S.log.slice(start).map(({ fromPath, toPath, action, size }) => ({ fromPath, toPath, action, size }));
   if (entries.length && S.source && S.source.root) void window.AlbumCloud?.recordSession({ folderName: S.source.root.name, opType, summary: {}, entries });
 }
@@ -1276,7 +1281,7 @@ const ORDER = ['pick', 'scan', 'similar', 'organize', 'people', 'categories', 's
 function go(step) {
   S.step = step;
   for (const s of ORDER) $('#s-' + s).hidden = s !== step;
-  const teb = $('#topExportBar'); if (teb) teb.hidden = (S.step === 'home' && !S.items.length && !S.log.length);
+  const teb = $('#topExportBar'); if (teb) teb.hidden = (!S.items.length && !S.log.length);
   $$('.steps button').forEach(b => {
     const s = b.dataset.step, i = ORDER.indexOf(s), cur = ORDER.indexOf(step);
     b.classList.toggle('on', s === step); b.classList.toggle('past', i < cur);
@@ -1327,6 +1332,16 @@ function start(saved) {
   const keep = saved && saved.set ? saved : null;
   Object.assign(S.set, store.get('set', {}), keep ? keep.set : {}); S.lang = (keep && keep.lang) || store.get('lang', 'zh');
   initExtras();
+  $('#scoreGroups').onclick = async () => {
+    const button=$('#scoreGroups'); button.disabled=true; busy.show('正在分析合照人臉');
+    try { await AlbumInsightFace.init(); const list=[...new Set(S.groups.flatMap(g=>g.ids))].map(id=>S.byId.get(id)).filter(it=>it.kind !== 'video'); for (let i=0;i<list.length;i++) { const it=list[i]; busy.set('正在分析合照人臉 '+(i+1)+'/'+list.length,(i+1)/list.length); try { const image=await decode(await getFile(it),1280,await readDims(await getFile(it))); try {it.faces=await AlbumInsightFace.detect(image);} finally {image.close?.();} } catch(e) { console.warn('face scoring',e); } } await buildGroups(); renderSimilar(); } catch(e) { toast('無法載入人臉辨識模型'); } finally { busy.hide(); button.disabled=false; }
+  };
+  $('#lbStudio').onclick = async () => {
+    const it=S.byId.get(lbIds[lbIndex]); if(!it || it.kind==='video') {toast('請選擇照片');return;}
+    try {const file=await getFile(it), image=await decode(file,0,await readDims(file)); const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;canvas.getContext('2d').drawImage(image,0,0);image.close?.();
+      window.AlbumKeeperStudio.openStudioModal({sourceCanvas:canvas,fileName:it.name,faces:(it.faces || []).filter(f=>f.box).map(f=>({box:{x:f.box[0]/(f.sourceWidth || canvas.width),y:f.box[1]/(f.sourceHeight || canvas.height),width:(f.box[2]-f.box[0])/(f.sourceWidth || canvas.width),height:(f.box[3]-f.box[1])/(f.sourceHeight || canvas.height)}})),onSaveToFolder:async(blob,name)=>{ const root=S.source?.root;if(!root || !await ensureWrite())throw new Error('請先授權資料夾'); const dot=name.lastIndexOf('.'),base=dot>0?name.slice(0,dot):name,ext=dot>0?name.slice(dot):'';let candidate=name;for(let i=2;;i++){try{await root.getFileHandle(candidate);}catch(e){if(e.name==='NotFoundError')break;throw e;}candidate=base+'_'+i+ext;} await copyInto(blob,root,candidate); }});
+    } catch(e) {toast('無法開啟修圖：'+e.message);}
+  };
   $('#optSub').checked = S.set.sub; $('#optVideos').checked = S.set.vids; $('#optFaces').checked = S.set.faces;
   $('#optSub').onchange = e => { S.set.sub = e.target.checked; saveSet(); };
   $('#optVideos').onchange = e => { S.set.vids = e.target.checked; saveSet(); };
@@ -1343,7 +1358,7 @@ function start(saved) {
   document.addEventListener('visibilitychange', () => { if (document.hidden) releaseWake(); else if (S.step === 'scan') acquireWake(); });
   window.addEventListener('beforeunload', e => { if (S.step === 'scan' || S.log.length) { e.preventDefault(); e.returnValue = ''; } });
   $('#knownBtn').onclick = manageKnown; $('#clearCache').onclick = async () => { await DB.clear('cache'); await refreshHome(); toast('已清除分析快取'); };
-  const teb = $('#topExportBar'); if (teb) teb.hidden = (S.step === 'home' && !S.items.length && !S.log.length);
+  const teb = $('#topExportBar'); if (teb) teb.hidden = (!S.items.length && !S.log.length);
   $$('.steps button').forEach(b => { b.onclick = () => { if (!b.disabled) go(b.dataset.step); }; });
   $$('#simSeg button').forEach(b => { b.onclick = async () => { S.set.sim = b.dataset.v; saveSet(); await buildGroups(); renderSimilar(); }; });
   $('#resetSuggestions').onclick = async () => { S.manualOverrides.clear(); await buildGroups(); renderSimilar(); };
