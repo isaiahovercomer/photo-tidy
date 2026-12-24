@@ -61,15 +61,12 @@ p{margin:0}
 .tools button{border:1px solid var(--line);background:var(--card);border-radius:10px;min-width:44px;height:44px;padding:0 10px;font-weight:600;font-size:15px;display:grid;place-items:center}
 .tools svg{width:20px;height:20px}
 [data-theme="light"] .i-sun,[data-theme="dark"] .i-moon{display:none}
-.steps{display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:16px}
-.steps button{position:relative;border:0;background:none;padding:0 0 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
-.steps button+button::before{content:"";position:absolute;top:14px;right:calc(50% + 18px);width:calc(100% - 36px);height:2px;background:var(--line)}
-.steps b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);background:var(--card);font-size:14px;font-variant-numeric:tabular-nums}
-.steps .on{color:var(--ink);font-weight:700}
-.steps .on b{background:var(--cloth);border-color:var(--cloth);color:var(--on-cloth)}
-.steps .past b{border-color:var(--cloth);color:var(--cloth)}
-.steps button.on::before,.steps button.past::before{background:var(--cloth)}
-.steps button:disabled{cursor:default}
+.steps{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding:4px 0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%;overscroll-behavior-inline:contain}
+.steps::-webkit-scrollbar{display:none}
+.steps button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);white-space:nowrap;flex-shrink:0;font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.steps button+button::before{display:none}
+.steps button.on{background:var(--cloth);border-color:var(--cloth);color:var(--on-cloth);font-weight:600}
+.steps button:disabled{opacity:.45;cursor:default}
 
 /* panels */
 .panel{background:var(--card);border-radius:18px;padding:22px 18px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 0 var(--line),0 14px 34px -22px var(--shade)}
@@ -189,9 +186,9 @@ dialog h3{font-size:22px;margin-bottom:10px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--page);padding:10px 16px;border-radius:12px;font-size:15px;z-index:30;max-width:90vw;text-align:center}
 #copyBox{width:100%;min-height:160px;border:1px solid var(--line);border-radius:10px;background:var(--well);color:var(--ink);padding:8px;font:14px/1.5 var(--body)}
 
-.cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.cat-card{min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:6px;color:var(--ink);text-align:left;overflow:hidden}.cat-card canvas{display:block;width:100%;aspect-ratio:1;border-radius:10px;object-fit:cover}.cat-card span{display:block;overflow-wrap:anywhere}.new-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.new-controls label{display:flex;flex-direction:column;min-width:0}.new-controls input,.new-controls select{max-width:100%}.query-drop{border:2px dashed var(--line);border-radius:14px;padding:16px}.query-preview{max-width:160px;max-height:160px;object-fit:contain}.query-faces img{width:64px;height:64px;object-fit:cover}.query-faces button[aria-pressed=true]{outline:3px solid var(--cloth)}.steps{grid-template-columns:repeat(7,minmax(0,1fr))}.steps button{min-width:0;overflow-wrap:anywhere}.top{flex-wrap:wrap}.seg{max-width:100%;flex-wrap:wrap}.tools{flex-wrap:wrap}@media(max-width:600px){.steps{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px}.steps button::before{display:none}}@media(min-width:700px){.cat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.cat-card{min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:6px;color:var(--ink);text-align:left;overflow:hidden}.cat-card canvas{display:block;width:100%;aspect-ratio:1;border-radius:10px;object-fit:cover}.cat-card span{display:block;overflow-wrap:anywhere}.new-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.new-controls label{display:flex;flex-direction:column;min-width:0}.new-controls input,.new-controls select{max-width:100%}.query-drop{border:2px dashed var(--line);border-radius:14px;padding:16px}.query-preview{max-width:160px;max-height:160px;object-fit:contain}.query-faces img{width:64px;height:64px;object-fit:cover}.query-faces button[aria-pressed=true]{outline:3px solid var(--cloth)}.top{flex-wrap:wrap}.seg{max-width:100%;flex-wrap:wrap}.tools{flex-wrap:wrap}@media(min-width:700px){.cat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .cloud-account{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}.cloud-account img{border-radius:50%}.cloud-account span,.cloud-session{overflow-wrap:anywhere}.cloud-session{border-bottom:1px solid var(--line);padding:8px 0}.cloud-account button{max-width:100%}
-#termsDialog{width:min(760px,94vw);max-height:90vh;overflow:auto}#termsDialog li{margin:.8em 0;line-height:1.65}.steps{flex-wrap:wrap} .steps button{min-width:0} .cloud-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.cloud-grid img{width:100%;aspect-ratio:1;object-fit:cover} dialog{max-width:94vw;max-height:90vh;overflow:auto}
+#termsDialog{width:min(760px,94vw);max-height:90vh;overflow:auto}#termsDialog li{margin:.8em 0;line-height:1.65}.cloud-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}.cloud-grid img{width:100%;aspect-ratio:1;object-fit:cover} dialog{max-width:94vw;max-height:90vh;overflow:auto}
 #termsDialog #termsActions{margin-top:14px}
 #termsActions .terms-agree{display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px 8px 14px;margin:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);line-height:1.5;cursor:pointer}
 #termsActions .terms-agree input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--cloth)}
@@ -211,6 +208,17 @@ dialog h3{font-size:22px;margin-bottom:10px}
 #termsDialog #termsClose:hover{background:var(--well);border-color:var(--line)}
 @media (max-width:560px){#termsActions .oauth-row{flex-direction:column;gap:12px}.oauth-btn{width:100%;max-width:340px;min-width:0}}
 
+#s-timeline select,#s-timeline input[type=search]{border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:42px;background:var(--well);font-size:14px;color:var(--ink)}
+#s-timeline details{margin:12px 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--well)}
+#s-timeline details summary{cursor:pointer;font-weight:600;padding:2px 0}
+.timeline-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.timeline-head h3{margin:0;font-size:18px}
+.btn-sm{min-height:32px;padding:4px 10px;font-size:13px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#placesList details{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 14px;margin:10px 0}
+#placesList summary{display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:600;list-style:none}
+#placesList summary::-webkit-details-marker{display:none}
+#placesList summary canvas{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none}
+.timeline-group{margin:1.5rem 0}.timeline-group h3{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -227,14 +235,9 @@ dialog h3{font-size:22px;margin-bottom:10px}
   </div>
 </header>
 <div class="wrap" id="topExportBar" hidden><button class="btn exportCsv" type="button">匯出原路徑 → 新路徑對照表（CSV）</button> <button class="btn exportMd" type="button">匯出整理統計報告（Markdown）</button></div>
-<nav class="wrap steps" aria-label="步驟">
-  <button type="button" data-step="pick" class="on"><b>1</b><span data-i18n="st1">選取</span></button>
-  <button type="button" data-step="scan" disabled><b>2</b><span data-i18n="st2">分析</span></button>
-  <button type="button" data-step="similar" disabled><b>3</b><span data-i18n="st3">相似</span></button>
-  <button type="button" data-step="people" disabled><b>4</b><span data-i18n="st4">人物</span></button>
-  <button type="button" data-step="categories" disabled><b>類</b><span>智慧分類</span></button>
-  <button type="button" data-step="search" disabled><b>搜</b><span>以圖搜相簿</span></button>
-  <button type="button" data-step="done" disabled><b>5</b><span data-i18n="st5">完成</span></button>
+<nav class="wrap steps" aria-label="Views">
+  <button type="button" data-step="pick" data-i18n="st1">選取</button><button type="button" data-step="scan" disabled data-i18n="st2">分析</button>
+  <button type="button" data-step="timeline" disabled data-i18n="timeline">時間軸</button><button type="button" data-step="places" disabled data-i18n="places">地點與活動</button><button type="button" data-step="people" disabled data-i18n="st4">人物</button><button type="button" data-step="categories" disabled data-i18n="categories">智慧分類</button><button type="button" data-step="similar" disabled data-i18n="cleanup">相似與清理</button><button type="button" data-step="search" disabled data-i18n="imageSearch">以圖搜相簿</button><button type="button" data-step="done" disabled data-i18n="history">完成／紀錄</button>
 </nav>
 <main class="wrap">
 <section id="s-pick" class="panel">
@@ -300,6 +303,11 @@ dialog h3{font-size:22px;margin-bottom:10px}
   <button id="pauseBtn" class="btn" type="button">暫停</button>
   <button id="stopBtn" class="btn" type="button" data-i18n="stop"></button>
 </section>
+<section id="s-timeline" class="panel" hidden>
+<h2 data-i18n="timeline">時間軸</h2><div class="seg" id="timelineZoom"><button data-zoom="event" data-i18n="events">活動</button><button data-zoom="month" data-i18n="months">月份</button><button data-zoom="year" data-i18n="years">年份</button></div>
+<details><summary data-i18n="filters">多條件篩選</summary><div class="new-controls"><label><span data-i18n="yearMonth">年份／月份</span><select id="timelineDate"></select></label><label><span data-i18n="places">地點與活動</span><select id="timelinePlace"></select></label><label><span data-i18n="st4">人物</span><select id="timelinePerson"></select></label><label><span data-i18n="categories">智慧分類</span><select id="timelineCategory"></select></label><label><span data-i18n="keyword">檔名／路徑</span><input id="timelineQuery" type="search"></label></div><p id="timelineCount"></p><div class="new-controls"><button id="timelineClear" class="btn" data-i18n="clearFilters">清除篩選</button><button id="timelineCopy" class="btn" data-i18n="copyResults">複製篩選結果到資料夾</button><button id="timelineCollect" class="btn" data-i18n="collect">加入收藏夾</button></div></details>
+<div class="new-controls"><label><span data-i18n="archive">按時間／活動歸檔資料夾</span> <select id="archiveMode"><option value="event" data-i18n="archiveEvent">依活動</option><option value="month" data-i18n="archiveMonth">依年月</option></select></label><button class="btn" id="archiveRun" data-i18n="archive">按時間／活動歸檔資料夾</button><button class="btn" id="timelineCleanup" data-i18n="cleanup">相似與清理</button></div><div id="timelineList"></div>
+</section><section id="s-places" class="panel" hidden><h2 data-i18n="places">地點與活動</h2><div id="placesList"></div></section>
 <section id="s-similar" class="panel" hidden>
   <h2 data-i18n="simTitle">相似照片</h2>
   <p class="sum" id="simSum"></p><button id="scoreGroups" class="btn" type="button">合照人臉評分</button>
@@ -403,6 +411,7 @@ dialog h3{font-size:22px;margin-bottom:10px}
 <script src="lenso-search.js"></script>
 <script src="cloud.js"></script>
 <script src="photo-studio.js"></script>
+<script src="timeline-views.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
