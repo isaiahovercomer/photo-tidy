@@ -1492,6 +1492,7 @@ function applyLang() {
   $$('[data-i18n-ph]').forEach(e => { e.placeholder = t(e.dataset.i18nPh); });
   $$('[data-i18n-aria]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.i18nAria)); });
   $$('[data-i18n-alt]').forEach(e => { e.alt = t(e.dataset.i18nAlt); });
+  applyAlbumTheme(false);
   setPaused(!!S.paused);
   $$('#langSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang))); window.AlbumCloud?.setLanguage(S.lang); $('#themeBtn').setAttribute('aria-label', t('themeAria'));
   $('.steps').setAttribute('aria-label', t('stepsAria')); $('#ver').textContent = t('version', { v: VERSION });
@@ -1511,7 +1512,12 @@ window.AlbumCloudContext = { getRoot: async () => S.source?.root || await DB.get
 
 
 function albumTheme() { try { const v=localStorage.getItem('ak_album_theme'); return ['linen','polaroid','walnut','darkroom'].includes(v) ? v : 'linen'; } catch(e) { return 'linen'; } }
-function applyAlbumTheme(changed) { const v=$('#albumTheme').value; document.documentElement.dataset.albumTheme=v; if(changed){ try{localStorage.setItem('ak_album_theme',v);}catch(e){} setTheme(v==='darkroom'?'dark':'light');} }
+let currentAlbumTheme = albumTheme();
+const themeNameKeys = {linen:'themeLinen',polaroid:'themePolaroid',walnut:'themeWalnut',darkroom:'themeDarkroom'};
+function applyAlbumTheme(changed) { const v=currentAlbumTheme; document.documentElement.dataset.albumTheme=v; $('#themePickerBtn').dataset.theme=v; $('#themePickerCurrent').textContent=t(themeNameKeys[v]); $$('[data-theme-option]').forEach(card=>card.setAttribute('aria-checked',String(card.dataset.themeOption===v))); if(changed){ try{localStorage.setItem('ak_album_theme',v);}catch(e){} setTheme(v==='darkroom'?'dark':'light');} }
+Object.assign(I18N.zh,{themePickerTitle:'選擇佈景主題',themeLinenCaption:'溫潤象牙相紙・雙線相框',themePolaroidCaption:'厚邊拍立得相卡・赤陶暖調',themeWalnutCaption:'美術館展牆・俐落直角與古銅金線',themeDarkroomCaption:'暖炭色暗房・底片格與琥珀安全燈',themeActive:'使用中'});
+Object.assign(I18N['zh-Hans'],{themePickerTitle:'选择布景主题',themeLinenCaption:'温润象牙相纸・双线相框',themePolaroidCaption:'厚边拍立得相卡・赤陶暖调',themeWalnutCaption:'美术馆展墙・利落直角与古铜金线',themeDarkroomCaption:'暖炭色暗房・底片格与琥珀安全灯',themeActive:'使用中'});
+Object.assign(I18N.en,{themePickerTitle:'Choose an album theme',themeLinenCaption:'Ivory paper and double-rule mats',themePolaroidCaption:'Thick print borders and terracotta',themeWalnutCaption:'Gallery wall and burnished gold lines',themeDarkroomCaption:'Warm charcoal, film frames and amber light',themeActive:'Active'});
 const batchViews = new Set(['timeline','places','people','categories','similar','search','scan']);
 let selectionAnchor = null;
 function visiblePhotoIds() {
@@ -1595,7 +1601,12 @@ function start(saved) {
   $('#optVideos').onchange = e => { S.set.vids = e.target.checked; saveSet(); };
   $('#optFaces').onchange = e => { S.set.faces = e.target.checked; saveSet(); };
   $$('#langSeg button').forEach(b => { b.onclick = () => { S.lang = b.dataset.lang; saveSet(); applyLang(); }; });
-  $('#albumTheme').value = albumTheme(); applyAlbumTheme(false); $('#albumTheme').onchange = () => applyAlbumTheme(true);
+  applyAlbumTheme(false);
+  const themeDlg=$('#themePickerDlg');
+  $('#themePickerBtn').onclick=()=>themeDlg.showModal();
+  $('#themePickerClose').onclick=()=>themeDlg.close();
+  themeDlg.addEventListener('click',e=>{ if(e.target===themeDlg){const r=themeDlg.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) themeDlg.close();} });
+  $$('[data-theme-option]').forEach(card=>{card.onclick=()=>{currentAlbumTheme=card.dataset.themeOption;applyAlbumTheme(true);};});
   initProjectControls();
   $('#themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   $$('#themeSeg button').forEach(b => { b.onclick = () => setTheme(b.dataset.v); });
