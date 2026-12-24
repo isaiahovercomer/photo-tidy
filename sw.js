@@ -1,14 +1,15 @@
-/* 相簿收納大師 Album Keeper — offline cache. Bump CACHE when any file changes. */
-const CACHE = 'album-keeper-v2.1.0';
+/* 相簿收納大師 Album Keeper — offline cache. Bump CACHE when any file changes.
+   Page, script and manifest: network first, so a new version shows on the first visit; the cache is the offline fallback.
+   Models, library and icons: cache first, because they are large and rarely change. */
+const CACHE = 'album-keeper-v2.1.1';
 const SHELL = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('album-keeper-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+const keep = (req, res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; };
 self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return;   // never touch backup PUTs or other hosts
-  if (u.pathname.startsWith('/api/')) return;                               // the backup function is always live
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
-    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
-    return res;
-  }).catch(() => hit)));
+  const req = e.request, u = new URL(req.url);
+  if (req.method !== 'GET' || u.origin !== location.origin) return;
+  const cached = () => caches.match(req, { ignoreSearch: true });
+  if (/\/(models|vendor|icons)\//.test(u.pathname)) { e.respondWith(cached().then(hit => hit || fetch(req).then(res => keep(req, res)))); return; }
+  e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => keep(req, res)).catch(() => cached().then(hit => hit || Response.error())));
 });
