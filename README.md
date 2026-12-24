@@ -1,10 +1,10 @@
 # 相簿收納大師 Album Keeper
 
 在自己的裝置上整理照片和影片的 PWA：找出相似與重複的照片／影片、把同一張臉歸成一群、輸入名字後搬進以名字命名的資料夾。
-所有比對都在瀏覽器裏完成；備份預設關閉，開啟後才會上傳。
+所有比對都在瀏覽器裏完成，照片和影片不會上傳。
 
-- 線上（Cloudflare，含備份）：https://photo-tidy.pages.dev/
-- 線上（GitHub Pages，無備份）：https://isaiahovercomer.github.io/photo-tidy/
+- 線上（Cloudflare）：https://album-keeper.pages.dev/
+- 線上（GitHub Pages）：https://isaiahovercomer.github.io/photo-tidy/
 
 ## 使用條件
 - 可搬移檔案：Android 的 Chrome、Windows／Mac 的 Chrome 或 Edge（File System Access API）。

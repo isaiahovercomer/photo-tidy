@@ -1,7 +1,7 @@
 'use strict';
 /* 相簿收納大師 Album Keeper — photos and videos are sorted on the device.
    Backup to your own cloud is optional and off by default. */
-const VERSION = '2.0.0';
+const VERSION = '2.0.1';
 const CACHE_V = 2;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -62,7 +62,7 @@ const I18N = {
     video: '影片', lbVideo: '影片在此只顯示一個畫面',
     bkTitle: '雲端備份', bkAsk: '輸入備份鑰匙。鑰匙正確才會把檔案上傳到你自己的雲端空間；之後只要連線就自動備份，不再詢問。',
     bkPlace: '備份鑰匙', bkSave: '啟用備份', bkWrong: '鑰匙不對，請再試一次。',
-    bkUnconfig: '這個網站還沒設定備份空間，暫時無法備份。', bkNotHere: '這個版本沒有備份功能，請用雲端版（photo-tidy.pages.dev）。',
+    bkUnconfig: '這個網站還沒設定備份空間，暫時無法備份。', bkNotHere: '這個版本沒有備份功能，目前無法備份。',
     bkChange: '備份設定', bkOff: '關閉備份', bkCleared: '已關閉備份並清除這台裝置上的鑰匙。',
     bkLine: '備份中 {d}／{n}', bkLineDone: '已備份 {d}（略過 {s}）', bkFail: '{n} 個失敗', bkOffline: '已離線，連線後續傳',
     doneBk: '已備份到雲端：{d} 個（略過 {s}）', doneBkFail: '備份失敗：{n} 個',
@@ -120,7 +120,7 @@ const I18N = {
     video: 'Video', lbVideo: 'shows one frame only here',
     bkTitle: 'Cloud backup', bkAsk: 'Enter the backup key. With the right key, files upload to your own cloud storage; after that it backs up automatically whenever you are online, without asking again.',
     bkPlace: 'Backup key', bkSave: 'Turn on backup', bkWrong: 'That key is not right. Try again.',
-    bkUnconfig: 'This site has no backup storage configured yet, so backup is unavailable.', bkNotHere: 'This build has no backup. Use the cloud version (photo-tidy.pages.dev).',
+    bkUnconfig: 'This site has no backup storage configured yet, so backup is unavailable.', bkNotHere: 'This build has no backup.',
     bkChange: 'Backup settings', bkOff: 'Turn off backup', bkCleared: 'Backup turned off and the key removed from this device.',
     bkLine: 'Backing up {d}/{n}', bkLineDone: 'Backed up {d} (skipped {s})', bkFail: '{n} failed', bkOffline: 'Offline — will resume',
     doneBk: 'Backed up to the cloud: {d} (skipped {s})', doneBkFail: 'Backup failed: {n}',
