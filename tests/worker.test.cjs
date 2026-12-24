@@ -1,0 +1,12 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+let result;
+const context = { self: { postMessage: value => { result = value; } }, Uint8Array, Float32Array, Math };
+vm.runInNewContext(fs.readFileSync('worker.js', 'utf8'), context);
+const pixels = new Uint8Array(8 * 8 * 4).fill(128);
+context.self.onmessage({ data: { id: 1, type: 'analyze', width: 8, height: 8, pixels } });
+assert.ok(Math.abs(result.result.luminance - 128) < 0.001);
+assert.equal(result.result.sharp, 0);
+assert.equal(result.result.histogram.length, 24);
+console.log('worker analysis passed');
