@@ -1,4 +1,4 @@
-# 相簿收納大師 Album Keeper
+# 主恢復相簿收納師 Lord's Recovery Album Keeper
 
 在自己的裝置上整理照片和影片的 PWA：找出相似與重複的照片／影片、把同一張臉歸成一群、輸入名字後搬進以名字命名的資料夾。
 所有比對都在瀏覽器裏完成；只有使用者明確啟動 Google Drive 備份時，選定的照片和影片才會直接從瀏覽器上傳至個人 Drive。
@@ -14,6 +14,7 @@
 ## 檔案
 - `index.html`、`app.js`：頁面與全部邏輯（沒有建置步驟）。
 - `vendor/face-api.js`、`models/`：人臉偵測與特徵模型（@vladmandic/face-api，MIT）。
+- `church-scenes.js`：主恢復聚會行動 12 類分類、歷年同類對照與滄海桑田時光比對（v3.4.0）。
 - `sw.js`、`manifest.webmanifest`、`icons/`、`og.png`：PWA 與連結預覽。
 
 ## 改版時

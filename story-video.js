@@ -2,12 +2,15 @@
    and renders a title card, photos with one of three transitions, and an outro card on a <canvas>. Music is
    synthesised with the Web Audio API (three built-in pieces, no audio files) or decoded from the person's own file,
    and routed into a MediaStreamAudioDestinationNode so the exported MediaRecorder video really carries the music.
-   Planning, curation, soundtrack notes and MIME choice are pure functions for node tests. DOM is built with createElement and textContent only. */
+   Planning, curation, soundtrack notes and MIME choice are pure functions for node tests. DOM is built with createElement and textContent only.
+   v3.4.0: a fourth transition, thenNowWipe (時光推拉比對), and a nostalgicCompare mode for 滄海桑田 then & now films:
+   photos stay oldest → newest, piano music, a warm sepia vignette and a year/date progression stamp. */
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.AlbumStoryVideo=factory();})(typeof globalThis!=='undefined'?globalThis:this,function(){
 'use strict';
 
 const ASPECTS={'16:9':{w:1280,h:720,key:'svWide'},'9:16':{w:720,h:1280,key:'svTall'},'1:1':{w:1080,h:1080,key:'svSquare'}};
-const TRANSITIONS={crossfade:'svCrossfade',polaroid:'svPolaroid',kenburns:'svKenburns'};
+const TRANSITIONS={crossfade:'svCrossfade',polaroid:'svPolaroid',kenburns:'svKenburns',thenNowWipe:'svThenNowWipe'};
+const BRAND="Lord's Recovery Album Keeper";
 const MUSIC_KEYS={guitar:'svGuitar',piano:'svPiano',travel:'svTravel',custom:'svCustom',none:'svNone'};
 const SLIDE_SECONDS=[2.5,3.5,5];
 const num=v=>typeof v==='number'&&Number.isFinite(v);
@@ -24,8 +27,16 @@ function dimensionsFor(aspect){const a=ASPECTS[aspect]||ASPECTS['16:9'];return{w
 function defaultCount(n,{min=6,max=12}={}){if(n<=min)return n;return Math.max(min,Math.min(max,Math.round(n*.6)));}
 /* Best photos first by score; the chosen ones are then told in time order. Returns the full candidate list with
    include flags (chosen first, in time order, then the rest by score) and the chosen ids. */
-function curateStory(items,{scoreOf=()=>({total:50}),min=6,max=12,count}={}){
+function curateStory(items,{scoreOf=()=>({total:50}),min=6,max=12,count,chronological=false}={}){
   const list=(items||[]).filter(it=>it&&!it.gone&&!it.err&&(it.kind!=='video'||it.poster));
+  if(chronological){
+    // nostalgic films keep the whole story in time order and spread the picks evenly from the oldest to the newest
+    const byTime=list.map(it=>({item:it,score:scoreOf(it).total})).sort((a,b)=>timeOf(a.item)-timeOf(b.item)||String(a.item.name||'').localeCompare(String(b.item.name||'')));
+    const n=count!=null?Math.max(0,Math.min(count,byTime.length)):Math.min(max,byTime.length),last=byTime.length-1;
+    const pick=new Set(n<=1?byTime.slice(0,n):Array.from({length:n},(_,k)=>byTime[Math.round(k*last/(n-1))]));
+    const chosen=byTime.filter(r=>pick.has(r)),rest=byTime.filter(r=>!pick.has(r));
+    return{candidates:[...chosen.map(r=>Object.assign(r,{include:true})),...rest.map(r=>Object.assign(r,{include:false}))],ids:chosen.map(r=>r.item.id)};
+  }
   const scored=list.map(it=>({item:it,score:scoreOf(it).total})).sort((a,b)=>b.score-a.score||timeOf(a.item)-timeOf(b.item));
   const n=count!=null?Math.max(0,Math.min(count,scored.length)):defaultCount(scored.length,{min,max});
   const chosen=scored.slice(0,n).sort((a,b)=>timeOf(a.item)-timeOf(b.item)||String(a.item.name||'').localeCompare(String(b.item.name||'')));
@@ -40,6 +51,29 @@ function defaultTitle({title='',dateStart=null,items=[]}={},fallback=''){
   return[date,name||fallback].filter(Boolean).join(' ');
 }
 function defaultOutro(t){return t('svOutroDefault');}
+const yearOf=ts=>new Date(ts).getFullYear();
+/* "滄海桑田・2022 → 2026 時光比對" from the oldest and newest photo. */
+function nostalgicTitle(items,t){
+  const ts=(items||[]).map(timeOf).filter(Boolean);if(!ts.length)return t?t('svNostalgicPlain'):'滄海桑田・時光比對';
+  const a=yearOf(Math.min(...ts)),b=yearOf(Math.max(...ts)),vars={a,b:a===b?dateStamp(Math.max(...ts)):b};
+  if(a===b)vars.a=dateStamp(Math.min(...ts));
+  return t?t('svNostalgicTitle',vars):'滄海桑田・'+vars.a+' → '+vars.b+' 時光比對';
+}
+function dateStamp(ts){if(!ts)return'';const d=new Date(ts);return d.getFullYear()+'.'+pad(d.getMonth()+1);}
+/* The progression stamp: one label per distinct year (or per month when everything is in one year), and which is current. */
+function stampTimeline(stamps,index){
+  const list=(stamps||[]).filter(Boolean),years=list.map(s=>s.slice(0,4)),distinctYears=[...new Set(years)];
+  const labels=distinctYears.length>1?distinctYears:[...new Set(list)],cur=list[Math.max(0,Math.min(list.length-1,index))]||'';
+  const current=Math.max(0,labels.indexOf(distinctYears.length>1?cur.slice(0,4):cur));
+  return{labels,current};
+}
+/* Everything the studio needs before it opens: candidates, defaults, title and stamps. */
+function planStoryVideo(items,{scoreOf,nostalgicCompare=false,title='',dateStart=null,fallbackTitle='',t=null,count}={}){
+  const cur=curateStory(items,{scoreOf,chronological:!!nostalgicCompare,count});
+  const chosen=cur.candidates.filter(r=>r.include).map(r=>r.item);
+  return{candidates:cur.candidates,ids:cur.ids,nostalgic:!!nostalgicCompare,transition:nostalgicCompare?'thenNowWipe':'crossfade',music:nostalgicCompare?'piano':'guitar',
+    title:nostalgicCompare?(String(title||'').trim()||nostalgicTitle(chosen,t)):defaultTitle({title,dateStart,items},fallbackTitle),stamps:chosen.map(it=>dateStamp(timeOf(it)))};
+}
 /* Move one entry up (-1) or down (+1); returns a new array. */
 function moveItem(list,index,delta){const out=list.slice(),j=index+delta;if(index<0||index>=out.length||j<0||j>=out.length)return out;[out[index],out[j]]=[out[j],out[index]];return out;}
 
@@ -134,12 +168,39 @@ function polaroid(g,img,W,H,rot,dx,alpha){
   g.translate(W/2+dx,H/2);g.rotate(rot);g.shadowColor='rgba(80,48,20,.45)';g.shadowBlur=m*.04;g.shadowOffsetY=m*.015;g.fillStyle='#fffdf9';g.fillRect(-fw/2,-fh/2,fw,fh);g.shadowColor='transparent';
   g.drawImage(img,-w/2,-fh/2+m*.03,w,h);g.restore();
 }
-/* Draw one frame. slides: [{img}]; opts: {transition, title, subtitle, outro}. */
+/* Warm sepia wash and a soft dark vignette for nostalgic films. */
+function vintage(g,W,H,alpha=1){
+  g.save();g.globalAlpha=alpha;g.fillStyle='rgba(150,96,40,.13)';g.fillRect(0,0,W,H);
+  const m=Math.max(W,H),gr=g.createRadialGradient(W/2,H/2,m*.28,W/2,H/2,m*.72);gr.addColorStop(0,'rgba(40,22,8,0)');gr.addColorStop(1,'rgba(40,22,8,.5)');g.fillStyle=gr;g.fillRect(0,0,W,H);g.restore();
+}
+/* The year/date progression at the bottom, the current photo's date highlighted; a film-style date stamp in the corner. */
+function drawStamps(g,W,H,stamps,index,progress){
+  const tl=stampTimeline(stamps,index);if(!tl.labels.length)return;
+  const m=Math.min(W,H),fs=Math.round(m*.036),sep='  →  ';let from=0,labels=tl.labels;
+  if(labels.length>6){from=Math.max(0,Math.min(labels.length-6,tl.current-2));labels=labels.slice(from,from+6);}
+  g.save();g.font='600 '+fs+'px '+FONT;g.textBaseline='middle';g.textAlign='left';
+  const widths=labels.map(l=>g.measureText(l).width),sw=g.measureText(sep).width,total=widths.reduce((a,b)=>a+b,0)+sw*(labels.length-1),padX=fs*.9,bw=Math.min(W*.94,total+padX*2),bh=fs*2,x0=(W-bw)/2,y=H-bh-m*.04;
+  g.fillStyle='rgba(40,24,12,.58)';g.fillRect(x0,y,bw,bh);
+  let x=(W-total)/2;const cy=y+bh/2,pulse=.75+.25*Math.min(1,(progress||0)*3);
+  labels.forEach((l,i)=>{const on=i+from===tl.current;g.fillStyle=on?'rgba(255,217,138,'+pulse+')':'rgba(255,240,220,.62)';g.font=(on?'800 ':'500 ')+fs+'px '+FONT;g.fillText(l,x,cy);x+=widths[i];if(i<labels.length-1){g.fillStyle='rgba(255,240,220,.5)';g.font='500 '+fs+'px '+FONT;g.fillText(sep,x,cy);x+=sw;}});
+  const cur=stamps[Math.max(0,Math.min(stamps.length-1,index))];
+  if(cur){g.font='700 '+Math.round(m*.05)+'px "Courier New",ui-monospace,monospace';g.textAlign='right';g.textBaseline='top';g.shadowColor='rgba(255,120,30,.55)';g.shadowBlur=m*.012;g.fillStyle='rgba(255,159,64,.92)';g.fillText(cur,W-m*.05,m*.05);}
+  g.restore();
+}
+/* Draw one frame. slides: [{img}]; opts: {transition, title, subtitle, outro, brand, nostalgic, stamps}. */
 function drawFrame(g,W,H,plan,t,slides,opts){
-  const f=frameAt(t,plan),tr=opts.transition||'crossfade';
+  const f=frameAt(t,plan),tr=opts.transition||'crossfade',warm=!!opts.nostalgic||tr==='thenNowWipe';
   paper(g,W,H);
   const drawSlide=(i,local,alpha,incoming)=>{
     const s=slides[i];if(!s||!s.img)return;const p=Math.min(1,Math.max(0,local/plan.slide));
+    if(tr==='thenNowWipe'){
+      if(!incoming){g.save();g.globalAlpha=alpha>=1?1:alpha;cover(g,s.img,W,H,1.02+.04*p);g.restore();return;}
+      // curtain: the next photo is revealed from the left behind a warm vintage divider
+      const x=W*ease(f.mix);g.save();g.beginPath();g.rect(0,0,x,H);g.clip();cover(g,s.img,W,H,1.02);g.restore();
+      g.save();const m=Math.min(W,H);g.shadowColor='rgba(60,30,10,.6)';g.shadowBlur=m*.03;g.fillStyle='#f3d9a4';g.fillRect(x-m*.004,0,m*.008,H);g.shadowColor='transparent';
+      g.fillStyle='#c8643c';g.beginPath();g.arc(x,H/2,m*.022,0,Math.PI*2);g.fill();g.fillStyle='#fff6e6';g.beginPath();g.arc(x,H/2,m*.009,0,Math.PI*2);g.fill();g.restore();
+      return;
+    }
     if(tr==='polaroid'){const rot=(i%2?1:-1)*.035;const dx=incoming?W*(1-ease(f.mix)):(f.mix?-W*.08*ease(f.mix):0);polaroid(g,s.img,W,H,rot,dx,incoming?1:alpha);}
     else if(tr==='kenburns'){g.save();g.globalAlpha=alpha;const dir=i%2?1:-1;cover(g,s.img,W,H,1.02+.12*p,dir*W*.03*(p-.5),dir*H*.015*(p-.5));g.restore();}
     else{g.save();g.globalAlpha=alpha;cover(g,s.img,W,H,1.02);g.restore();}
@@ -150,9 +211,12 @@ function drawFrame(g,W,H,plan,t,slides,opts){
     if(f.mix>0&&slides.length)drawSlide(0,0,f.mix,true);
   }else if(f.phase==='slide'){
     drawSlide(f.index,f.local,tr==='polaroid'?1:1,false);
-    if(f.mix>0){if(f.index+1<slides.length){if(tr==='polaroid')drawSlide(f.index+1,0,1,true);else drawSlide(f.index+1,f.mix*plan.trans,f.mix,true);}else{g.save();g.globalAlpha=f.mix;paper(g,W,H);g.restore();}}
+    if(f.mix>0){if(f.index+1<slides.length){if(tr==='polaroid'||tr==='thenNowWipe')drawSlide(f.index+1,0,1,true);else drawSlide(f.index+1,f.mix*plan.trans,f.mix,true);}else{g.save();g.globalAlpha=f.mix;paper(g,W,H);g.restore();}}
+    if(warm)vintage(g,W,H);
+    if(opts.stamps&&opts.stamps.length)drawStamps(g,W,H,opts.stamps,f.mix>.5&&f.index+1<slides.length?f.index+1:f.index,f.mix>.5?f.mix-.5:f.progress);
   }else if(f.phase==='outro'||f.phase==='end'){
-    const a=f.phase==='end'?1:Math.min(1,f.local/.6);card(g,W,H,opts.outro,'Album Keeper',a,last);
+    const a=f.phase==='end'?1:Math.min(1,f.local/.6);card(g,W,H,opts.outro,opts.brand||BRAND,a,last);
+    if(warm)vintage(g,W,H,.6*a);
   }
   return f;
 }
@@ -167,8 +231,9 @@ function select(entries,value){const s=mk('select');for(const [v,text] of entrie
 function openStudio(dlg,ctx){
   if(!dlg||!ctx)return null;
   const t=ctx.t,ac0=new AbortController(),sig={signal:ac0.signal};
-  const cur=curateStory(ctx.items,{scoreOf:ctx.scoreOf});
-  let rows=cur.candidates,aspect='16:9',transition='crossfade',music='guitar',muted=false,slide=3.5,customBuffer=null,audio=null,running=null,exporting=false;
+  const nostalgic=!!ctx.nostalgicCompare,planned=planStoryVideo(ctx.items,{scoreOf:ctx.scoreOf,nostalgicCompare:nostalgic,title:ctx.title,dateStart:ctx.dateStart,fallbackTitle:ctx.fallbackTitle||'',t});
+  const brandText=t('appName'),brand=brandText&&brandText!=='appName'?brandText:BRAND;
+  let rows=planned.candidates,aspect='16:9',transition=planned.transition,music=planned.music,muted=false,slide=3.5,customBuffer=null,audio=null,running=null,exporting=false;
   const images=new Map();
   dlg.replaceChildren();dlg.setAttribute('aria-labelledby','svHeading');
   const head=mk('div','sv-head'),h=mk('h3','',t('svTitle')),close=btn('btn sv-close',t('close'));h.id='svHeading';head.append(h,close);
@@ -177,7 +242,8 @@ function openStudio(dlg,ctx){
   // photo list
   const listHead=mk('h4','',t('svPhotos')),list=mk('ol','sv-list'),count=mk('p','sv-count');count.setAttribute('aria-live','polite');
   // settings
-  const titleIn=mk('input');titleIn.type='text';titleIn.value=defaultTitle({title:ctx.title,dateStart:ctx.dateStart,items:ctx.items},ctx.fallbackTitle||'');titleIn.maxLength=60;
+  const titleIn=mk('input');titleIn.type='text';titleIn.value=planned.title;titleIn.maxLength=60;
+  if(nostalgic)dlg.classList.add('sv-nostalgic');else dlg.classList.remove('sv-nostalgic');
   const outroIn=mk('input');outroIn.type='text';outroIn.value=defaultOutro(t);outroIn.maxLength=80;
   const trSel=select(Object.entries(TRANSITIONS).map(([k,v])=>[k,t(v)]),transition);
   const muSel=select(Object.entries(MUSIC_KEYS).map(([k,v])=>[k,t(v)]),music);
@@ -200,7 +266,9 @@ function openStudio(dlg,ctx){
   const chosen=()=>rows.filter(r=>r.include);
   const g=canvas.getContext('2d');
   function sizeCanvas(){const d=dimensionsFor(aspect);canvas.width=d.width;canvas.height=d.height;stage.dataset.aspect=aspect;}
-  function opts(){const sel=chosen(),ts=sel.map(r=>timeOf(r.item)).filter(Boolean),a=ts.length?dateKey(Math.min(...ts)):'',b=ts.length?dateKey(Math.max(...ts)):'';return{transition,title:titleIn.value.trim()||defaultTitle({items:sel.map(r=>r.item)},ctx.fallbackTitle||''),subtitle:[a===b?a:a+' – '+b,t('svPhotoCount',{n:sel.length})].filter(Boolean).join(' · '),outro:outroIn.value.trim()};}
+  function opts(){const sel=chosen(),ts=sel.map(r=>timeOf(r.item)).filter(Boolean),a=ts.length?dateKey(Math.min(...ts)):'',b=ts.length?dateKey(Math.max(...ts)):'';
+    const stamps=nostalgic?sel.map(r=>dateStamp(timeOf(r.item))):null;
+    return{transition,nostalgic,stamps,brand,title:titleIn.value.trim()||(nostalgic?nostalgicTitle(sel.map(r=>r.item),t):defaultTitle({items:sel.map(r=>r.item)},ctx.fallbackTitle||'')),subtitle:[a===b?a:a+' – '+b,t('svPhotoCount',{n:sel.length})].filter(Boolean).join(' · '),outro:outroIn.value.trim()};}
   function renderList(){
     list.replaceChildren();
     rows.forEach((r,i)=>{
@@ -281,12 +349,12 @@ function openStudio(dlg,ctx){
     catch(e){customBuffer=null;music='none';muSel.value='none';fileField.hidden=true;status.textContent=t('svAudioFail');}
   },sig);
   close.addEventListener('click',()=>dlg.close(),sig);
-  dlg.addEventListener('close',()=>{if(running){if(running.cancel)running.cancel();running.stop();running=null;}ac0.abort();for(const im of images.values())if(im&&im.close)try{im.close();}catch(e){/* ignore */}images.clear();if(audio)audio.close().catch(()=>{});audio=null;if(ctx.onClose)ctx.onClose();},{once:true});
+  dlg.addEventListener('close',()=>{dlg.classList.remove('sv-nostalgic');if(running){if(running.cancel)running.cancel();running.stop();running=null;}ac0.abort();for(const im of images.values())if(im&&im.close)try{im.close();}catch(e){/* ignore */}images.clear();if(audio)audio.close().catch(()=>{});audio=null;if(ctx.onClose)ctx.onClose();},{once:true});
   renderList();sizeCanvas();
   if(!dlg.open)dlg.showModal();
   drawStill();
   return{get rows(){return rows;},chosen};
 }
 
-return{ASPECTS,TRANSITIONS,MUSIC_KEYS,SOUNDTRACKS,SLIDE_SECONDS,timeOf,dimensionsFor,defaultCount,curateStory,defaultTitle,defaultOutro,moveItem,planTimeline,frameAt,soundtrackNotes,scheduleSoundtrack,pickMimeType,extFor,safeFileName,drawFrame,openStudio};
+return{ASPECTS,TRANSITIONS,MUSIC_KEYS,SOUNDTRACKS,SLIDE_SECONDS,BRAND,timeOf,dimensionsFor,defaultCount,curateStory,defaultTitle,defaultOutro,nostalgicTitle,dateStamp,stampTimeline,planStoryVideo,moveItem,planTimeline,frameAt,soundtrackNotes,scheduleSoundtrack,pickMimeType,extFor,safeFileName,drawFrame,renderFrame:drawFrame,openStudio,openStoryVideoDialog:openStudio};
 });

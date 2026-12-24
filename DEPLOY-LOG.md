@@ -1,4 +1,4 @@
-# Album Keeper 部署紀錄（DEPLOY-LOG）
+# 主恢復相簿收納師 Lord's Recovery Album Keeper 部署紀錄（DEPLOY-LOG）
 
 | 日期時間（Asia/Taipei） | 版本 | 核准來源 | 分支與 Commit | 測試結果 | Production 部署 ID／網址 | 回滾目標（上一版） | D1 / R2 | 驗收實測 | 未驗證項目 |
 |---|---|---|---|---|---|---|---|---|---|

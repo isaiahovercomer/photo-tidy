@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>相簿收納大師</title>
-<meta name="claude:search" content="相簿收納大師是在自己裝置上執行的照片和影片整理工具。選一個資料夾或一批檔案，它會找出相似與重複的照片和影片並建議保留哪一個，把同一張臉歸成一群讓你輸入名字後搬進以名字命名的資料夾。介面有時間軸、地點與活動、人物、智慧分類、相似與清理、以圖搜相簿等檢視，淺色與深色主題皆可，有繁體中文、簡體中文與英文。Album Keeper, photo and video organizer, duplicate finder, face grouping.">
+<title>主恢復相簿收納師</title>
+<meta name="claude:search" content="主恢復相簿收納師是在自己裝置上執行的照片和影片整理工具。選一個資料夾或一批檔案，它會找出相似與重複的照片和影片並建議保留哪一個，把同一張臉歸成一群讓你輸入名字後搬進以名字命名的資料夾。介面有時間軸、地點與活動、人物、智慧分類、相似與清理、以圖搜相簿等檢視，淺色與深色主題皆可，有繁體中文、簡體中文與英文。Lord's Recovery Album Keeper, photo and video organizer, duplicate finder, face grouping.">
 <meta name="description" content="在自己的裝置上依時間軸、地點與人物瀏覽照片和影片，找出相似與重複的項目，確認後搬進整理好的資料夾。未登入時全在本機處理；照片和影片只在你啟動 Google Drive 備份或雲端預覽同步時上傳。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="相簿收納大師 Album Keeper">
+<meta property="og:title" content="主恢復相簿收納師 Lord's Recovery Album Keeper">
 <meta property="og:description" content="找出相似照片和影片、依人臉分類、自動命名資料夾。在你的裝置上處理，可選擇備份到個人 Google Drive。">
 <meta property="og:url" content="https://album-keeper.pages.dev/">
 <meta property="og:image" content="https://album-keeper.pages.dev/og.png">
@@ -693,6 +693,102 @@ dialog.fs-dlg::backdrop{background:rgba(20,12,6,.86)}
 .ai-why{margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 [data-album-theme="walnut"] .ai-panel{border-radius:4px}
 .query-drop label{display:block;max-width:100%;min-width:0}.query-drop input[type="file"]{max-width:100%;min-width:0}
+/* v3.4.0 聚會與時光: church scenes, period comparison wall, then & now */
+#s-church{min-width:0}
+.church-panel{display:flex;flex-direction:column;gap:14px;min-width:0;max-width:100%}
+.church-tabs{display:flex;flex-wrap:wrap;max-width:100%;gap:2px}
+.church-tabs button{flex:1 1 auto;white-space:normal;min-height:44px}
+.church-tabs button[aria-selected="true"]{background:var(--card);font-weight:700;box-shadow:0 1px 3px var(--shade);color:var(--ink)}
+.church-pane{display:flex;flex-direction:column;gap:12px;min-width:0}
+.church-chips{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.church-chip{--scene:#8a6a4f;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;cursor:pointer;text-align:left;border-left:4px solid var(--scene)}
+.church-chip[aria-pressed="true"]{background:var(--scene);border-color:var(--scene);color:#fff;font-weight:700}
+.church-chip-count{font-variant-numeric:tabular-nums;font-size:12.5px;padding:0 7px;border-radius:999px;background:rgba(0,0,0,.07)}
+.church-chip[aria-pressed="true"] .church-chip-count,.church-chip[aria-pressed="true"] .church-learned{background:rgba(255,255,255,.24);color:#fff}
+.church-learned{font-size:11.5px;padding:0 7px;border-radius:999px;background:#fdefd2;color:#8a5410;font-weight:700}
+.church-icon{font-size:15px;line-height:1}
+.church-actions .btn{white-space:normal}
+.church-hint{margin:0}
+.church-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr))}
+.church-card figcaption{gap:6px}
+.church-badges{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.church-badge{--scene:#8a6a4f;display:inline-flex;align-items:center;gap:4px;max-width:100%;font-size:12px;line-height:1.4;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--scene) 16%,var(--card));color:var(--ink);border:1px solid color-mix(in srgb,var(--scene) 45%,transparent);font-weight:700;overflow-wrap:anywhere}
+.church-tier,.church-venue{font-size:11.5px}
+.church-venue{background:#fdefd2;color:#8a5410}
+.church-ex-btn{align-self:flex-start;max-width:100%;white-space:normal}
+.church-more{align-self:center}
+.church-field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0;max-width:100%}
+.church-field select,.church-field input,.ex-dlg input[type=text]{min-height:42px;max-width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--well);color:var(--ink);font:inherit;font-size:14px}
+.church-sub{margin:0}
+.church-cmp-controls{align-items:flex-end}
+.cmp-wall{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min(78vw,220px),1fr);gap:14px;overflow-x:auto;max-width:100%;padding:4px 2px 12px;scroll-snap-type:x proximity;overscroll-behavior-inline:contain}
+.cmp-col{scroll-snap-align:start;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 8px 18px -14px var(--shade)}
+.cmp-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px dashed var(--line);padding-bottom:6px;margin-bottom:8px}
+.cmp-period{font-family:var(--display);font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.cmp-count{font-size:12.5px;color:var(--muted)}
+.cmp-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cmp-thumb{border:0;padding:0;background:var(--soft);aspect-ratio:1;cursor:pointer;border-radius:4px;overflow:hidden}
+.cmp-thumb canvas{display:block;width:100%;height:100%}
+.cmp-more{display:grid;place-items:center;aspect-ratio:1;border-radius:4px;background:var(--well);color:var(--muted);font-weight:700}
+.tn-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.tn-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0;box-shadow:0 10px 22px -16px var(--shade)}
+.tn-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
+.tn-pol{margin:0;background:#fffdf9;padding:6px 6px 8px;border-radius:3px;box-shadow:0 2px 0 #efe1cc,0 8px 16px -10px rgba(120,72,30,.55);position:relative;min-width:0}
+.tn-pol:first-child{transform:rotate(-1.6deg)}.tn-pol:last-child{transform:rotate(1.4deg)}
+.tn-open{border:0;padding:0;background:#e9dccb;display:block;width:100%;aspect-ratio:1;cursor:pointer;filter:sepia(.18)}
+.tn-open canvas{display:block;width:100%;height:100%}
+.tn-stamp{position:absolute;right:10px;bottom:14px;font:700 13px "Courier New",ui-monospace,monospace;color:#ff9f40;text-shadow:0 0 4px rgba(255,120,30,.6),0 1px 1px rgba(0,0,0,.5);pointer-events:none}
+.tn-arrow{font-size:20px;color:var(--muted)}
+.tn-span{margin:0;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tn-reasons{display:flex;flex-wrap:wrap;gap:5px}
+.tn-reason{background:#fdefd2;color:#8a5410}.tn-same_scene{background:#e4f1e8;color:#2f6b3c}.tn-same_people{background:#f6e3ee;color:#874066}
+.tn-actions{display:flex;flex-wrap:wrap;gap:8px}.tn-actions .btn{white-space:normal;flex:1 1 140px}
+dialog.tn-dlg{background:#1c1612;color:#f6ebdd;padding:14px;display:none;flex-direction:column;gap:10px;overflow:auto}
+dialog.tn-dlg[open]{display:flex}
+.tn-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tn-head h3{font-family:var(--display);margin:0;padding:0;border:0;font-size:22px;color:#f6ebdd;min-width:0}
+.tn-dlg .tn-span{color:#ffd98a}
+.tn-dlg .seg{background:rgba(255,255,255,.12);align-self:flex-start;max-width:100%;flex-wrap:wrap}
+.tn-dlg .seg button{color:#f6ebdd}.tn-dlg .seg button[aria-pressed="true"]{background:#c8643c;color:#fff}
+:root dialog.tn-dlg .btn:not(.btn-story){background:rgba(255,255,255,.1);color:#f6ebdd;border-color:rgba(255,255,255,.22)}
+.tn-dlg .church-field{color:#e9d9c6}.tn-dlg .church-field select{background:#2f261f;color:#f6ebdd;border-color:#4a3b2e}
+.tn-stage{position:relative;width:100%;max-width:1100px;align-self:center;aspect-ratio:4/3;max-height:62vh;background:#000;border-radius:6px;overflow:hidden;touch-action:none;cursor:ew-resize;user-select:none}
+.tn-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:sepia(.12)}
+.tn-divider{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#f3d9a4;box-shadow:0 0 12px rgba(60,30,10,.7);pointer-events:none}
+.tn-handle{position:absolute;top:50%;left:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#c8643c;color:#fff;display:grid;place-items:center;font-size:18px;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.tn-date{font:700 15px "Courier New",ui-monospace,monospace;color:#ff9f40;text-shadow:0 0 5px rgba(255,120,30,.6),0 1px 1px #000}
+.tn-stage .tn-date{position:absolute;bottom:12px;pointer-events:none}.tn-date-b{left:12px}.tn-date-a{right:12px}
+.tn-range{width:100%;max-width:1100px;align-self:center;accent-color:#c8643c;min-height:32px}
+.tn-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;width:100%;max-width:1100px;align-self:center}
+.tn-sfig{margin:0;background:#fffdf9;padding:8px 8px 12px;border-radius:3px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tn-sfig img{width:100%;max-height:52vh;object-fit:contain;background:#000;filter:sepia(.12)}
+.tn-sfig .tn-date{text-align:center}
+.tn-dlg .tn-actions{justify-content:center}.tn-dlg .tn-actions .btn{flex:0 1 360px}
+.ex-dlg{width:min(620px,calc(100vw - 24px))}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:8px;margin:10px 0}
+.ex-opt{--scene:#8a6a4f;display:flex;align-items:center;gap:6px;min-height:46px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);border-left:5px solid var(--scene);background:var(--card);color:var(--ink);text-align:left;cursor:pointer;font-size:13.5px;min-width:0}
+.ex-opt[aria-checked="true"]{background:var(--scene);color:#fff;border-color:var(--scene);font-weight:700}
+.ex-opt-label{overflow-wrap:anywhere;min-width:0}
+.ex-venue{margin-top:4px}
+.ex-dlg input[type=text]{width:100%;box-sizing:border-box;margin-bottom:10px}
+.ex-manage{display:flex;flex-direction:column;gap:12px;max-height:56vh;overflow:auto}
+.ex-scene-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.ex-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ex-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--well)}
+.ex-name{font-weight:600;overflow-wrap:anywhere}.ex-meta{grid-column:1;font-size:12px;color:var(--muted)}.ex-row .btn-sm{grid-column:2;grid-row:1/span 2}
+#lightbox .lb-nav #lbExemplar{white-space:normal}
+:root[data-theme="dark"] .church-learned,:root[data-theme="dark"] .church-venue,:root[data-theme="dark"] .tn-reason{background:#3a2a12;color:#f5cd84}
+:root[data-theme="dark"] .tn-same_scene{background:#1f3527;color:#a8dcb4}:root[data-theme="dark"] .tn-same_people{background:#3d2433;color:#f0b9d6}
+:root[data-theme="dark"] .church-chip-count{background:rgba(255,255,255,.1)}
+:root[data-theme="dark"] .tn-pol,:root[data-theme="dark"] .tn-sfig{background:#352b23;box-shadow:0 2px 0 #1a1410,0 12px 22px -12px #000}
+[data-album-theme="walnut"] .cmp-col,[data-album-theme="walnut"] .tn-card,[data-album-theme="walnut"] .church-chip,[data-album-theme="walnut"] .ex-opt{border-radius:3px}
+[data-album-theme="linen"] .cmp-col,[data-album-theme="linen"] .tn-card{box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px var(--line)}
+[data-album-theme="darkroom"] .cmp-col,[data-album-theme="darkroom"] .tn-card{border-color:#51443a;box-shadow:0 0 0 1px rgba(217,138,54,.18)}
+[data-album-theme="darkroom"] .cmp-period{color:#D98A36}
+[data-album-theme="polaroid"] .cmp-col{border-radius:4px;box-shadow:0 2px 0 #efe1cc,0 12px 22px -16px rgba(120,72,30,.6)}
+[data-album-theme="polaroid"][data-theme="dark"] .cmp-col{box-shadow:0 2px 0 #1a1410,0 12px 22px -14px #000}
+@media(max-width:420px){.church-chip{font-size:13px;padding:5px 10px}.tn-pair{gap:3px}.tn-arrow{font-size:16px}.church-cmp-controls>*{flex:1 1 100%}.tn-head h3{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.tn-pol:first-child,.tn-pol:last-child{transform:none}}
 </style>
 </head>
 <body>
@@ -701,7 +797,7 @@ dialog.fs-dlg::backdrop{background:rgba(20,12,6,.86)}
  <div class="hub-row">
   <div class="brand">
     <span class="hub-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.4-2h4.8l1.4 2h1.7A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/><circle cx="17" cy="9" r=".6" fill="currentColor"/></svg></span>
-    <div class="hub-title"><h1 data-i18n="appName">相簿收納大師</h1><p id="hubGreeting" class="hub-sub">今天要整理哪一本相簿呢？</p></div>
+    <div class="hub-title"><h1 data-i18n="appName">主恢復相簿收納師</h1><p id="hubGreeting" class="hub-sub">今天要整理哪一本相簿呢？</p></div>
   </div>
   <div class="tools">
     <button id="themePickerBtn" class="theme-picker" type="button" aria-haspopup="dialog"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-picker-label"><span data-i18n="albumThemeLabel">佈景主題</span><span aria-hidden="true">：</span><strong id="themePickerCurrent">暖陽拍立得牆</strong></span></button>
@@ -731,7 +827,7 @@ dialog.fs-dlg::backdrop{background:rgba(20,12,6,.86)}
 <div id="nextBatchBanner" class="wrap next-batch" hidden><div class="next-batch-in"><strong data-i18n="nextBatchLead">分批掃描</strong><button id="scanNextBatchBtn" class="btn btn-primary" type="button"></button><button id="resumeFacesBtn" class="btn btn-cloud" type="button" hidden></button></div></div>
 <nav class="wrap steps" aria-label="Views">
   <button type="button" data-step="pick" data-i18n="st1">選取</button><button type="button" data-step="scan" disabled data-i18n="st2">分析</button>
-  <button type="button" data-step="timeline" disabled data-i18n="timeline">時間軸</button><button type="button" id="topPicksBtn" data-step="picks" disabled data-i18n="topPicks">精選佳作</button><button type="button" data-step="places" disabled data-i18n="places">地點與活動</button><button type="button" data-step="people" disabled data-i18n="st4">人物</button><button type="button" data-step="categories" disabled data-i18n="categories">智慧分類</button><button type="button" data-step="similar" disabled data-i18n="cleanup">相似與清理</button><button type="button" data-step="search" disabled data-i18n="imageSearch">以圖搜相簿</button><button type="button" data-step="done" disabled data-i18n="history">完成／紀錄</button>
+  <button type="button" data-step="timeline" disabled data-i18n="timeline">時間軸</button><button type="button" id="topPicksBtn" data-step="picks" disabled data-i18n="topPicks">精選佳作</button><button type="button" data-step="places" disabled data-i18n="places">地點與活動</button><button type="button" id="churchNavBtn" data-step="church" disabled data-i18n="churchNav">聚會與時光</button><button type="button" data-step="people" disabled data-i18n="st4">人物</button><button type="button" data-step="categories" disabled data-i18n="categories">智慧分類</button><button type="button" data-step="similar" disabled data-i18n="cleanup">相似與清理</button><button type="button" data-step="search" disabled data-i18n="imageSearch">以圖搜相簿</button><button type="button" data-step="done" disabled data-i18n="history">完成／紀錄</button>
 </nav>
 <div id="batchBar" class="wrap action-bar" hidden><button id="batchSelectModeBtn" class="btn btn-util" type="button" aria-pressed="false" data-i18n="selectMode">選取模式</button><button id="batchSelectAllBtn" class="btn btn-util" type="button" data-i18n="selectAll">全選</button><button id="batchDeselectBtn" class="btn btn-util" type="button" data-i18n="deselectAll">取消全選</button><strong id="batchCount" aria-live="polite"></strong><button id="cullModeBtn" class="btn btn-cull" type="button" data-i18n="cullMode">極速挑片</button><button id="batchStoryBtn" class="btn btn-story" type="button" data-i18n="storyBtnShort">生成故事短片</button><button id="batchFavBtn" class="btn btn-warm" type="button" data-i18n="batchFavorite">加入收藏</button><button id="batchDeleteBtn" class="btn btn-danger" type="button" data-i18n="batchDelete">移至待刪除</button></div>
 <main class="wrap">
@@ -799,6 +895,7 @@ dialog.fs-dlg::backdrop{background:rgba(20,12,6,.86)}
 <div class="new-controls"><label><span data-i18n="archive">按時間／活動歸檔資料夾</span> <select id="archiveMode"><option value="event" data-i18n="archiveEvent">依活動</option><option value="month" data-i18n="archiveMonth">依年月</option></select></label><button class="btn" type="button" id="archiveRun" data-i18n="archive">按時間／活動歸檔資料夾</button><button class="btn" type="button" id="timelineCleanup" data-i18n="cleanup">相似與清理</button><button class="btn btn-warm" type="button" id="timelineSlideshow" data-i18n="playSlideshow">播放幻燈片</button><button class="btn btn-gold" type="button" id="timelinePicks" data-i18n="topPicks">精選佳作</button></div><div id="timelineList"></div>
 </section>
 <section id="s-picks" class="panel" hidden><div id="topPicksPanel"><h2 data-i18n="topPicks">精選佳作</h2><p class="lead" data-i18n="topPicksLead">依清晰度、曝光、色彩、對比與構圖自動評分（0–100 分），全部在本機計算，不下載任何模型。</p><div class="new-controls picks-controls"><label><span data-i18n="topPicksShow">顯示前</span> <select id="topPicksLimit"><option value="12">12</option><option value="24" selected>24</option><option value="48">48</option><option value="96">96</option></select></label><button id="picksSlideshow" class="btn btn-warm" type="button" data-i18n="playSlideshow">播放幻燈片</button><button id="picksCull" class="btn btn-cull" type="button" data-i18n="cullMode">極速挑片</button><button id="picksStory" class="btn btn-story" type="button" data-i18n="storyBtnShort">生成故事短片</button></div><p id="topPicksEmpty" class="note info" data-i18n="topPicksEmpty" hidden>還沒有可評分的照片，請先選取並分析照片。</p><div id="topPicksList" class="tiles picks-list"></div></div></section><section id="s-places" class="panel" hidden><h2 data-i18n="places">地點與活動</h2><div id="placesList"></div></section>
+<section id="s-church" class="panel" hidden><h2 data-i18n="churchNav">聚會與時光</h2><p class="lead" data-i18n="churchLead">依主日、禱告、小排、特會、福音、受浸等 12 類主恢復聚會行動自動分類，並對照歷年同類聚會與滄海桑田的今昔變化；全部在本機計算。</p><div id="churchPanel" class="church-panel"></div></section>
 <section id="s-similar" class="panel" hidden>
   <h2 data-i18n="simTitle">相似照片</h2>
   <p class="sum" id="simSum"></p>
@@ -889,6 +986,9 @@ dialog.fs-dlg::backdrop{background:rgba(20,12,6,.86)}
 <dialog id="slideshowDlg" class="fs-dlg ss-dlg" aria-label="全螢幕幻燈片" data-i18n-aria="slideshowAria"></dialog>
 <dialog id="cullDlg" class="fs-dlg cull-dlg" aria-label="極速挑片" data-i18n-aria="cullMode"></dialog>
 <dialog id="storyVideoDlg" class="fs-dlg sv-dlg" aria-label="故事短片工作室" data-i18n-aria="svTitle"></dialog>
+<dialog id="thenNowDlg" class="fs-dlg tn-dlg" aria-label="滄海桑田・時光比對" data-i18n-aria="tnTitle"></dialog>
+<dialog id="churchExemplarDlg" class="ex-dlg" aria-label="設為場景範例" data-i18n-aria="exTitle"></dialog>
+<dialog id="churchManageDlg" class="ex-dlg" aria-label="管理場景範例" data-i18n-aria="exManageTitle"></dialog>
 <dialog id="dlg" aria-labelledby="dlgTitle">
   <h3 id="dlgTitle"></h3>
   <div id="dlgBody"></div>
@@ -903,7 +1003,7 @@ dialog.fs-dlg::backdrop{background:rgba(20,12,6,.86)}
 </dialog>
 <div id="lightbox" role="dialog" aria-modal="true" aria-label="照片檢視" data-i18n-aria="lbAria" hidden>
   <div id="lbMedia"><img id="lbCompare" alt="建議保留" data-i18n-alt="keepBadge" hidden><img id="lbImg" alt=""><video id="lbVideo" controls playsinline hidden></video></div>
-  <div class="lb-nav"><button id="lbPrev" class="btn" type="button" data-i18n="lbPrev">上一張</button><button id="lbNext" class="btn" type="button" data-i18n="lbNext">下一張</button><button id="lbStudio" class="btn" type="button" data-i18n="lbStudio">AI 修圖／一鍵優化</button><button id="lbSelect" class="btn btn-util" type="button" aria-pressed="false" data-i18n="selectPhoto">選取</button><button id="lbDelete" class="btn btn-danger" type="button" data-i18n="del">刪除</button><button id="lbCompareBtn" class="btn" type="button" aria-pressed="false" data-i18n="lbCompare">並排比較</button></div>
+  <div class="lb-nav"><button id="lbPrev" class="btn" type="button" data-i18n="lbPrev">上一張</button><button id="lbNext" class="btn" type="button" data-i18n="lbNext">下一張</button><button id="lbStudio" class="btn" type="button" data-i18n="lbStudio">AI 修圖／一鍵優化</button><button id="lbSelect" class="btn btn-util" type="button" aria-pressed="false" data-i18n="selectPhoto">選取</button><button id="lbDelete" class="btn btn-danger" type="button" data-i18n="del">刪除</button><button id="lbCompareBtn" class="btn" type="button" aria-pressed="false" data-i18n="lbCompare">並排比較</button><button id="lbExemplar" class="btn btn-warm" type="button" data-i18n="churchSetExemplar">設為場景範例</button></div>
   <div id="lbCap"></div>
   <div id="lbScore" class="lb-score" aria-live="polite"></div>
   <button id="lbClose" class="btn" type="button" data-i18n="close">關閉</button>
@@ -926,6 +1026,7 @@ dialog.fs-dlg::backdrop{background:rgba(20,12,6,.86)}
 <script src="curation-tools.js"></script>
 <script src="local-ai-search.js"></script>
 <script src="story-video.js"></script>
+<script src="church-scenes.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

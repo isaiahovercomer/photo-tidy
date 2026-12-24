@@ -98,7 +98,7 @@ test('故事短片：畫面比例、片頭片尾預設、轉場與配樂選項',
  assert.equal(V.defaultTitle({title:'2026-12-24 台中',dateStart:day(2026,12,24)}),'2026-12-24 台中');
  assert.equal(V.defaultTitle({items:[photo({mtime:day(2025,3,9)}),photo({mtime:day(2025,3,2)})]},'我們的故事'),'2025-03-02 我們的故事');
  assert.equal(V.defaultOutro(k=>'['+k+']'),'[svOutroDefault]');
- assert.deepEqual(Object.keys(V.TRANSITIONS),['crossfade','polaroid','kenburns']);assert.deepEqual(Object.keys(V.MUSIC_KEYS),['guitar','piano','travel','custom','none']);
+ assert.deepEqual(Object.keys(V.TRANSITIONS),['crossfade','polaroid','kenburns','thenNowWipe']);assert.deepEqual(Object.keys(V.MUSIC_KEYS),['guitar','piano','travel','custom','none']);
  assert.deepEqual(Object.keys(V.SOUNDTRACKS),['guitar','piano','travel']);
 });
 test('故事短片：程序化配樂音符可重現、在長度內；時間軸與 MIME 選擇',()=>{
@@ -212,8 +212,9 @@ test('HTML：新面板、按鈕、對話框與腳本順序',()=>{
  const src=read('app.js');assert.match(src,/const ORDER = \[[^\]]*'picks'/);assert.match(src,/batchViews = new Set\(\[[^\]]*'picks'/);assert.match(src,/renderMemories\(\);/);assert.match(src,/renderLightboxScore\(it\)/);
 });
 test('版本：sw.js、health、CSP 與 CHANGELOG',()=>{
- const sw=read('sw.js');assert.match(sw,/const CACHE = 'album-keeper-v3\.3\.0-studio';/);for(const f of NEW_FILES)assert.match(sw,new RegExp("'"+f.replace('.','\\.')+"'"),f);
- assert.match(read('functions/api/health.ts'),/version: '3\.3\.0'/);assert.match(read('app.js'),/const VERSION = '3\.3\.0';/);assert.match(read('CHANGELOG.md'),/^# v3\.3\.0/);
+ // v3.4.0+ bumps the version; this test now checks that the v3.3.0 files stay cached and every version agrees
+ const sw=read('sw.js'),v=read('app.js').match(/const VERSION = '(\d+\.\d+\.\d+)';/)[1];assert.match(sw,new RegExp("const CACHE = 'album-keeper-v"+v.replace(/\./g,'\\.')+"-"));for(const f of NEW_FILES)assert.match(sw,new RegExp("'"+f.replace('.','\\.')+"'"),f);
+ assert.match(read('functions/api/health.ts'),new RegExp("version: '"+v.replace(/\./g,'\\.')+"'"));assert.match(read('CHANGELOG.md'),/^# v3\.3\.0/m);
  const csp=read('_headers').match(/Content-Security-Policy: (.*)/)[1];
  assert.match(csp,/script-src [^;]*https:\/\/cdn\.jsdelivr\.net/);assert.match(csp,/connect-src [^;]*https:\/\/huggingface\.co/);assert.doesNotMatch(csp,/'unsafe-eval'|script-src[^;]*\*/);assert.match(csp,/frame-ancestors 'none'/);assert.match(csp,/default-src 'self'/);
 });

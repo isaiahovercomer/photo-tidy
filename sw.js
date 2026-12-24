@@ -1,8 +1,8 @@
-/* 相簿收納大師 Album Keeper — offline cache. Bump CACHE when any file changes.
+/* 主恢復相簿收納師 Lord's Recovery Album Keeper — offline cache. Bump CACHE when any file changes.
    Page, script and manifest: network first, so a new version shows on the first visit; the cache is the offline fallback.
    Models, library and icons: cache first, because they are large and rarely change. */
-const CACHE = 'album-keeper-v3.3.0-studio';
-const SHELL = ['./', 'index.html', 'app.js', 'worker.js', 'insightface.js', 'smart-categories.js', 'lenso-search.js', 'cloud.js', 'photo-studio.js', 'timeline-views.js', 'platform-guides.js', 'scan-engine.js', 'curation-tools.js', 'local-ai-search.js', 'story-video.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'album-keeper-v3.4.0-recovery';
+const SHELL = ['./', 'index.html', 'app.js', 'worker.js', 'insightface.js', 'smart-categories.js', 'lenso-search.js', 'cloud.js', 'photo-studio.js', 'timeline-views.js', 'platform-guides.js', 'scan-engine.js', 'curation-tools.js', 'local-ai-search.js', 'story-video.js', 'church-scenes.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('album-keeper-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 const keep = (req, res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; };
