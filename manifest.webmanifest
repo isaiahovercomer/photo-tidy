@@ -1,0 +1,16 @@
+{
+  "name": "照片整理小幫手",
+  "short_name": "照片整理",
+  "description": "找出相似照片、依人臉分類、自動命名資料夾。照片只在你的裝置上處理。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f4f1",
+  "theme_color": "#0c6b58",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

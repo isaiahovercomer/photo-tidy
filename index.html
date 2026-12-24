@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>照片整理小幫手</title>
+<meta name="claude:search" content="照片整理小幫手是在自己裝置上執行的照片整理工具。選一個資料夾或一批照片，它會找出相似與重複的照片並建議保留哪一張，再把同一張臉的照片歸成一群，讓你輸入名字後搬進以名字命名的資料夾。介面是單欄的五個步驟，淺色與深色主題皆可，有中文與英文。Photo organizer, duplicate photo finder, face grouping.">
+<meta name="description" content="在自己的裝置上找出相似照片、把同一張臉歸成一群，確認後搬進以名字命名的資料夾。照片不上傳。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="照片整理小幫手">
+<meta property="og:description" content="找出相似照片、依人臉分類、自動命名資料夾。照片只在你的裝置上處理。">
+<meta property="og:url" content="https://isaiahovercomer.github.io/photo-tidy/">
+<meta property="og:image" content="https://isaiahovercomer.github.io/photo-tidy/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c6b58">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&display=swap">
+<style>
+/* layout: one column of step panels, a step rail under the header, a sticky action bar at the foot of each review step */
+:root{--paper:#f1f4f1;--card:#fff;--ink:#17211c;--muted:#5b6a62;--line:#d3dbd5;--accent:#0c6b58;--on-accent:#fff;--drop:#b3361f;--drop-bg:#fbe9e5;--warn:#7a4f00;--warn-bg:#fff1cf;
+--display:"LXGW WenKai TC","PingFang TC","Microsoft JhengHei",serif;--body:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111815;--card:#1a2420;--ink:#e7efe9;--muted:#9aaba2;--line:#2d3b35;--accent:#4cc3a5;--on-accent:#06241c;--drop:#ff8f76;--drop-bg:#3a1c16;--warn:#f1c453;--warn-bg:#352b0f;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111815;--card:#1a2420;--ink:#e7efe9;--muted:#9aaba2;--line:#2d3b35;--accent:#4cc3a5;--on-accent:#06241c;--drop:#ff8f76;--drop-bg:#3a1c16;--warn:#f1c453;--warn-bg:#352b0f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.3}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px 16px;min-height:48px;font-weight:600}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.link{background:none;border:0;padding:4px 2px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.chip{display:inline-block;font-size:12px;line-height:1.4;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{flex:none}
+.brand h1{font-size:22px}
+#langBtn{min-height:40px;padding:6px 12px}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding-bottom:12px}
+.steps button{border:0;background:none;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--muted);border-top:3px solid var(--line)}
+.steps button b{font-variant-numeric:tabular-nums;font-size:12px}
+.steps button.on{color:var(--accent);border-top-color:var(--accent);font-weight:700}
+.steps button.past{color:var(--ink);border-top-color:var(--accent)}
+.steps button:disabled{cursor:default}
+</style>
+<header class="wrap top">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="8" width="40" height="34" rx="6" fill="none" stroke="var(--accent)" stroke-width="4" opacity=".45"/><rect x="8" y="20" width="42" height="36" rx="7" fill="var(--accent)"/><circle cx="29" cy="34" r="7" fill="var(--on-accent)"/><path d="M15 52c2-8 8-11 14-11s12 3 14 11z" fill="var(--on-accent)"/></svg>
+    <h1 data-i18n="appName">照片整理小幫手</h1>
+  </div>
+  <button id="langBtn" class="btn" type="button" aria-label="Switch to English">EN</button>
+</header>
+<nav class="wrap steps" aria-label="步驟">
+  <button type="button" data-step="pick" class="on"><b>1</b><span data-i18n="st1">選照片</span></button>
+  <button type="button" data-step="scan" disabled><b>2</b><span data-i18n="st2">分析</span></button>
+  <button type="button" data-step="similar" disabled><b>3</b><span data-i18n="st3">相似</span></button>
+  <button type="button" data-step="people" disabled><b>4</b><span data-i18n="st4">人物</span></button>
+  <button type="button" data-step="done" disabled><b>5</b><span data-i18n="st5">完成</span></button>
+</nav>
+
+<main class="wrap">
+
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+.panel h2{font-size:21px}
+.lead{margin:0;color:var(--muted);max-width:65ch}
+.pickrow{display:flex;flex-wrap:wrap;gap:10px}
+.pickrow .btn{flex:1 1 180px}
+.opts{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0;display:flex;flex-direction:column;gap:6px}
+.opts legend{font-size:13px;color:var(--muted);padding:0 6px}
+.opts label{display:flex;gap:10px;align-items:flex-start;min-height:32px}
+.opts input{width:20px;height:20px;margin-top:3px;accent-color:var(--accent);flex:none}
+.known{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.how{margin:0;padding-left:1.3em;color:var(--muted);font-size:15px;display:flex;flex-direction:column;gap:4px}
+</style>
+<section id="s-pick" class="panel">
+  <h2 data-i18n="pickTitle">先選要整理的照片</h2>
+  <p class="lead" data-i18n="pickLead">照片全程留在這台裝置上處理，不會上傳。每次搬移之前都會先列出清單，等你確認才動手。</p>
+  <div class="pickrow">
+    <button id="pickDir" class="btn primary" type="button" data-i18n="pickDir">選擇資料夾</button>
+    <button id="pickFiles" class="btn" type="button" data-i18n="pickFiles">選擇照片</button>
+    <input type="file" id="fileInput" accept="image/*" multiple hidden>
+  </div>
+  <p id="pickNote" class="note"></p>
+  <fieldset class="opts">
+    <legend data-i18n="optLegend">分析選項</legend>
+    <label for="optSub"><input type="checkbox" id="optSub" checked><span data-i18n="optSub">包含子資料夾</span></label>
+    <label for="optFaces"><input type="checkbox" id="optFaces" checked><span data-i18n="optFaces">辨識人臉並分群（第一次會下載約 12 MB 的模型）</span></label>
+  </fieldset>
+  <div class="known"><span id="knownCount"></span><button id="knownBtn" class="link" type="button" data-i18n="manage">管理</button></div>
+  <ol class="how">
+    <li data-i18n="how1">找出相似或重複的照片，建議留下最清楚的一張。</li>
+    <li data-i18n="how2">把同一張臉的照片歸在一起，你替每一群輸入一次名字。</li>
+    <li data-i18n="how3">確認後搬進以名字命名的資料夾；下次同一個人會自動帶入名字。</li>
+  </ol>
+</section>
+
+<style>
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .2s}
+.scanline{font-variant-numeric:tabular-nums;font-weight:600}
+.scanfile{color:var(--muted);font-size:14px;overflow-wrap:anywhere;min-height:1.6em;margin:0}
+</style>
+<section id="s-scan" class="panel" hidden>
+  <h2 data-i18n="scanTitle">正在分析</h2>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="scanBarBox"><i id="scanBar"></i></div>
+  <div class="scanline" id="scanLine"></div>
+  <p class="scanfile" id="scanFile"></p>
+  <button id="stopBtn" class="btn" type="button" data-i18n="stop">停止，先看目前的結果</button>
+</section>
+
+<style>
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:8px 12px;min-height:40px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}
+.sum{margin:0;font-weight:600}
+.list{display:flex;flex-direction:column;gap:12px}
+.grp{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--paper)}
+.grp header{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;font-size:14px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.tile{margin:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);display:flex;flex-direction:column;position:relative}
+.tile.drop{border-color:var(--drop)}
+.tile .thumb{border:0;padding:0;background:var(--line);display:block;aspect-ratio:1}
+.tile canvas{display:block;width:100%;height:100%}
+.tile.drop canvas{opacity:.55}
+.tile figcaption{padding:6px 8px 8px;display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
+.tile .fname{overflow-wrap:anywhere}
+.tile .meta{font-variant-numeric:tabular-nums}
+.tog{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);min-height:32px;font-weight:600}
+.tog input{width:20px;height:20px;accent-color:var(--drop);flex:none}
+.tile.drop .tog{color:var(--drop)}
+.badge{position:absolute;top:6px;left:6px;background:var(--accent);color:var(--on-accent);font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px}
+.act{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);margin:0 -16px -18px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-radius:0 0 14px 14px;display:flex;flex-wrap:wrap;gap:8px;z-index:2}
+.act .btn{flex:1 1 140px}
+.act .btn.primary{flex:1 1 100%}
+</style>
+<section id="s-similar" class="panel" hidden>
+  <h2 data-i18n="simTitle">相似照片</h2>
+  <p class="sum" id="simSum"></p>
+  <p class="note" id="simBad" hidden></p>
+  <div class="ctrl"><span data-i18n="sens">比對標準</span>
+    <div class="seg" id="simSeg" role="group"><button type="button" data-v="strict" data-i18n="strict">嚴格</button><button type="button" data-v="std" data-i18n="std">標準</button><button type="button" data-v="loose" data-i18n="loose">寬鬆</button></div>
+  </div>
+  <div class="list" id="simList"></div>
+  <button id="simMore" class="btn" type="button" hidden></button>
+  <div class="act">
+    <button id="simAct" class="btn primary" type="button"></button>
+    <button id="simNext" class="btn" type="button" data-i18n="next">下一步</button>
+  </div>
+</section>
+
+<style>
+.cl{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--paper)}
+.cl-faces{display:flex;gap:6px;overflow:hidden}
+.cl-faces img,.fz img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;background:var(--line)}
+.cl-name{display:flex;flex-direction:column;gap:2px}
+.cl-name label{font-size:12px;color:var(--muted)}
+.cl-name input{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;background:var(--card);width:100%;font-size:16px}
+.cl-meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--muted)}
+.chip.auto{border-color:var(--accent);color:var(--accent)}
+.fzs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.fz{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}
+.fz button{border:0;background:none;padding:0;border-radius:50%}
+.fz label{display:flex;align-items:center;gap:4px;min-height:28px}
+.fz input{width:18px;height:18px;accent-color:var(--accent)}
+.fz.off img{opacity:.35}
+.field{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.field select{border:1px solid var(--line);border-radius:10px;padding:10px;min-height:46px;background:var(--card);max-width:100%}
+</style>
+<section id="s-people" class="panel" hidden>
+  <h2 data-i18n="peopleTitle">人物分類</h2>
+  <p class="sum" id="pplSum"></p>
+  <div id="pplCtrl">
+    <div class="ctrl"><span data-i18n="faceSens">分群標準</span>
+      <div class="seg" id="faceSeg" role="group"><button type="button" data-v="strict" data-i18n="strict">嚴格</button><button type="button" data-v="std" data-i18n="std">標準</button><button type="button" data-v="loose" data-i18n="loose">寬鬆</button></div>
+    </div>
+    <div class="field" style="margin-top:10px"><label for="multiRule" data-i18n="multiRule">一張照片有好幾位已命名的人時</label>
+      <select id="multiRule"><option value="group" data-i18n="mGroup">放進「合照」資料夾</option><option value="copy" data-i18n="mCopy">每個人的資料夾各放一份</option><option value="largest" data-i18n="mLargest">只放進臉最大的那個人的資料夾</option></select>
+    </div>
+  </div>
+  <div class="list" id="pplList"></div>
+  <button id="pplSingles" class="btn" type="button" hidden></button>
+  <div class="act">
+    <button id="pplAct" class="btn primary" type="button"></button>
+    <button id="pplRemember" class="btn" type="button" data-i18n="pplRemember">只記住名字，不搬移</button>
+    <button id="pplNext" class="btn" type="button" data-i18n="next">下一步</button>
+  </div>
+</section>
+
+<style>
+.done-list{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+</style>
+<section id="s-done" class="panel" hidden>
+  <h2 data-i18n="doneTitle">完成</h2>
+  <ul class="done-list" id="doneList"></ul>
+  <div class="pickrow">
+    <button id="undoBtn" class="btn" type="button" data-i18n="undo">復原這次的全部搬移</button>
+    <button id="restartBtn" class="btn primary" type="button" data-i18n="restart">整理另一批照片</button>
+  </div>
+</section>
+
+</main>
+
+<style>
+footer{color:var(--muted);font-size:13px;text-align:center;padding-top:18px;padding-bottom:28px;display:flex;flex-direction:column;gap:2px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:18px 16px;width:min(92vw,460px);max-height:86vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h3{font-size:19px;margin-bottom:8px}
+#dlgBody{display:flex;flex-direction:column;gap:8px;font-size:15px}
+#dlgBody ul{margin:0;padding-left:1.2em}
+#dlgBody p{margin:0}
+.dlg-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.dlg-btns .btn{flex:1 1 120px}
+.krow{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px}
+#lightbox img{max-width:100%;max-height:calc(100% - 90px);object-fit:contain}
+#lbCap{color:#fff;font-size:13px;text-align:center;overflow-wrap:anywhere}
+#lbClose{background:#fff;color:#111;border:0}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:99px;font-size:14px;z-index:30;max-width:90vw;text-align:center}
+#copyBox{width:100%;min-height:160px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:8px;font:13px/1.5 ui-monospace,monospace}
+</style>
+<footer class="wrap">
+  <span data-i18n="privacy">照片只在這台裝置上處理，不會上傳。</span>
+  <span id="ver"></span>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <h3 id="dlgTitle"></h3>
+  <div id="dlgBody"></div>
+  <div class="dlg-btns">
+    <button id="dlgCancel" class="btn" type="button"></button>
+    <button id="dlgOk" class="btn primary" type="button"></button>
+  </div>
+</dialog>
+<dialog id="busy" aria-labelledby="busyText">
+  <h3 id="busyText"></h3>
+  <div class="bar"><i id="busyBar"></i></div>
+</dialog>
+<div id="lightbox" hidden>
+  <img id="lbImg" alt="">
+  <div id="lbCap"></div>
+  <button id="lbClose" class="btn" type="button" data-i18n="close">關閉</button>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
