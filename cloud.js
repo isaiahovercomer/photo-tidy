@@ -53,7 +53,8 @@
   function renderAccount() {
     const bar = document.getElementById('cloudAccount'); bar.replaceChildren();
     const done = document.getElementById('driveDone');
-    if (!user) { done.hidden = true; bar.append(button(tr('login'), () => showTerms('login'))); return; }
+    window.AlbumHub?.setUser(user ? user.displayName : '');
+    if (!user) { done.hidden = true; const login = button(tr('login'), () => showTerms('login')); login.className += ' btn-cloud'; login.dataset.action = 'login'; bar.append(login); return; }
     const personal = node('div'), backup = node('div'); personal.className = 'account-group'; backup.className = 'backup-group';
     if (user.avatarUrl) {
       try { const url = new URL(user.avatarUrl); if (url.protocol === 'https:') { const avatar = node('img'); avatar.src = url.href; avatar.alt = ''; avatar.width = 32; avatar.height = 32; avatar.referrerPolicy = 'no-referrer'; personal.append(avatar); } } catch (_) { /* Ignore invalid provider URL. */ }
@@ -66,10 +67,10 @@
     if (user.isOwner === true) { const proxy = button(proxyLabel(), showAdmin); proxy.className += ' btn-admin'; actions.append(proxy); }
     const logout = button(tr('logout'), async () => { try { await api('/api/auth/logout', { method: 'POST' }); user = null; renderAccount(); } catch (_) { alert(tr('logoutFail')); } }); logout.className += ' btn-danger btn-logout';
     personal.append(idWrap, actions, logout);
-    const drive = button(tr('driveBackup'), showDrive); drive.className += ' btn-primary'; backup.append(drive);
+    const drive = button(tr('driveBackup'), showDrive); drive.className += ' btn-cloud btn-drive'; backup.append(drive);
     done.hidden = false; done.onclick = showDrive;
     const syncLabel=node('label'), sync=node('input'); syncLabel.className='sync-toggle'; sync.type='checkbox'; sync.checked=user.r2SyncEnabled===true; sync.onchange=async()=>{sync.disabled=true;try{await postJson('/api/auth/preferences','PATCH',{r2SyncEnabled:sync.checked});user.r2SyncEnabled=sync.checked;}catch(_){sync.checked=!sync.checked;alert(tr('syncFail'));}finally{sync.disabled=false;}}; syncLabel.append(sync,document.createTextNode(tr('syncLabel')));
-    const cloud = button(tr('cloudPreview'),showBackup); cloud.className += ' btn-cloud'; backup.append(cloud,syncLabel);
+    const cloud = button(tr('cloudPreview'),showBackup); cloud.className += ' btn-cloud'; cloud.dataset.action = 'cloud-preview'; backup.append(cloud,syncLabel);
     bar.append(personal,backup);
   }
   async function showHistory() {
