@@ -1498,14 +1498,18 @@ function applyTheme() {
   $$('#themeSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === m)));
 }
 function setTheme(m) { store.set('theme', m); applyTheme(); }
-function saveSet() { store.set('set', S.set); store.set('lang', S.lang); }
+function saveSet() { store.set('set', S.set); }
+/* The language is remembered only after the person picks one; before that it follows the system's preferred language.
+   Older versions saved 'lang' with every setting change, so only a non-default value there counts as a choice. */
+function savedLang() { const v = store.get('uiLang', null); if (v) return v; const old = store.get('lang', null); return old === 'zh-Hans' || old === 'en' ? old : null; }
+function setLang(lang) { S.lang = lang; store.set('uiLang', lang); applyLang(); }
 
 window.AlbumCloudContext = { getRoot: async () => S.source?.root || await DB.get('app_state', 'lastDirHandle'), getItems: scope => { let items = S.items.filter(it => !it.err && !it.gone); if (scope === 'classified') items = items.filter(it => it.categories?.length); if (scope === 'view') { const panel = document.querySelector('#s-' + S.step); const ids = new Set([...panel.querySelectorAll('canvas[data-id]')].map(c => +c.dataset.id)); items = items.filter(it => ids.has(it.id)); } return items; }, toast };
 
 /* ---------- start ---------- */
 function start(saved) {
   const keep = saved && saved.set ? saved : null;
-  Object.assign(S.set, store.get('set', {}), keep ? keep.set : {}); S.lang = (keep && keep.lang) || store.get('lang', 'zh');
+  Object.assign(S.set, store.get('set', {}), keep ? keep.set : {}); S.lang = (keep && keep.lang) || AlbumPlatformGuides.resolveUiLang(savedLang(), navigator.languages, navigator.language);
   initExtras(); initTimeline();
   $('#iosDismiss').onclick = () => { store.set('iosGuideDismissed', true); renderPlatformGuides(); };
   $('#iosClose').onclick = () => $('#iosDialog').close();
@@ -1524,7 +1528,7 @@ function start(saved) {
   $('#optSub').onchange = e => { S.set.sub = e.target.checked; saveSet(); };
   $('#optVideos').onchange = e => { S.set.vids = e.target.checked; saveSet(); };
   $('#optFaces').onchange = e => { S.set.faces = e.target.checked; saveSet(); };
-  $$('#langSeg button').forEach(b => { b.onclick = () => { S.lang = b.dataset.lang; saveSet(); applyLang(); }; });
+  $$('#langSeg button').forEach(b => { b.onclick = () => setLang(b.dataset.lang); });
   $('#themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   $$('#themeSeg button').forEach(b => { b.onclick = () => setTheme(b.dataset.v); });
   darkMq.addEventListener('change', applyTheme); applyTheme();
