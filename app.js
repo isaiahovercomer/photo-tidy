@@ -1,7 +1,8 @@
 'use strict';
-/* 照片整理小幫手 Photo Tidy — everything runs on the device; nothing is uploaded. */
-const VERSION = '1.0.0';
-const CACHE_V = 1;
+/* 相簿收納大師 Album Keeper — photos and videos are sorted on the device.
+   Backup to your own cloud is optional and off by default. */
+const VERSION = '2.0.0';
+const CACHE_V = 2;
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -10,101 +11,119 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 /* ---------- words ---------- */
 const I18N = {
   zh: {
-    appName: '照片整理小幫手', st1: '選照片', st2: '分析', st3: '相似', st4: '人物', st5: '完成',
-    pickTitle: '先選要整理的照片',
-    pickLead: '照片全程留在這台裝置上處理，不會上傳。每次搬移之前都會先列出清單，等你確認才動手。',
-    pickDir: '選擇資料夾', pickFiles: '選擇照片',
+    appName: '相簿收納大師', st1: '選取', st2: '分析', st3: '相似', st4: '人物', st5: '完成',
+    pickTitle: '先選要整理的照片和影片',
+    pickLead: '照片和影片都在這台裝置上處理。每次搬移之前都會先列出清單，等你確認才動手。',
+    pickDir: '選擇資料夾', pickFiles: '選擇檔案',
     noteDirOk: '選資料夾才能搬移檔案（例如手機的 DCIM／Camera）。只有在你按下搬移時，才會要求寫入權限。',
     noteNoDir: '這個瀏覽器不開放存取資料夾（iPhone 的瀏覽器都是這樣），所以可以看建議，但不能直接搬移。請照著清單到「照片」App 處理。',
-    noteBlocked: '這個頁面不允許存取資料夾，請改用「選擇照片」。這裏可以看建議，但不能搬移檔案。',
-    optLegend: '分析選項', optSub: '包含子資料夾', optFaces: '辨識人臉並分群（第一次會下載約 12 MB 的模型）',
+    noteBlocked: '這個頁面不允許存取資料夾，請改用「選擇檔案」。這裏可以看建議，但不能搬移檔案。',
+    optLegend: '分析選項', optSub: '包含子資料夾', optVideos: '影片也一起整理',
+    optFaces: '辨識人臉並分群（第一次會下載約 12 MB 的模型）',
+    optBackup: '整理時備份到雲端（第一次設定一次鑰匙，之後自動備份）',
     known: '已記住 {n} 位人物', manage: '管理',
-    how1: '找出相似或重複的照片，建議留下最清楚的一張。',
-    how2: '把同一張臉的照片歸在一起，你替每一群輸入一次名字。',
+    how1: '找出相似或重複的照片和影片，建議留下最清楚的一個。',
+    how2: '把同一張臉的照片和影片歸在一起，你替每一群輸入一次名字。',
     how3: '確認後搬進以名字命名的資料夾；下次同一個人會自動帶入名字。',
-    scanTitle: '正在分析', collecting: '正在找照片… 已找到 {n} 張', loadingModel: '正在載入人臉模型…',
-    scanning: '第 {i}／{n} 張', grouping: '正在比對…', stop: '停止，先看目前的結果',
-    scanNone: '沒有找到可以讀取的照片。', modelFail: '人臉模型載入失敗，這次只比對相似照片。',
-    simTitle: '相似照片', simNone: '沒有找到相似的照片。', simSummary: '找到 {g} 組相似照片，共 {n} 張。',
+    scanTitle: '正在分析', collecting: '正在尋找… 已找到 {n} 個', loadingModel: '正在載入人臉模型…',
+    scanning: '第 {i}／{n} 個', grouping: '正在比對…', stop: '停止，先看目前的結果',
+    scanNone: '沒有找到可以讀取的照片或影片。', modelFail: '人臉模型載入失敗，這次只比對相似內容。',
+    simTitle: '相似的照片和影片', simNone: '沒有找到相似的項目。', simSummary: '找到 {g} 組相似項目，共 {n} 個。',
     sens: '比對標準', strict: '嚴格', std: '標準', loose: '寬鬆',
-    grp: '第 {i} 組 · {n} 張', exact: '完全相同', keepAll: '這組全部保留', keepBadge: '建議保留', moveOut: '移走',
-    more: '再顯示 {n} 組', simAct: '把勾選的 {n} 張移到「{f}」', simActNone: '沒有勾選要移走的照片',
+    grp: '第 {i} 組 · {n} 個', exact: '完全相同', keepAll: '這組全部保留', keepBadge: '建議保留', moveOut: '移走',
+    more: '再顯示 {n} 組', simAct: '把勾選的 {n} 個移到「{f}」', simActNone: '沒有勾選要移走的項目',
     next: '下一步', copyList: '複製要移走的檔名（{n}）', copied: '已複製', copyManual: '請長按選取後複製：',
-    unreadable: '有 {n} 個檔案無法讀取（多半是 HEIC 或損毀），已略過。',
+    unreadable: '有 {n} 個檔案無法讀取（多半是 HEIC、瀏覽器不支援的影片格式或損毀），已略過。',
     confirmSimTitle: '確認搬移',
-    confirmSimBody: '會把 {n} 張照片（{s}）移到「{f}」資料夾。照片不會被刪除；你檢查過後，再自己刪掉那個資料夾。',
-    allDropWarn: '注意：有 {n} 組一張都沒有保留。',
+    confirmSimBody: '會把 {n} 個檔案（{s}）移到「{f}」資料夾。檔案不會被刪除；你檢查過後，再自己刪掉那個資料夾。',
+    allDropWarn: '注意：有 {n} 組一個都沒有保留。',
     ok: '確定搬移', cancel: '取消', gotIt: '知道了',
     needPerm: '沒有取得寫入權限，沒有搬移任何檔案。', moving: '正在搬移 {i}／{n}',
     peopleTitle: '人物分類', peopleNone: '沒有找到人臉。',
     peopleOff: '這次沒有做人臉辨識。回到第一步勾選「辨識人臉並分群」，再分析一次。',
-    peopleSummary: '找到 {f} 張臉，其中 {c} 位出現在兩張以上的照片。',
-    faceSens: '分群標準', multiRule: '一張照片有好幾位已命名的人時',
+    peopleSummary: '找到 {f} 張臉，其中 {c} 位出現在兩個以上的項目。',
+    faceSens: '分群標準', multiRule: '一個項目有好幾位已命名的人時',
     mGroup: '放進「合照」資料夾', mCopy: '每個人的資料夾各放一份', mLargest: '只放進臉最大的那個人的資料夾',
-    nameLabel: '名字', namePh: '輸入名字', inPhotos: '出現在 {n} 張照片', autoChip: '依上次記住的名字帶入',
+    nameLabel: '名字', namePh: '輸入名字', inPhotos: '出現在 {n} 個項目', autoChip: '依上次記住的名字帶入',
     check: '檢查這些臉', hide: '收起', belongs: '是這個人',
     showSingles: '顯示只出現一次的臉（{n}）',
-    pplAct: '依名字搬移 {n} 張照片', pplActNone: '先替至少一群臉輸入名字', pplRemember: '只記住名字，不搬移',
+    pplAct: '依名字搬移 {n} 個項目', pplActNone: '先替至少一群臉輸入名字', pplRemember: '只記住名字，不搬移',
     pplCopy: '複製分類清單',
     confirmPplTitle: '確認搬移到人物資料夾',
-    confirmPplBody: '會建立下列資料夾並搬移照片；沒有名字的臉不會動。',
-    planRow: '{f} ← {n} 張', planCopy: '另外複製 {n} 份到其他人的資料夾',
+    confirmPplBody: '會建立下列資料夾並搬移照片和影片；沒有名字的臉不會動。',
+    planRow: '{f} ← {n} 個', planCopy: '另外複製 {n} 份到其他人的資料夾',
     remembered: '已記住 {n} 位人物，下次會自動帶入名字。',
     doneTitle: '完成', doneNothing: '這次沒有搬移任何檔案。',
-    doneDel: '移到「{f}」：{n} 張', donePpl: '搬進人物資料夾：{n} 張', doneCopies: '另外複製：{n} 份',
+    doneDel: '移到「{f}」：{n} 個', donePpl: '搬進人物資料夾：{n} 個', doneCopies: '另外複製：{n} 份',
     doneErr: '{n} 個檔案搬移失敗，留在原處。',
-    undo: '復原這次的全部搬移', undoing: '正在復原 {i}／{n}', undone: '已復原 {n} 個檔案。', restart: '整理另一批照片',
-    privacy: '照片只在這台裝置上處理，不會上傳。', version: '版本 v{v}',
+    undo: '復原這次的全部搬移', undoing: '正在復原 {i}／{n}', undone: '已復原 {n} 個檔案。', restart: '整理另一批',
+    privacy: '照片和影片只在這台裝置上處理；備份需自行開啟。', version: '版本 v{v}',
     knownTitle: '已記住的人物', knownEmpty: '還沒有記住任何人。', forget: '忘記', forgetAll: '全部忘記', close: '關閉',
+    video: '影片', lbVideo: '影片在此只顯示一個畫面',
+    bkTitle: '雲端備份', bkAsk: '輸入備份鑰匙。鑰匙正確才會把檔案上傳到你自己的雲端空間；之後只要連線就自動備份，不再詢問。',
+    bkPlace: '備份鑰匙', bkSave: '啟用備份', bkWrong: '鑰匙不對，請再試一次。',
+    bkUnconfig: '這個網站還沒設定備份空間，暫時無法備份。', bkNotHere: '這個版本沒有備份功能，請用雲端版（photo-tidy.pages.dev）。',
+    bkChange: '備份設定', bkOff: '關閉備份', bkCleared: '已關閉備份並清除這台裝置上的鑰匙。',
+    bkLine: '備份中 {d}／{n}', bkLineDone: '已備份 {d}（略過 {s}）', bkFail: '{n} 個失敗', bkOffline: '已離線，連線後續傳',
+    doneBk: '已備份到雲端：{d} 個（略過 {s}）', doneBkFail: '備份失敗：{n} 個',
     langBtn: 'EN', langAria: 'Switch to English', stepsAria: '步驟'
   },
   en: {
-    appName: 'Photo Tidy', st1: 'Pick', st2: 'Scan', st3: 'Similar', st4: 'People', st5: 'Done',
-    pickTitle: 'Choose the photos to tidy',
-    pickLead: 'Photos are processed on this device and never uploaded. Before anything is moved, you see the list and confirm it.',
-    pickDir: 'Choose a folder', pickFiles: 'Choose photos',
+    appName: 'Album Keeper', st1: 'Pick', st2: 'Scan', st3: 'Similar', st4: 'People', st5: 'Done',
+    pickTitle: 'Choose the photos and videos to tidy',
+    pickLead: 'Photos and videos are processed on this device. Before anything is moved, you see the list and confirm it.',
+    pickDir: 'Choose a folder', pickFiles: 'Choose files',
     noteDirOk: 'Choose a folder if you want files moved (on a phone, DCIM/Camera for example). Write access is requested only when you press a move button.',
     noteNoDir: 'This browser cannot open folders (true of every iPhone browser), so you can review the suggestions but files cannot be moved. Use the list to tidy up in the Photos app.',
-    noteBlocked: 'This page is not allowed to open folders. Use "Choose photos" instead: you can review the suggestions, but files cannot be moved here.',
-    optLegend: 'Scan options', optSub: 'Include subfolders', optFaces: 'Detect and group faces (downloads a 12 MB model the first time)',
+    noteBlocked: 'This page is not allowed to open folders. Use "Choose files" instead: you can review the suggestions, but files cannot be moved here.',
+    optLegend: 'Scan options', optSub: 'Include subfolders', optVideos: 'Include videos',
+    optFaces: 'Detect and group faces (downloads a 12 MB model the first time)',
+    optBackup: 'Back up to the cloud while sorting (set a key once, then automatic)',
     known: '{n} people remembered', manage: 'Manage',
-    how1: 'Finds similar and duplicate photos and suggests the sharpest one to keep.',
-    how2: 'Groups photos of the same face; you name each group once.',
-    how3: 'After you confirm, photos move into folders named after each person. Next time the names fill in by themselves.',
-    scanTitle: 'Scanning', collecting: 'Looking for photos… {n} found', loadingModel: 'Loading the face model…',
-    scanning: 'Photo {i} of {n}', grouping: 'Comparing…', stop: 'Stop and show results so far',
-    scanNone: 'No readable photos were found.', modelFail: 'The face model failed to load. Only similar photos were compared this time.',
-    simTitle: 'Similar photos', simNone: 'No similar photos were found.', simSummary: '{g} groups of similar photos, {n} photos in all.',
+    how1: 'Finds similar and duplicate photos and videos and suggests the clearest one to keep.',
+    how2: 'Groups photos and videos of the same face; you name each group once.',
+    how3: 'After you confirm, items move into folders named after each person. Next time the names fill in by themselves.',
+    scanTitle: 'Scanning', collecting: 'Looking… {n} found', loadingModel: 'Loading the face model…',
+    scanning: 'Item {i} of {n}', grouping: 'Comparing…', stop: 'Stop and show results so far',
+    scanNone: 'No readable photos or videos were found.', modelFail: 'The face model failed to load. Only similar items were compared this time.',
+    simTitle: 'Similar photos and videos', simNone: 'No similar items were found.', simSummary: '{g} groups of similar items, {n} in all.',
     sens: 'Matching', strict: 'Strict', std: 'Normal', loose: 'Loose',
-    grp: 'Group {i} · {n} photos', exact: 'Identical', keepAll: 'Keep all in this group', keepBadge: 'Keep', moveOut: 'Move out',
-    more: 'Show {n} more groups', simAct: 'Move {n} ticked photos to "{f}"', simActNone: 'No photos ticked',
+    grp: 'Group {i} · {n} items', exact: 'Identical', keepAll: 'Keep all in this group', keepBadge: 'Keep', moveOut: 'Move out',
+    more: 'Show {n} more groups', simAct: 'Move {n} ticked items to "{f}"', simActNone: 'Nothing ticked',
     next: 'Next', copyList: 'Copy the {n} file names', copied: 'Copied', copyManual: 'Select and copy:',
-    unreadable: '{n} files could not be read (usually HEIC or damaged) and were skipped.',
+    unreadable: '{n} files could not be read (HEIC, a video format the browser cannot decode, or damaged) and were skipped.',
     confirmSimTitle: 'Confirm the move',
-    confirmSimBody: '{n} photos ({s}) will move to the "{f}" folder. Nothing is deleted; check that folder, then delete it yourself.',
-    allDropWarn: 'Note: {n} groups keep no photo at all.',
+    confirmSimBody: '{n} files ({s}) will move to the "{f}" folder. Nothing is deleted; check that folder, then delete it yourself.',
+    allDropWarn: 'Note: {n} groups keep nothing at all.',
     ok: 'Move them', cancel: 'Cancel', gotIt: 'OK',
     needPerm: 'Write access was not granted. No files were moved.', moving: 'Moving {i} of {n}',
     peopleTitle: 'People', peopleNone: 'No faces were found.',
     peopleOff: 'Faces were not scanned this time. Go back to step 1, tick "Detect and group faces" and scan again.',
-    peopleSummary: '{f} faces found; {c} people appear in two or more photos.',
-    faceSens: 'Grouping', multiRule: 'When a photo shows several named people',
+    peopleSummary: '{f} faces found; {c} people appear in two or more items.',
+    faceSens: 'Grouping', multiRule: 'When an item shows several named people',
     mGroup: 'Put it in the "Group photos" folder', mCopy: 'Put a copy in each person\'s folder', mLargest: 'Put it only in the folder of the largest face',
-    nameLabel: 'Name', namePh: 'Type a name', inPhotos: 'In {n} photos', autoChip: 'Filled in from last time',
+    nameLabel: 'Name', namePh: 'Type a name', inPhotos: 'In {n} items', autoChip: 'Filled in from last time',
     check: 'Check these faces', hide: 'Hide', belongs: 'This person',
     showSingles: 'Show faces seen only once ({n})',
-    pplAct: 'Move {n} photos by name', pplActNone: 'Name at least one group first', pplRemember: 'Remember names without moving',
+    pplAct: 'Move {n} items by name', pplActNone: 'Name at least one group first', pplRemember: 'Remember names without moving',
     pplCopy: 'Copy the list by person',
     confirmPplTitle: 'Confirm the move into people folders',
-    confirmPplBody: 'These folders will be created and photos moved into them. Unnamed faces are left alone.',
-    planRow: '{f} ← {n} photos', planCopy: 'Plus {n} copies into other people\'s folders',
+    confirmPplBody: 'These folders will be created and items moved into them. Unnamed faces are left alone.',
+    planRow: '{f} ← {n} items', planCopy: 'Plus {n} copies into other people\'s folders',
     remembered: '{n} people remembered. Their names fill in next time.',
     doneTitle: 'Done', doneNothing: 'No files were moved this time.',
-    doneDel: 'Moved to "{f}": {n} photos', donePpl: 'Moved into people folders: {n} photos', doneCopies: 'Extra copies: {n}',
+    doneDel: 'Moved to "{f}": {n} items', donePpl: 'Moved into people folders: {n} items', doneCopies: 'Extra copies: {n}',
     doneErr: '{n} files could not be moved and stayed where they were.',
     undo: 'Undo every move from this session', undoing: 'Undoing {i} of {n}', undone: '{n} files put back.', restart: 'Tidy another batch',
-    privacy: 'Photos are processed on this device only and never uploaded.', version: 'Version v{v}',
+    privacy: 'Photos and videos are processed on this device; backup is opt-in.', version: 'Version v{v}',
     knownTitle: 'Remembered people', knownEmpty: 'Nobody is remembered yet.', forget: 'Forget', forgetAll: 'Forget everyone', close: 'Close',
+    video: 'Video', lbVideo: 'shows one frame only here',
+    bkTitle: 'Cloud backup', bkAsk: 'Enter the backup key. With the right key, files upload to your own cloud storage; after that it backs up automatically whenever you are online, without asking again.',
+    bkPlace: 'Backup key', bkSave: 'Turn on backup', bkWrong: 'That key is not right. Try again.',
+    bkUnconfig: 'This site has no backup storage configured yet, so backup is unavailable.', bkNotHere: 'This build has no backup. Use the cloud version (photo-tidy.pages.dev).',
+    bkChange: 'Backup settings', bkOff: 'Turn off backup', bkCleared: 'Backup turned off and the key removed from this device.',
+    bkLine: 'Backing up {d}/{n}', bkLineDone: 'Backed up {d} (skipped {s})', bkFail: '{n} failed', bkOffline: 'Offline — will resume',
+    doneBk: 'Backed up to the cloud: {d} (skipped {s})', doneBkFail: 'Backup failed: {n}',
     langBtn: '中文', langAria: '切換成中文', stepsAria: 'Steps'
   }
 };
@@ -112,17 +131,20 @@ const FOLDERS = { zh: { del: '_待刪除', people: '人物', group: '合照' }, 
 const SKIP_ROOT = new Set(['_待刪除', '人物', '_to_delete', 'People']);
 const SIM_T = { strict: [5, 7], std: [9, 11], loose: [13, 16] };     // [max hamming distance, max mean grey difference]
 const FACE_T = { strict: 0.42, std: 0.5, loose: 0.56 };              // max descriptor distance
+const BK_URL = '/api/backup';                                        // the Cloudflare Pages function; absent on plain static hosts
 
 /* ---------- state ---------- */
 const S = {
   lang: 'zh', step: 'pick', source: null, items: [], byId: new Map(), analyzed: false, cancel: false, faceReady: false,
   dirBlocked: false, groups: [], del: new Set(), shownGroups: 0, faces: [], clusters: [], showSingles: false,
   log: [], stats: { del: 0, ppl: 0, copies: 0, err: 0 }, known: [],
-  set: { sim: 'std', face: 'std', multi: 'group', sub: true, faces: true }
+  set: { sim: 'std', face: 'std', multi: 'group', sub: true, vids: true, faces: true, backup: false },
+  bk: { key: '', q: [], active: 0, done: 0, skip: 0, fail: 0, total: 0 }
 };
 const store = {
   get(k, d) { try { const v = localStorage.getItem('pt.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('pt.' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
+  set(k, v) { try { localStorage.setItem('pt.' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
+  del(k) { try { localStorage.removeItem('pt.' + k); } catch (e) { /* ignore */ } }
 };
 function t(key, vars) {
   let s = (I18N[S.lang] && I18N[S.lang][key]) || I18N.zh[key] || key;
@@ -135,6 +157,7 @@ function fmtBytes(n) {
   if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
   return Math.max(1, Math.round(n / 1024)) + ' KB';
 }
+function fmtDur(s) { s = Math.round(s || 0); const m = Math.floor(s / 60); return m + ':' + String(s % 60).padStart(2, '0'); }
 
 /* ---------- small storage on the device (IndexedDB) ---------- */
 const DB = {
@@ -187,10 +210,15 @@ const busy = {
   hide() { const d = $('#busy'); if (d.open) d.close(); }
 };
 let toastTimer = 0;
-function toast(msg) { const x = $('#toast'); x.textContent = msg; x.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { x.hidden = true; }, 2400); }
+function toast(msg) { const x = $('#toast'); x.textContent = msg; x.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { x.hidden = true; }, 2600); }
 
-/* ---------- reading images ---------- */
-function isImageName(n) { return /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(n); }
+/* ---------- reading photos and videos ---------- */
+const IMG_RE = /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i;
+const VID_RE = /\.(mp4|m4v|mov|webm|ogv|ogg|3gp|3g2|mkv)$/i;
+function isImageName(n) { return IMG_RE.test(n); }
+function isVideoName(n) { return VID_RE.test(n); }
+function isMediaName(n) { return IMG_RE.test(n) || (S.set.vids && VID_RE.test(n)); }
+function kindOf(it, file) { return (isVideoName(it.name) || (file && (file.type || '').startsWith('video/'))) ? 'video' : 'photo'; }
 async function getFile(it) { return it.file || (it.file = await it.handle.getFile()); }
 /* Width and height from the file header (JPEG, PNG), so large photos can be decoded small. */
 async function readDims(file) {
@@ -219,9 +247,45 @@ async function decode(file, maxSide, dims) {
   }
   try { return await createImageBitmap(file, opt); } catch (e) { return await createImageBitmap(file); }
 }
+/* Grab a few frames from a video; throws if the browser cannot decode it (e.g. some HEVC .mov). */
+async function videoFrames(file, fracs) {
+  const v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.preload = 'auto';
+  const url = URL.createObjectURL(file); v.src = url;
+  const once = (ev, ms) => new Promise((res, rej) => {
+    const ok = () => { clean(); res(); }, bad = () => { clean(); rej(new Error(ev)); }, to = setTimeout(bad, ms);
+    function clean() { clearTimeout(to); v.removeEventListener(ev, ok); v.removeEventListener('error', bad); }
+    v.addEventListener(ev, ok, { once: true }); v.addEventListener('error', bad, { once: true });
+  });
+  try {
+    await once('loadedmetadata', 15000);
+    const W = v.videoWidth, H = v.videoHeight; let dur = v.duration;
+    if (!W || !H) throw new Error('nodim');
+    if (!isFinite(dur) || dur <= 0) dur = 0;
+    const times = dur > 0 ? fracs.map(f => Math.min(dur * f, Math.max(0, dur - 0.05))) : fracs.map((_, i) => i * 0.4);
+    const frames = [];
+    for (const tt of times) {
+      try { v.currentTime = tt; await once('seeked', 6000); } catch (e) { /* use the current frame */ }
+      const c = cv(W, H); c.getContext('2d').drawImage(v, 0, 0, W, H); frames.push(c);
+    }
+    if (!frames.length) throw new Error('noframe');
+    return { W, H, dur, frames };
+  } finally { v.removeAttribute('src'); try { v.load(); } catch (e) { /* ignore */ } URL.revokeObjectURL(url); }
+}
 const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-const work = cv(8, 8), small = cv(8, 8), tA = cv(72, 64), tB = cv(64, 64), faceC = cv(96, 96), padC = cv(8, 8);
+const work = cv(8, 8), small = cv(8, 8), tA = cv(72, 64), tB = cv(64, 64), faceC = cv(96, 96), padC = cv(8, 8), posterC = cv(8, 8);
 const ctxOf = c => c.getContext('2d', { willReadFrequently: true });
+function intoWork(source, w, h) {
+  const sc = Math.min(1, 1024 / Math.max(w, h));
+  work.width = Math.max(8, Math.round(w * sc)); work.height = Math.max(8, Math.round(h * sc));
+  ctxOf(work).drawImage(source, 0, 0, work.width, work.height);
+}
+function posterFrom(source, w, h) {
+  const sc = Math.min(1, 360 / Math.max(w, h));
+  posterC.width = Math.max(8, Math.round(w * sc)); posterC.height = Math.max(8, Math.round(h * sc));
+  posterC.getContext('2d').drawImage(source, 0, 0, posterC.width, posterC.height);
+  return posterC.toDataURL('image/jpeg', 0.72);
+}
 
 function fingerprint(it) {
   // sharpness: variance of the Laplacian on a small grey copy
@@ -258,7 +322,7 @@ function fingerprint(it) {
 async function findFaces() {
   const out = [], run = (src, conf) => faceapi.detectAllFaces(src, new faceapi.SsdMobilenetv1Options({ minConfidence: conf, maxResults: 40 })).withFaceLandmarks().withFaceDescriptors();
   let src = work, dets = await run(work, 0.15);
-  // A face that fills the frame (a close selfie) scores low; a second look with a margin around the photo finds it.
+  // A face that fills the frame (a close selfie) scores low; a second look with a margin around the image finds it.
   const minSide = Math.min(work.width, work.height), closeUp = dets.some(d => d.detection.score < 0.8 && Math.max(d.detection.box.width, d.detection.box.height) > 0.3 * minSide);
   dets = dets.filter(d => d.detection.score >= 0.5);
   if (closeUp) {
@@ -276,25 +340,42 @@ async function findFaces() {
   }
   return out;
 }
+function dedupeFaces(list) {                 // one video shows the same person in many frames: keep one per person
+  const kept = [];
+  for (const f of list.sort((a, b) => b.area - a.area)) { if (kept.some(k => dist(k.desc, f.desc) < 0.4)) continue; kept.push(f); }
+  return kept;
+}
 async function analyze(it, wantFaces) {
   let file;
   try { file = await getFile(it); } catch (e) { it.err = true; return; }
-  it.size = file.size; it.mtime = file.lastModified;
-  const key = it.path + '|' + file.size + '|' + file.lastModified;
+  it.size = file.size; it.mtime = file.lastModified; it.kind = kindOf(it, file);
+  const key = it.kind + '|' + it.path + '|' + file.size + '|' + file.lastModified;
   const c = await DB.get('cache', key);
   if (c && c.v === CACHE_V && (c.faces || !wantFaces)) {
-    it.w = c.w; it.h = c.h; it.sharp = c.sharp; it.hi = c.hi; it.lo = c.lo; it.gray = c.gray; it.faces = wantFaces ? c.faces : null; return;
+    it.w = c.w; it.h = c.h; it.sharp = c.sharp; it.hi = c.hi; it.lo = c.lo; it.gray = c.gray; it.dur = c.dur; it.poster = c.poster;
+    it.faces = wantFaces ? c.faces : null; return;
   }
-  let bmp;
-  try { const dims = await readDims(file); bmp = await decode(file, 1280, dims); it.w = dims ? dims.w : bmp.width; it.h = dims ? dims.h : bmp.height; }
-  catch (e) { it.err = true; return; }
-  const sc = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));
-  work.width = Math.max(8, Math.round(bmp.width * sc)); work.height = Math.max(8, Math.round(bmp.height * sc));
-  ctxOf(work).drawImage(bmp, 0, 0, work.width, work.height); if (bmp.close) bmp.close();
-  fingerprint(it);
-  it.faces = null;
-  if (wantFaces) { try { it.faces = await findFaces(); } catch (e) { it.faces = []; } }
-  DB.put('cache', key, { v: CACHE_V, w: it.w, h: it.h, sharp: it.sharp, hi: it.hi, lo: it.lo, gray: it.gray, faces: it.faces });
+  if (it.kind === 'video') {
+    let info;
+    try { info = await videoFrames(file, wantFaces ? [0.1, 0.35, 0.6, 0.85] : [0.5]); } catch (e) { it.err = true; return; }
+    const { W, H, dur, frames } = info, mid = frames[Math.floor(frames.length / 2)] || frames[0];
+    it.w = W; it.h = H; it.dur = dur;
+    intoWork(mid, W, H); fingerprint(it); it.poster = posterFrom(mid, W, H);
+    it.faces = null;
+    if (wantFaces) {
+      const got = [];
+      for (const fr of frames) { intoWork(fr, W, H); try { for (const f of await findFaces()) got.push(f); } catch (e) { /* skip frame */ } }
+      it.faces = dedupeFaces(got);
+    }
+  } else {
+    let bmp;
+    try { const dims = await readDims(file); bmp = await decode(file, 1280, dims); it.w = dims ? dims.w : bmp.width; it.h = dims ? dims.h : bmp.height; }
+    catch (e) { it.err = true; return; }
+    intoWork(bmp, bmp.width, bmp.height); if (bmp.close) bmp.close();
+    fingerprint(it); it.dur = 0; it.poster = null; it.faces = null;
+    if (wantFaces) { try { it.faces = await findFaces(); } catch (e) { it.faces = []; } }
+  }
+  DB.put('cache', key, { v: CACHE_V, w: it.w, h: it.h, sharp: it.sharp, hi: it.hi, lo: it.lo, gray: it.gray, dur: it.dur, poster: it.poster, faces: it.faces });
 }
 
 /* ---------- face model (loaded only when needed) ---------- */
@@ -330,7 +411,7 @@ async function loadFaceApi() {
 /* ---------- step 1 and 2: pick, then scan ---------- */
 async function* walk(dir, path) {
   for await (const [name, h] of dir.entries()) {
-    if (h.kind === 'file') { if (isImageName(name)) yield { name, handle: h, parent: dir, path: path + name }; }
+    if (h.kind === 'file') { if (isMediaName(name)) yield { name, handle: h, parent: dir, path: path + name }; }
     else if (S.set.sub && !name.startsWith('.') && !(path === '' && SKIP_ROOT.has(name))) yield* walk(h, path + name + '/');
   }
 }
@@ -341,7 +422,7 @@ async function pickDir() {
   S.source = { type: 'dir', root }; startScan();
 }
 function pickFiles(list) {
-  const files = [...list].filter(f => (f.type || '').startsWith('image/') || isImageName(f.name));
+  const files = [...list].filter(f => { const ty = f.type || ''; return ty.startsWith('image/') || isImageName(f.name) || (S.set.vids && (ty.startsWith('video/') || isVideoName(f.name))); });
   if (!files.length) return;
   S.source = { type: 'files', files }; startScan();
 }
@@ -366,10 +447,12 @@ async function startScan() {
   let wantFaces = S.set.faces;
   if (wantFaces) { scanProgress(0, t('loadingModel')); wantFaces = await loadFaceApi(); if (!wantFaces) toast(t('modelFail')); }
   S.facesDone = wantFaces;
+  const backup = S.set.backup && !!S.bk.key && S.source.type === 'dir';
   for (let i = 0; i < items.length; i++) {
     if (S.cancel) { items.length = i; S.items = items; break; }
     scanProgress(i / items.length, t('scanning', { i: i + 1, n: items.length }), items[i].path);
     await analyze(items[i], wantFaces);
+    if (backup && !items[i].err) bkEnqueue(items[i]);
     if (i % 8 === 7) await new Promise(r => setTimeout(r));
   }
   scanProgress(1, t('grouping'));
@@ -384,11 +467,13 @@ async function startScan() {
 function resetRun() {
   S.items = []; S.byId = new Map(); S.groups = []; S.del = new Set(); S.faces = []; S.clusters = []; S.analyzed = false; S.showSingles = false;
   S.log = []; S.stats = { del: 0, ppl: 0, copies: 0, err: 0 }; S.shownGroups = 0;
+  S.bk.q = []; S.bk.active = 0; S.bk.done = S.bk.skip = S.bk.fail = S.bk.total = 0; renderBkChip();
 }
 
-/* ---------- similar photos ---------- */
+/* ---------- similar photos and videos ---------- */
 function pop32(x) { x -= (x >>> 1) & 0x55555555; x = (x & 0x33333333) + ((x >>> 2) & 0x33333333); return (((x + (x >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24; }
 function better(a, b) {
+  if (a.kind === 'video' && b.kind === 'video' && Math.abs((a.dur || 0) - (b.dur || 0)) > 0.5) return (a.dur || 0) > (b.dur || 0);
   const pa = a.w * a.h, pb = b.w * b.h;
   if (pa > pb * 1.1) return true; if (pb > pa * 1.1) return false;
   if (Math.abs(a.sharp - b.sharp) > 0.1 * Math.max(a.sharp, b.sharp)) return a.sharp > b.sharp;
@@ -403,7 +488,9 @@ async function buildGroups() {
     const a = L[i];
     for (let j = i + 1; j < n; j++) {
       const b = L[j];
+      if (a.kind !== b.kind) continue;
       if (pop32(a.hi ^ b.hi) + pop32(a.lo ^ b.lo) > maxHam) continue;
+      if (a.kind === 'video') { const da = a.dur || 0, db = b.dur || 0; if (Math.abs(da - db) > Math.max(1, 0.1 * Math.max(da, db))) continue; }
       let s = 0; const ga = a.gray, gb = b.gray; for (let k = 0; k < 256; k++) s += Math.abs(ga[k] - gb[k]);
       if (s / 256 <= maxGrey) { const ri = find(i), rj = find(j); if (ri !== rj) par[rj] = ri; }
     }
@@ -426,11 +513,15 @@ async function buildGroups() {
 const thumbQ = []; let thumbBusy = 0;
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); thumbQ.push(e.target); pump(); } }, { rootMargin: '400px' }) : null;
 function pump() { while (thumbBusy < 2 && thumbQ.length) { thumbBusy++; drawThumb(thumbQ.shift()).finally(() => { thumbBusy--; pump(); }); } }
+function loadImg(src) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; }); }
 async function drawThumb(c) {
   const it = S.byId.get(+c.dataset.id); if (!it) return;
   try {
-    const f = await getFile(it), bmp = await decode(f, 360, it.w ? { w: it.w, h: it.h } : null), s = c.width, r = Math.max(s / bmp.width, s / bmp.height), w = bmp.width * r, h = bmp.height * r;
-    c.getContext('2d').drawImage(bmp, (s - w) / 2, (s - h) / 2, w, h); if (bmp.close) bmp.close();
+    let src, sw, sh;
+    if (it.kind === 'video') { if (!it.poster) return; src = await loadImg(it.poster); sw = src.width; sh = src.height; }
+    else { src = await decode(await getFile(it), 360, it.w ? { w: it.w, h: it.h } : null); sw = src.width; sh = src.height; }
+    const s = c.width, r = Math.max(s / sw, s / sh), w = sw * r, h = sh * r;
+    c.getContext('2d').drawImage(src, (s - w) / 2, (s - h) / 2, w, h); if (src.close) src.close();
   } catch (e) { /* leave the grey placeholder */ }
 }
 function watchThumb(c) { if (io) io.observe(c); else { thumbQ.push(c); pump(); } }
@@ -438,8 +529,14 @@ let lbUrl = '';
 async function openLightbox(id) {
   const it = S.byId.get(id); if (!it) return;
   try {
-    const f = await getFile(it); if (lbUrl) URL.revokeObjectURL(lbUrl); lbUrl = URL.createObjectURL(f);
-    $('#lbImg').src = lbUrl; $('#lbCap').textContent = it.path + (it.w ? ' · ' + it.w + '×' + it.h : '') + ' · ' + fmtBytes(it.size || f.size);
+    if (lbUrl) { URL.revokeObjectURL(lbUrl); lbUrl = ''; }
+    if (it.kind === 'video') {
+      $('#lbImg').src = it.poster || '';
+      $('#lbCap').textContent = it.path + (it.w ? ' · ' + it.w + '×' + it.h : '') + (it.dur ? ' · ' + fmtDur(it.dur) : '') + ' · ' + fmtBytes(it.size || 0) + ' · ' + t('lbVideo');
+    } else {
+      const f = await getFile(it); lbUrl = URL.createObjectURL(f);
+      $('#lbImg').src = lbUrl; $('#lbCap').textContent = it.path + (it.w ? ' · ' + it.w + '×' + it.h : '') + ' · ' + fmtBytes(it.size || f.size);
+    }
     $('#lightbox').hidden = false; $('#lbClose').focus();
   } catch (e) { /* file is gone */ }
 }
@@ -449,11 +546,13 @@ function tileFor(it, g) {
   const drop = S.del.has(it.id), fig = el('figure', 'tile ' + (drop ? 'drop' : 'keep'));
   const b = el('button', 'thumb'); b.type = 'button'; b.setAttribute('aria-label', it.name);
   const c = cv(264, 264); c.dataset.id = it.id; b.append(c); b.onclick = () => openLightbox(it.id); watchThumb(c);
+  if (it.kind === 'video') b.append(el('span', 'play', '▶'));
   const cap = el('figcaption');
   const lab = el('label', 'tog'), box = el('input'); box.type = 'checkbox'; box.id = 'del-' + it.id; box.checked = drop; lab.htmlFor = box.id;
   box.onchange = () => { if (box.checked) S.del.add(it.id); else S.del.delete(it.id); fig.className = 'tile ' + (box.checked ? 'drop' : 'keep'); renderSimBar(); };
   lab.append(box, el('span', '', t('moveOut')));
-  cap.append(lab, el('div', 'meta', (it.w ? it.w + '×' + it.h + ' · ' : '') + fmtBytes(it.size || 0)), el('div', 'fname', it.name));
+  const meta = (it.w ? it.w + '×' + it.h + ' · ' : '') + fmtBytes(it.size || 0) + (it.kind === 'video' ? ' · ' + fmtDur(it.dur) : '');
+  cap.append(lab, el('div', 'meta', meta), el('div', 'fname', it.name));
   fig.append(b, cap);
   if (g.keep === it.id) fig.append(el('span', 'badge', t('keepBadge')));
   return fig;
@@ -534,7 +633,7 @@ async function copyInto(file, dir, name) {
   if (check.size !== file.size) { try { await dir.removeEntry(name); } catch (e) { /* ignore */ } throw new Error('size'); }
   return nh;
 }
-/* Move one photo into a folder under the chosen root. The original is removed only after the copy is verified. */
+/* Move one item into a folder under the chosen root. The original is removed only after the copy is verified. */
 async function moveItem(it, parts) {
   const dir = await dirFor(parts), name = await freeName(dir, it.name), from = { parent: it.parent, name: it.name, path: it.path };
   let moved = false;
@@ -569,6 +668,59 @@ async function undoAll() {
   S.log = []; S.stats = { del: 0, ppl: 0, copies: 0, err: 0 };
   await buildGroups(); buildClusters(); busy.hide();
   toast(t('undone', { n: ok })); renderDone();
+}
+
+/* ---------- cloud backup (optional, to your own Cloudflare R2 via a Pages function) ---------- */
+async function bkVerify(key) {
+  try {
+    const r = await fetch(BK_URL + '?check=1', { headers: { 'x-backup-key': key } });
+    if (r.status === 200) { const j = await r.json().catch(() => ({})); return j && j.ok ? 'ok' : 'bad'; }
+    if (r.status === 401) return 'bad';
+    if (r.status === 503) return 'unconfigured';
+    return 'nope';
+  } catch (e) { return 'nope'; }
+}
+async function askBackupKey() {
+  while (true) {
+    const wrap = el('div'); wrap.append(el('p', '', t('bkAsk')));
+    const inp = el('input', 'bk-input'); inp.type = 'password'; inp.id = 'bkInput'; inp.autocomplete = 'off'; inp.placeholder = t('bkPlace');
+    wrap.append(inp);
+    const ok = await ask({ title: t('bkTitle'), body: wrap, okText: t('bkSave') });
+    if (!ok) return null;
+    const key = inp.value.trim(); if (!key) continue;
+    const v = await bkVerify(key);
+    if (v === 'ok') return key;
+    await tell(t('bkTitle'), v === 'unconfigured' ? t('bkUnconfig') : v === 'nope' ? t('bkNotHere') : t('bkWrong'));
+    if (v === 'unconfigured' || v === 'nope') return null;
+  }
+}
+async function toggleBackup(on) {
+  if (!on) { S.set.backup = false; saveSet(); renderBkChip(); return; }
+  const saved = store.get('bk', '');
+  if (saved && await bkVerify(saved) === 'ok') { S.bk.key = saved; S.set.backup = true; saveSet(); renderBkChip(); return; }
+  const key = await askBackupKey();
+  if (!key) { S.set.backup = false; $('#optBackup').checked = false; saveSet(); renderBkChip(); return; }
+  S.bk.key = key; store.set('bk', key); S.set.backup = true; saveSet(); renderBkChip();
+}
+function bkEnqueue(it) { if (!S.set.backup || !S.bk.key) return; S.bk.total++; S.bk.q.push(it); renderBkChip(); bkPump(); }
+function bkPump() { if (!navigator.onLine) return; while (S.bk.active < 2 && S.bk.q.length) { S.bk.active++; bkUploadOne(S.bk.q.shift()).finally(() => { S.bk.active--; renderBkChip(); bkPump(); }); } }
+async function bkUploadOne(it) {
+  const q = BK_URL + '?path=' + encodeURIComponent(it.path);
+  try {
+    const h = await fetch(q + '&check=1', { headers: { 'x-backup-key': S.bk.key } });
+    if (h.ok) { const j = await h.json().catch(() => ({})); if (j && j.exists && j.size === it.size) { S.bk.skip++; return; } }
+    const file = await getFile(it);
+    const r = await fetch(q, { method: 'PUT', headers: { 'x-backup-key': S.bk.key, 'content-type': file.type || 'application/octet-stream' }, body: file });
+    if (r.ok) S.bk.done++; else S.bk.fail++;
+  } catch (e) { S.bk.fail++; }
+}
+function renderBkChip() {
+  const chip = $('#bkChip'), b = S.bk;
+  if (!S.set.backup || b.total === 0) { chip.hidden = true; return; }
+  chip.hidden = false;
+  const pending = b.q.length + b.active;
+  if (pending > 0) chip.textContent = '☁ ' + t('bkLine', { d: b.done + b.skip, n: b.total }) + (navigator.onLine ? '' : ' · ' + t('bkOffline'));
+  else chip.textContent = '☁ ' + t('bkLineDone', { d: b.done, s: b.skip }) + (b.fail ? ' · ' + t('bkFail', { n: b.fail }) : '');
 }
 
 /* ---------- people ---------- */
@@ -709,12 +861,14 @@ async function manageKnown() {
 
 /* ---------- done ---------- */
 function renderDone() {
-  const ul = $('#doneList'); ul.replaceChildren(); const s = S.stats;
+  const ul = $('#doneList'); ul.replaceChildren(); const s = S.stats, b = S.bk;
   if (!s.del && !s.ppl && !s.copies && !s.err) ul.append(el('li', '', t('doneNothing')));
   if (s.del) ul.append(el('li', '', t('doneDel', { f: folders().del, n: s.del })));
   if (s.ppl) ul.append(el('li', '', t('donePpl', { n: s.ppl })));
   if (s.copies) ul.append(el('li', '', t('doneCopies', { n: s.copies })));
   if (s.err) ul.append(el('li', '', t('doneErr', { n: s.err })));
+  if (S.set.backup && b.total) ul.append(el('li', '', t('doneBk', { d: b.done, s: b.skip })));
+  if (S.set.backup && b.fail) ul.append(el('li', '', t('doneBkFail', { n: b.fail })));
   if (S.known.length) ul.append(el('li', '', t('known', { n: S.known.length })));
   $('#undoBtn').hidden = S.log.length === 0;
 }
@@ -737,6 +891,7 @@ function renderPick() {
   $('#pickDir').hidden = !can; $('#pickFiles').classList.toggle('primary', !can);
   $('#pickNote').textContent = S.dirBlocked ? t('noteBlocked') : can ? t('noteDirOk') : t('noteNoDir');
   $('#optSub').closest('label').hidden = !can;
+  $('#optBackup').closest('label').hidden = !can;    // backup moves files, so it needs folder access
   renderKnownCount();
 }
 function render() {
@@ -750,7 +905,7 @@ function applyLang() {
   $$('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
   $('#langBtn').textContent = t('langBtn'); $('#langBtn').setAttribute('aria-label', t('langAria'));
   $('.steps').setAttribute('aria-label', t('stepsAria')); $('#ver').textContent = t('version', { v: VERSION });
-  render();
+  renderBkChip(); render();
 }
 function saveSet() { store.set('set', S.set); store.set('lang', S.lang); }
 
@@ -758,9 +913,12 @@ function saveSet() { store.set('set', S.set); store.set('lang', S.lang); }
 function start(saved) {
   const keep = saved && saved.set ? saved : null;
   Object.assign(S.set, store.get('set', {}), keep ? keep.set : {}); S.lang = (keep && keep.lang) || store.get('lang', 'zh');
-  $('#optSub').checked = S.set.sub; $('#optFaces').checked = S.set.faces;
+  S.bk.key = store.get('bk', '');
+  $('#optSub').checked = S.set.sub; $('#optVideos').checked = S.set.vids; $('#optFaces').checked = S.set.faces; $('#optBackup').checked = S.set.backup;
   $('#optSub').onchange = e => { S.set.sub = e.target.checked; saveSet(); };
+  $('#optVideos').onchange = e => { S.set.vids = e.target.checked; saveSet(); };
   $('#optFaces').onchange = e => { S.set.faces = e.target.checked; saveSet(); };
+  $('#optBackup').onchange = e => { toggleBackup(e.target.checked); };
   $('#langBtn').onclick = () => { S.lang = S.lang === 'zh' ? 'en' : 'zh'; saveSet(); applyLang(); };
   $('#pickDir').onclick = pickDir;
   $('#pickFiles').onclick = () => $('#fileInput').click();
@@ -776,10 +934,19 @@ function start(saved) {
   $('#pplAct').onclick = actPeople; $('#pplRemember').onclick = () => rememberPeople(false); $('#pplNext').onclick = () => go('done');
   $('#undoBtn').onclick = undoAll; $('#restartBtn').onclick = () => { resetRun(); S.source = null; go('pick'); };
   $('#lbClose').onclick = closeLightbox; $('#lightbox').onclick = e => { if (e.target.id === 'lightbox') closeLightbox(); };
+  $('#bkChip').onclick = backupSettings;
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#lightbox').hidden) closeLightbox(); });
+  window.addEventListener('online', () => { renderBkChip(); bkPump(); });
+  window.addEventListener('offline', renderBkChip);
   try { S.dirBlocked = window.top !== window; } catch (e) { S.dirBlocked = true; }   // a page shown inside another site cannot open folders
   applyLang(); go('pick'); loadKnown();
   const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ set: S.set, lang: S.lang }));
   if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => { /* offline use is optional */ });
+}
+async function backupSettings() {
+  if (!S.set.backup) return;
+  if (await ask({ title: t('bkChange'), body: t('bkCleared'), okText: t('bkOff') })) {
+    S.set.backup = false; S.bk.key = ''; store.del('bk'); saveSet(); $('#optBackup').checked = false; renderBkChip(); toast(t('bkCleared'));
+  }
 }
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start); else start((window.claude && window.claude.hot && window.claude.hot.data) || {});

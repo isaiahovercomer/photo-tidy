@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>照片整理小幫手</title>
-<meta name="claude:search" content="照片整理小幫手是在自己裝置上執行的照片整理工具。選一個資料夾或一批照片，它會找出相似與重複的照片並建議保留哪一張，再把同一張臉的照片歸成一群，讓你輸入名字後搬進以名字命名的資料夾。介面是單欄的五個步驟，淺色與深色主題皆可，有中文與英文。Photo organizer, duplicate photo finder, face grouping.">
-<meta name="description" content="在自己的裝置上找出相似照片、把同一張臉歸成一群，確認後搬進以名字命名的資料夾。照片不上傳。">
+<title>相簿收納大師</title>
+<meta name="claude:search" content="相簿收納大師是在自己裝置上執行的照片和影片整理工具。選一個資料夾或一批檔案，它會找出相似與重複的照片和影片並建議保留哪一個，把同一張臉歸成一群讓你輸入名字後搬進以名字命名的資料夾，並可選擇備份到自己的雲端。介面是單欄的五個步驟，淺色與深色主題皆可，有中文與英文。Album Keeper, photo and video organizer, duplicate finder, face grouping, cloud backup.">
+<meta name="description" content="在自己的裝置上找出相似的照片和影片、把同一張臉歸成一群，確認後搬進以名字命名的資料夾，並可備份到自己的雲端。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="照片整理小幫手">
-<meta property="og:description" content="找出相似照片、依人臉分類、自動命名資料夾。照片只在你的裝置上處理。">
-<meta property="og:url" content="https://isaiahovercomer.github.io/photo-tidy/">
-<meta property="og:image" content="https://isaiahovercomer.github.io/photo-tidy/og.png">
+<meta property="og:title" content="相簿收納大師 Album Keeper">
+<meta property="og:description" content="找出相似照片和影片、依人臉分類、自動命名資料夾、可備份到自己的雲端。">
+<meta property="og:url" content="https://photo-tidy.pages.dev/">
+<meta property="og:image" content="https://photo-tidy.pages.dev/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -63,7 +63,7 @@ button{cursor:pointer}
 <header class="wrap top">
   <div class="brand">
     <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="8" width="40" height="34" rx="6" fill="none" stroke="var(--accent)" stroke-width="4" opacity=".45"/><rect x="8" y="20" width="42" height="36" rx="7" fill="var(--accent)"/><circle cx="29" cy="34" r="7" fill="var(--on-accent)"/><path d="M15 52c2-8 8-11 14-11s12 3 14 11z" fill="var(--on-accent)"/></svg>
-    <h1 data-i18n="appName">照片整理小幫手</h1>
+    <h1 data-i18n="appName">相簿收納大師</h1>
   </div>
   <button id="langBtn" class="btn" type="button" aria-label="Switch to English">EN</button>
 </header>
@@ -95,14 +95,16 @@ button{cursor:pointer}
   <p class="lead" data-i18n="pickLead">照片全程留在這台裝置上處理，不會上傳。每次搬移之前都會先列出清單，等你確認才動手。</p>
   <div class="pickrow">
     <button id="pickDir" class="btn primary" type="button" data-i18n="pickDir">選擇資料夾</button>
-    <button id="pickFiles" class="btn" type="button" data-i18n="pickFiles">選擇照片</button>
-    <input type="file" id="fileInput" accept="image/*" multiple hidden>
+    <button id="pickFiles" class="btn" type="button" data-i18n="pickFiles">選擇檔案</button>
+    <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
   </div>
   <p id="pickNote" class="note"></p>
   <fieldset class="opts">
     <legend data-i18n="optLegend">分析選項</legend>
     <label for="optSub"><input type="checkbox" id="optSub" checked><span data-i18n="optSub">包含子資料夾</span></label>
+    <label for="optVideos"><input type="checkbox" id="optVideos" checked><span data-i18n="optVideos">影片也一起整理</span></label>
     <label for="optFaces"><input type="checkbox" id="optFaces" checked><span data-i18n="optFaces">辨識人臉並分群（第一次會下載約 12 MB 的模型）</span></label>
+    <label for="optBackup"><input type="checkbox" id="optBackup"><span data-i18n="optBackup">整理時備份到雲端（第一次設定一次鑰匙，之後自動備份）</span></label>
   </fieldset>
   <div class="known"><span id="knownCount"></span><button id="knownBtn" class="link" type="button" data-i18n="manage">管理</button></div>
   <ol class="how">
@@ -139,8 +141,9 @@ button{cursor:pointer}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
 .tile{margin:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);display:flex;flex-direction:column;position:relative}
 .tile.drop{border-color:var(--drop)}
-.tile .thumb{border:0;padding:0;background:var(--line);display:block;aspect-ratio:1}
+.tile .thumb{border:0;padding:0;background:var(--line);display:block;aspect-ratio:1;position:relative}
 .tile canvas{display:block;width:100%;height:100%}
+.tile .play{position:absolute;inset:0;margin:auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:18px;padding-left:3px;pointer-events:none}
 .tile.drop canvas{opacity:.55}
 .tile figcaption{padding:6px 8px 8px;display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
 .tile .fname{overflow-wrap:anywhere}
@@ -236,6 +239,8 @@ dialog h3{font-size:19px;margin-bottom:8px}
 #lbCap{color:#fff;font-size:13px;text-align:center;overflow-wrap:anywhere}
 #lbClose{background:#fff;color:#111;border:0}
 #toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:99px;font-size:14px;z-index:30;max-width:90vw;text-align:center}
+#bkChip{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.14);padding:7px 12px;border-radius:99px;font-size:13px;z-index:15;cursor:pointer;max-width:80vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;background:var(--paper);color:var(--ink);font-size:16px}
 #copyBox{width:100%;min-height:160px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:8px;font:13px/1.5 ui-monospace,monospace}
 </style>
 <footer class="wrap">
@@ -261,6 +266,7 @@ dialog h3{font-size:19px;margin-bottom:8px}
   <button id="lbClose" class="btn" type="button" data-i18n="close">關閉</button>
 </div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
+<button id="bkChip" type="button" aria-live="polite" hidden></button>
 
 <script src="app.js"></script>
 </body>
