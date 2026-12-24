@@ -35,7 +35,7 @@
     const d = node('dialog'); d.id = id; d.setAttribute('aria-labelledby', id + 'Title');
     const h = node('h3', tr(titleKey)); h.id = id + 'Title';
     const content = node('div'), closeBtn = button(tr('close'), () => d.close());
-    d.append(h, content, closeBtn);
+    content.className = 'dialog-content'; closeBtn.className += ' btn-util'; const footer = node('div'); footer.className = 'dialog-footer'; footer.append(closeBtn); d.append(h, content, footer);
     document.body.append(d); const entry = { d, content, h, titleKey, closeBtn }; dialogs.push(entry); return entry;
   }
   function relabelDialogs() { for (const x of dialogs) { x.h.textContent = x.titleKey === 'proxy' ? proxyLabel() : tr(x.titleKey); x.closeBtn.textContent = tr('close'); } }
@@ -53,15 +53,25 @@
   function renderAccount() {
     const bar = document.getElementById('cloudAccount'); bar.replaceChildren();
     const done = document.getElementById('driveDone');
-    if (!user) { done.hidden = true; bar.append(button(tr('login'), () => showTerms('login'))); return; }
+    window.AlbumHub?.setUser(user ? user.displayName : '');
+    if (!user) { done.hidden = true; const login = button(tr('login'), () => showTerms('login')); login.className += ' btn-cloud'; login.dataset.action = 'login'; bar.append(login); return; }
+    const personal = node('div'), backup = node('div'); personal.className = 'account-group'; backup.className = 'backup-group';
     if (user.avatarUrl) {
-      try { const url = new URL(user.avatarUrl); if (url.protocol === 'https:') { const avatar = node('img'); avatar.src = url.href; avatar.alt = ''; avatar.width = 28; avatar.height = 28; avatar.referrerPolicy = 'no-referrer'; bar.append(avatar); } } catch (_) { /* Ignore invalid provider URL. */ }
+      try { const url = new URL(user.avatarUrl); if (url.protocol === 'https:') { const avatar = node('img'); avatar.src = url.href; avatar.alt = ''; avatar.width = 32; avatar.height = 32; avatar.referrerPolicy = 'no-referrer'; personal.append(avatar); } } catch (_) { /* Ignore invalid provider URL. */ }
     }
-    bar.append(node('span', user.displayName || ''), button(tr('history'), showHistory), button(tr('driveBackup'), showDrive));
+    const idWrap = node('span'); idWrap.className = 'account-id';
+    while (personal.firstChild) idWrap.append(personal.firstChild);
+    const name = node('span', user.displayName || ''); name.className = 'account-name'; idWrap.append(name);
+    const actions = node('div'); actions.className = 'account-actions';
+    const history = button(tr('history'), showHistory); history.className += ' btn-cloud'; actions.append(history);
+    if (user.isOwner === true) { const proxy = button(proxyLabel(), showAdmin); proxy.className += ' btn-admin'; actions.append(proxy); }
+    const logout = button(tr('logout'), async () => { try { await api('/api/auth/logout', { method: 'POST' }); user = null; renderAccount(); } catch (_) { alert(tr('logoutFail')); } }); logout.className += ' btn-danger btn-logout';
+    personal.append(idWrap, actions, logout);
+    const drive = button(tr('driveBackup'), showDrive); drive.className += ' btn-cloud btn-drive'; backup.append(drive);
     done.hidden = false; done.onclick = showDrive;
-    const syncLabel=node('label'), sync=node('input'); sync.type='checkbox'; sync.checked=user.r2SyncEnabled===true; sync.onchange=async()=>{sync.disabled=true;try{await postJson('/api/auth/preferences','PATCH',{r2SyncEnabled:sync.checked});user.r2SyncEnabled=sync.checked;}catch(_){sync.checked=!sync.checked;alert(tr('syncFail'));}finally{sync.disabled=false;}}; syncLabel.append(sync,document.createTextNode(tr('syncLabel'))); bar.append(syncLabel,button(tr('cloudPreview'),showBackup));
-    if (user.isOwner === true) bar.append(button(proxyLabel(), showAdmin));
-    bar.append(button(tr('logout'), async () => { try { await api('/api/auth/logout', { method: 'POST' }); user = null; renderAccount(); } catch (_) { alert(tr('logoutFail')); } }));
+    const syncLabel=node('label'), sync=node('input'); syncLabel.className='sync-toggle'; sync.type='checkbox'; sync.checked=user.r2SyncEnabled===true; sync.onchange=async()=>{sync.disabled=true;try{await postJson('/api/auth/preferences','PATCH',{r2SyncEnabled:sync.checked});user.r2SyncEnabled=sync.checked;}catch(_){sync.checked=!sync.checked;alert(tr('syncFail'));}finally{sync.disabled=false;}}; syncLabel.append(sync,document.createTextNode(tr('syncLabel')));
+    const cloud = button(tr('cloudPreview'),showBackup); cloud.className += ' btn-cloud'; cloud.dataset.action = 'cloud-preview'; backup.append(cloud,syncLabel);
+    bar.append(personal,backup);
   }
   async function showHistory() {
     historyDlg.d.showModal(); historyDlg.content.replaceChildren(node('p', tr('loading')));
@@ -242,15 +252,22 @@
   window.AlbumKeeperCloud={syncMovedPreviews};
 
   async function showAdmin() {
-    admin.h.textContent=proxyLabel(); admin.d.showModal(); const tabs=node('div'), area=node('div'); tabs.append(button(tr('adminHistory'),()=>loadAdminHistory(area)),button(tr('adminBackup'),()=>browseBackup(area,true))); admin.content.replaceChildren(tabs,area); loadAdminHistory(area);
+    admin.h.textContent=proxyLabel(); admin.d.showModal(); const tabs=node('div'), area=node('div'); tabs.className='admin-tabs'; tabs.setAttribute('role','tablist');
+    const historyTab=button(tr('adminHistory'),()=>selectTab(historyTab,()=>loadAdminHistory(area))), backupTab=button(tr('adminBackup'),()=>selectTab(backupTab,()=>browseBackup(area,true)));
+    for (const tab of [historyTab,backupTab]) { tab.className += ' btn-admin'; tab.setAttribute('role','tab'); }
+    function selectTab(selected,load) { for (const tab of [historyTab,backupTab]) tab.setAttribute('aria-selected',String(tab===selected)); load(); }
+    tabs.append(historyTab,backupTab); admin.content.replaceChildren(tabs,area); selectTab(historyTab,()=>loadAdminHistory(area));
   }
   async function loadAdminHistory(area) {
     area.replaceChildren(node('p', tr('loading')));
     try {
-      const data = await api('/api/admin/users'); const list = node('div'), timeline = node('div');
+      const data = await api('/api/admin/users'); const list = node('div'), timeline = node('div'); list.className = 'admin-list';
       for (const u of data.users || []) {
-        const label = [u.provider, u.display_name, u.email || u.provider_user_id, new Date(u.last_active_at).toLocaleString(), tr('times', { n: u.op_count })].join(' · ');
-        list.append(button(label, async () => { try { const h = await api('/api/admin/user-history?userId=' + encodeURIComponent(u.id)); listSessions(timeline, h.sessions || []); } catch (_) { timeline.replaceChildren(node('p', tr('userHistoryFail'))); } }));
+        const card = button('', async () => { try { const h = await api('/api/admin/user-history?userId=' + encodeURIComponent(u.id)); listSessions(timeline, h.sessions || []); } catch (_) { timeline.replaceChildren(node('p', tr('userHistoryFail'))); } });
+        card.className = 'admin-user-card'; const top = node('div'); top.className = 'admin-user-top';
+        const provider = node('span', u.provider || ''); provider.className = 'provider-badge' + (String(u.provider).toLowerCase() === 'line' ? ' line' : '');
+        const name = node('strong', u.display_name || ''); const count = node('span', tr('times', { n: u.op_count })); count.className = 'operation-count'; top.append(provider,name,count);
+        const identifier = node('span', u.email || u.provider_user_id || ''); identifier.className = 'admin-user-id'; const date = node('span', new Date(u.last_active_at).toLocaleString()); date.className = 'admin-user-date'; card.append(top,identifier,date); list.append(card);
       }
       area.replaceChildren(list, timeline);
     } catch (_) { area.replaceChildren(node('p', tr('adminFail'))); }

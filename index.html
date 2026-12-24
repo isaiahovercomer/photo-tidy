@@ -14,16 +14,14 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#eaf1ed">
+<meta name="theme-color" content="#fdf8f1">
 <script>/* set the theme before the first paint: light unless the person chose otherwise */
 (function(){var m="light";try{m=JSON.parse(localStorage.getItem("pt.theme"))||"light"}catch(e){}
-var d=m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"})();</script>
+var d=m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";
+var a="polaroid";try{a=localStorage.getItem("ak_album_theme")||a}catch(e){}if(["linen","polaroid","walnut","darkroom"].indexOf(a)<0)a="polaroid";document.documentElement.dataset.albumTheme=a})();</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&display=swap">
 <style>
 @font-face{font-family:"Noto Sans SC Hans";src:url("./vendor/fonts/NotoSansSC-Hans-subset.woff2") format("woff2");font-display:swap}
 html[lang="zh-Hans"]{--body:"Noto Sans SC Hans","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;--display:var(--body)}
@@ -225,48 +223,269 @@ dialog h3{font-size:22px;margin-bottom:10px}
 #placesList summary canvas{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none}
 .timeline-group{margin:1.5rem 0}.timeline-group h3{overflow-wrap:anywhere}
 .android-guide details{padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--well)} .android-guide summary{cursor:pointer;font-weight:600}.android-guide p{margin:10px 0}.android-guide .highlight{background:var(--warn-bg);color:var(--warn);padding:10px;border-radius:8px}.ios-tools{display:flex;flex-wrap:wrap;gap:8px}.ios-tools p{width:100%}
+
+/* Archival paper, cloth and functional action colours */
+:root{--page:#FAF6F0;--well:#F3ECE1;--card:#FFFDF9;--line:#E2D7C5;--ink:#241E1A;--muted:#6B5E52;--cloth:#1F4E43;--cloth-deep:#183D34;--on-cloth:#FFFDF9;--soft:#e7eee7;--shade:rgba(36,30,26,.16);--display:"Noto Serif TC","Source Han Serif TC","Songti TC",Georgia,serif;--body:"Noto Sans TC",system-ui,-apple-system,sans-serif}
+:root[data-theme="dark"]{--page:#171411;--well:#211C18;--card:#27211C;--line:#53473C;--ink:#F3ECE2;--muted:#B8A99A;--cloth:#2D7060;--cloth-deep:#183D34;--on-cloth:#FFFDF9;--soft:#263a32;--shade:rgba(0,0,0,.4)}
+html[lang="zh-Hans"]{--display:"Noto Serif TC","Source Han Serif SC","Songti SC",Georgia,serif}
+body{font-variant-numeric:tabular-nums}.panel{border:1px solid var(--line);box-shadow:0 2px 3px var(--shade),0 18px 40px -28px var(--shade)}
+.top{flex-wrap:nowrap}.brand img{padding:3px;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 5px var(--shade)}.brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.tools{flex-wrap:nowrap;align-items:center}.tools button{background:var(--well)}
+#langSeg{flex-wrap:nowrap;background:var(--well);border:1px solid var(--line)}#langSeg button{border:0;min-width:0;height:36px;padding:0 7px;font-size:13px}
+.account-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:14px}.cloud-account{flex:1 1 auto;display:flex;gap:8px;min-width:0}.account-group,.backup-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}.account-group{flex:1;padding:7px;background:var(--card);border:1px solid var(--line);border-radius:12px}.backup-group{padding:7px;background:var(--well);border:1px solid var(--line);border-radius:12px}.account-name{font-weight:700;overflow-wrap:anywhere}.cloud-account img{width:32px;height:32px}.account-wrap .btn,.cloud-account .btn{min-height:40px;padding:7px 11px;font-size:14px;border-radius:9px}
+.btn-primary,.btn.primary{background:var(--cloth);color:#FFFDF9;border-color:var(--cloth);box-shadow:0 2px 4px var(--shade)}.btn-primary:hover,.btn.primary:hover{filter:brightness(.9)}.btn-cloud{color:#234B7A;background:#EBF2FA;border-color:#B4CBE6}.btn-warm{color:#8C500E;background:#FDF3E2;border-color:#E6C790}.btn-admin{color:#5B3A63;background:#F4ECF6;border-color:#D4BEDB}.btn-danger{color:#A63636;background:#FDF1F1;border-color:#E7B8B8}.btn-util{color:var(--ink);background:var(--well);border-color:var(--line)}
+[data-theme="dark"] .btn-primary,[data-theme="dark"] .btn.primary{background:#2D7060;border-color:#2D7060;color:#fff}[data-theme="dark"] .btn-cloud{color:#B8D4F5;background:#1E2E42;border-color:#355375}[data-theme="dark"] .btn-warm{color:#F3C982;background:#362817;border-color:#6B4E26}[data-theme="dark"] .btn-admin{color:#DEC3E6;background:#312236;border-color:#5C4066}[data-theme="dark"] .btn-danger{color:#F2A5A5;background:#3A1E1E;border-color:#6E3838}
+.sync-toggle{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;cursor:pointer}.sync-toggle input{appearance:none;width:38px;height:22px;margin:0;border-radius:20px;background:#91867a;position:relative;transition:background .2s}.sync-toggle input:checked{background:#1F4E43}.sync-toggle input:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}.sync-toggle input:checked:after{transform:translateX(16px)}
+.steps{background:var(--well);border:1px solid var(--line);border-radius:15px;padding:8px 12px 8px;margin-bottom:16px;scroll-padding-inline:12px}.steps button{min-height:40px}.steps button.on{background:var(--cloth);color:#fff;border-color:var(--cloth)}
+.cover{background:#d8cbb7;border-right:1px solid var(--line)}.cover svg{filter:drop-shadow(0 5px 8px rgba(36,30,26,.18))}.start{background:var(--card)}.trust li{padding:4px 0}
+dialog, #termsDialog{width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 24px);box-sizing:border-box;overflow-x:hidden;border:1px solid var(--line);background:var(--card)}dialog h3{padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--line)}dialog :is(div,section,button,p,details){min-width:0;overflow-wrap:anywhere}dialog> .dialog-footer{display:flex;justify-content:flex-end;border-top:1px solid var(--line);margin-top:18px;padding-top:14px}.dialog-content{min-width:0}.dialog-content input{max-width:100%}
+.admin-tabs{display:flex;gap:4px;background:var(--well);border-radius:12px;padding:4px;margin-bottom:14px}.admin-tabs .btn{flex:1;min-height:44px;padding:8px;font-size:14px}.admin-tabs .btn[aria-selected="true"]{background:#5B3A63;border-color:#5B3A63;color:#fff}[data-theme="dark"] .admin-tabs .btn[aria-selected="true"]{background:#70477b;border-color:#70477b;color:#fff}
+.admin-list{display:grid;gap:8px}.admin-user-card{display:grid;width:100%;text-align:left;gap:5px;padding:12px;border:1px solid var(--line);background:var(--well);border-radius:12px;color:var(--ink)}.admin-user-top{display:flex;align-items:center;gap:8px;min-width:0}.admin-user-top strong{flex:1;min-width:0;overflow-wrap:anywhere}.provider-badge,.operation-count{border-radius:99px;padding:2px 8px;font-size:12px;font-weight:700;flex-shrink:0}.provider-badge{background:#EBF2FA;color:#234B7A}.provider-badge.line{background:#e7f4e8;color:#225d36}.operation-count{background:var(--card);color:var(--muted)}.admin-user-id{font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;word-break:break-all}.admin-user-date{font-size:13px;color:var(--muted)}.cloud-session{background:var(--well);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.cloud-grid{grid-template-columns:repeat(auto-fill,minmax(min(120px,100%),1fr))}.dialog-content button{max-width:100%;overflow-wrap:anywhere}.cloud-grid button{min-width:0;overflow:hidden}.cloud-grid span{display:block;overflow-wrap:anywhere}
+.account-id{display:inline-flex;align-items:center;gap:8px;min-width:0;margin-right:auto}.account-actions{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.btn-logout{margin-left:auto}
+@media(max-width:600px){.brand{gap:6px}.brand img{width:34px;height:34px}.brand h1{font-size:18px}.tools{gap:3px}.tools #themeBtn{min-width:40px;width:40px;padding:0}.account-wrap{align-items:stretch}.cloud-account{flex-basis:100%}.account-group,.backup-group{width:100%;padding:9px 10px}.account-group{row-gap:8px}.account-id{order:1;flex:1 1 auto}.btn-logout{order:2;margin-left:auto}.account-actions{order:3;flex-basis:100%}.backup-group{gap:8px}.backup-group .btn-primary{flex:1 1 auto}.steps{margin-left:16px;margin-right:16px}.cover{border-right:0;border-bottom:1px solid var(--line)}}
+
+
+/* Album editions */
+:root[data-album-theme="linen"][data-theme="light"]{--page:#FAF6F0;--card:#fffdf8;--well:#f3ede3;--line:#d8cbb8;--cloth:#1F4E43;--shade:rgba(70,52,32,.15)}
+:root[data-album-theme="polaroid"][data-theme="light"]{--page:#F6F1EA;--card:#fffdf9;--well:#f2e6dc;--line:#dac9bb;--cloth:#9C4A2D;--shade:rgba(77,46,29,.2)}
+:root[data-album-theme="walnut"][data-theme="light"]{--page:#EFE9DF;--card:#f9f5ed;--well:#e7ddcc;--ink:#2B2118;--line:#bcae98;--cloth:#7A561B;--shade:rgba(43,33,24,.17)}
+:root[data-album-theme="darkroom"][data-theme="dark"]{--page:#151210;--card:#1E1916;--well:#26201B;--ink:#f4e9dc;--line:#51443a;--cloth:#2D7060;--amber:#D98A36;--shade:rgba(0,0,0,.45)}
+.theme-picker{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}.theme-picker select{max-width:150px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px;min-height:44px}
+.action-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:8px;padding-bottom:10px}.action-bar strong{margin-right:auto}.action-bar .btn{min-height:40px;padding:7px 12px;font-size:14px}.action-bar .btn:disabled{opacity:.5}
+[data-album-theme="linen"] h1,[data-album-theme="linen"] h2,[data-album-theme="linen"] h3{font-family:Georgia,"Noto Serif TC",serif}[data-album-theme="linen"] .cover,[data-album-theme="linen"] .tile,[data-album-theme="linen"] .cat-card{outline:3px double var(--line);outline-offset:-6px}[data-album-theme="linen"] .steps{background:var(--well)}
+[data-album-theme="polaroid"] .tiles{gap:24px 18px}[data-album-theme="polaroid"] .tile,[data-album-theme="polaroid"] .cat-card{background:#fff;color:#30231d;padding:8px 8px 34px;border:1px solid #e4ded7;border-radius:2px;box-shadow:0 5px 14px rgba(56,38,25,.2);transition:transform .18s}[data-album-theme="polaroid"] .tile:hover,[data-album-theme="polaroid"] .cat-card:hover{transform:translateY(-3px)}[data-album-theme="polaroid"] .fname{font-family:Georgia,serif;font-style:italic}[data-album-theme="polaroid"] .cover{background:var(--well)}
+[data-album-theme="walnut"] .panel,[data-album-theme="walnut"] .tile,[data-album-theme="walnut"] .cat-card,[data-album-theme="walnut"] .btn,[data-album-theme="walnut"] .steps button{border-radius:4px;box-shadow:none}[data-album-theme="walnut"] .top{border-bottom:1px solid var(--line)}[data-album-theme="walnut"] .brand h1{font-family:Georgia,serif;letter-spacing:.03em}[data-album-theme="walnut"] .timeline-head{border-bottom:1px solid var(--line);padding-bottom:10px}@media(min-width:700px){[data-album-theme="walnut"] #s-pick{grid-template-columns:3fr 2fr}}
+[data-album-theme="darkroom"] .tile,[data-album-theme="darkroom"] .cat-card{border:2px dashed #6e5a48;border-radius:3px;padding:8px;background:var(--well)}[data-album-theme="darkroom"] .fname,[data-album-theme="darkroom"] .meta{font-family:monospace}[data-album-theme="darkroom"] .timeline-head{border-bottom:1px solid var(--amber)}
+.selection-wrap{position:relative;min-width:0}.selection-check{position:absolute;top:8px;right:8px;z-index:2;display:grid;place-items:center;width:32px;height:32px;background:var(--card);border:2px solid var(--cloth);border-radius:50%;box-shadow:0 2px 5px #0005}.selection-check input{width:19px;height:19px;accent-color:var(--cloth)}.is-selected{outline:3px solid var(--amber)!important;outline-offset:2px!important}
+@media(max-width:600px){.top{align-items:flex-start}.tools{width:100%}.theme-picker{flex:1;min-width:0}.action-bar strong{flex-basis:100%}.action-bar .btn{flex:1 1 auto}.tiles{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}body{overflow-x:hidden}}
+
+
+@media(max-width:720px){
+  .top{flex-wrap:wrap;row-gap:8px}
+  .brand{flex:1 1 auto;min-width:150px}
+  .brand h1{font-size:19px}
+  .tools{display:contents}
+  .tools #themeBtn,.tools #langSeg{order:2}
+  .tools .theme-picker{order:3;flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:var(--well);border:1px solid var(--line);border-radius:10px}
+  .tools .theme-picker select{flex:1;min-width:0}
+}
+
+.theme-picker{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 10px;min-height:44px;cursor:pointer;white-space:normal}.theme-picker strong{font-size:inherit}.theme-swatch{width:30px;height:24px;flex:none;border:2px solid #1F4E43;background:#FAF6F0;box-shadow:inset 0 0 0 3px #fffdf8,inset 0 0 0 4px #c9bba8}.theme-picker[data-theme="polaroid"] .theme-swatch{background:#F6F1EA;border-color:#9C4A2D;box-shadow:inset 0 -6px #fff,inset 0 0 0 3px #fff;transform:rotate(-3deg)}.theme-picker[data-theme="walnut"] .theme-swatch{background:#EFE9DF;border-color:#7A561B;box-shadow:inset 0 0 0 4px #EFE9DF,inset 0 0 0 6px #a59885}.theme-picker[data-theme="darkroom"] .theme-swatch{background:#151210;border:2px dashed #D98A36;box-shadow:inset 0 0 0 4px #1E1916}
+#themePickerDlg{width:min(960px,calc(100vw - 24px))}.theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.theme-option{position:relative;display:flex;flex-direction:column;text-align:left;gap:6px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}.theme-option[aria-checked="true"]{outline:3px solid var(--cloth);outline-offset:1px}.theme-option:focus-visible,.theme-picker:focus-visible{outline:3px solid #D98A36;outline-offset:3px}.theme-option-name{font-weight:700}.theme-caption{font-size:12px;line-height:1.35}.theme-active{display:none;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--ink)}.theme-option[aria-checked="true"] .theme-active{display:inline-flex}.theme-preview{height:110px;width:100%;position:relative;display:flex;align-items:center;justify-content:center;gap:5px;overflow:hidden}.theme-preview i{display:block;position:relative;flex:none;background:linear-gradient(145deg,#aebbac 0 45%,#6b8675 46% 62%,#d4c6a9 63%)}
+.preview-linen{background:#FAF6F0;border:1px solid #ded2c0;box-shadow:inset 0 -7px #1F4E43}.preview-linen i{width:25%;height:55%;border:5px double #cdbca6;outline:3px solid #fffdf8;outline-offset:-8px}.preview-polaroid{background:#F6F1EA;box-shadow:inset 0 -7px #9C4A2D}.preview-polaroid i{width:25%;height:58%;border:5px solid white;border-bottom-width:15px;box-shadow:0 4px 7px #50352555;transform:rotate(-4deg)}.preview-polaroid i:nth-child(2){transform:rotate(4deg);margin-top:8px}.preview-polaroid i:nth-child(3){transform:rotate(-3deg)}.preview-walnut{background:#EFE9DF;display:grid;grid-template-columns:3fr 2fr;grid-template-rows:1fr 1fr;gap:4px;padding:15px 18px 19px;box-shadow:inset 0 -2px #7A561B}.preview-walnut i{width:100%;height:100%;border:1px solid #7A561B}.preview-walnut i:first-child{grid-row:span 2}.preview-darkroom{background:#151210;gap:4px;padding:20px 12px;box-shadow:inset 0 -3px #D98A36}.preview-darkroom:before,.preview-darkroom:after{content:"";position:absolute;left:0;right:0;height:5px;background:repeating-linear-gradient(90deg,#8c735a 0 5px,transparent 5px 11px)}.preview-darkroom:before{top:10px}.preview-darkroom:after{bottom:10px}.preview-darkroom i{width:29%;height:65%;border:2px dashed #9b7859;filter:sepia(.7) brightness(.7)}
+@media(min-width:900px){.theme-options{grid-template-columns:repeat(4,minmax(0,1fr))}.theme-preview{height:140px}}
+
+/* theme picker button: inline swatch + label, never stacked */
+.tools #themePickerBtn.theme-picker{display:inline-flex;flex-direction:row;align-items:center;gap:7px;white-space:nowrap;flex:none;font-size:13px;line-height:1.2}
+#themePickerBtn .theme-picker-label{display:inline-flex;align-items:center;white-space:nowrap}
+#themePickerBtn .theme-picker-label strong{font-weight:700}
+@media(max-width:720px){.tools #themePickerBtn.theme-picker{flex:1 1 auto;justify-content:flex-start;min-width:0}.tools .theme-picker-row-wrap{display:contents}}
+
+/* 方案 D｜暖陽手作拍立得牆: sunlit cream canvas, a rounded Family Hub, a hanging Polaroid wall and colour-coded pills.
+   Default album theme; linen, walnut and darkroom keep their own looks. */
+:root[data-album-theme="polaroid"][data-theme="light"]{--page:#fdf8f1;--card:#fffdf9;--well:#fbf3e6;--line:#efe1cc;--ink:#3b2a1e;--muted:#7a6553;--cloth:#c8643c;--cloth-deep:#a44e2c;--on-cloth:#fff;--soft:#f6efe4;--amber:#e7a33e;--warn:#7a4b0c;--warn-bg:#fdefd2;--shade:rgba(120,72,30,.18)}
+:root[data-album-theme="polaroid"][data-theme="dark"]{--page:#1c1612;--card:#27201a;--well:#2f261f;--line:#4a3b2e;--ink:#f6ebdd;--muted:#cdb8a3;--cloth:#c8643c;--cloth-deep:#a44e2c;--on-cloth:#fff;--soft:#3a2e25;--amber:#f0b45a;--warn:#f5cd84;--warn-bg:#3a2a12;--shade:rgba(0,0,0,.45)}
+:root[data-album-theme="polaroid"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 45% at 12% -6%,rgba(255,212,150,.55),transparent 70%),radial-gradient(45% 40% at 100% 4%,rgba(255,186,140,.30),transparent 70%),radial-gradient(50% 40% at 50% 110%,rgba(246,214,170,.35),transparent 70%)}
+:root[data-album-theme="polaroid"][data-theme="dark"] body::before{background:radial-gradient(60% 45% at 12% -6%,rgba(255,170,90,.16),transparent 70%),radial-gradient(45% 40% at 100% 4%,rgba(200,100,60,.14),transparent 70%)}
+[data-album-theme="polaroid"] .panel{border-radius:28px;border-color:var(--line);box-shadow:0 3px 0 var(--line),0 22px 44px -30px var(--shade)}
+[data-album-theme="polaroid"] dialog{border-radius:24px}
+[data-album-theme="polaroid"] .btn{border-radius:16px}
+
+/* six-tier pills: what a button does decides its colour */
+.btn-cloud{background:#e3f0fb;color:#1f5a8a;border-color:#a9cbe8}
+.btn-warm{background:#fdefd2;color:#8a5410;border-color:#ecc98a}
+.btn-admin{background:#f2e8f5;color:#633f6b;border-color:#d6bedd}
+.btn-danger{background:#fdeaea;color:#a83a3a;border-color:#eeb8b8}
+.btn-util{background:#f6efe4;color:#5d4a3a;border-color:#e6d6bf}
+.btn-cloud:hover:not(:disabled){background:#d4e7f8}.btn-warm:hover:not(:disabled){background:#fbe5bc}.btn-admin:hover:not(:disabled){background:#ead9ef}.btn-danger:hover:not(:disabled){background:#fadada}.btn-util:hover:not(:disabled){background:#efe4d4}
+:root[data-theme="dark"] .btn-cloud{background:#1c2f40;color:#b9daf5;border-color:#3b6487}
+:root[data-theme="dark"] .btn-warm{background:#3a2a12;color:#f5cd84;border-color:#7a5726}
+:root[data-theme="dark"] .btn-admin{background:#33243a;color:#e6cdec;border-color:#654a70}
+:root[data-theme="dark"] .btn-danger{background:#3d1f1f;color:#f6b0b0;border-color:#7a3d3d}
+:root[data-theme="dark"] .btn-util{background:#2f261f;color:#eadbc8;border-color:#54443a}
+:root[data-theme="dark"] .btn-cloud:hover:not(:disabled){background:#24394d}:root[data-theme="dark"] .btn-warm:hover:not(:disabled){background:#46331a}:root[data-theme="dark"] .btn-admin:hover:not(:disabled){background:#3d2b45}:root[data-theme="dark"] .btn-danger:hover:not(:disabled){background:#4a2626}:root[data-theme="dark"] .btn-util:hover:not(:disabled){background:#3a2f26}
+:root[data-album-theme="polaroid"] .btn.primary,:root[data-album-theme="polaroid"] .btn-primary{background:#c8643c;border-color:#c8643c;color:#fff;box-shadow:0 4px 0 #a44e2c;filter:none}
+:root[data-album-theme="polaroid"] .btn.primary:hover:not(:disabled),:root[data-album-theme="polaroid"] .btn-primary:hover:not(:disabled){background:#b4532e;border-color:#b4532e;filter:none}
+:root[data-album-theme="polaroid"] .btn.primary:active,:root[data-album-theme="polaroid"] .btn-primary:active{transform:translateY(3px);box-shadow:0 1px 0 #a44e2c}
+:root[data-album-theme="polaroid"] .btn:where(:not(.primary,.btn-primary,.btn-cloud,.btn-warm,.btn-admin,.btn-danger,.btn-util)){background:var(--soft);border-color:var(--line);color:var(--ink)}
+:root[data-album-theme="polaroid"][data-theme="light"] .btn:where(:not(.primary,.btn-primary,.btn-cloud,.btn-warm,.btn-admin,.btn-danger,.btn-util)){border-color:#e6d6bf;color:#5d4a3a}
+[data-album-theme="polaroid"] .link{color:#b4532e}[data-album-theme="polaroid"][data-theme="dark"] .link{color:#f0a27c}
+[data-album-theme="polaroid"] .note.info{background:#eaf5f1;color:#2e6f5e}[data-album-theme="polaroid"][data-theme="dark"] .note.info{background:#1b322b;color:#a8dccb}
+[data-album-theme="polaroid"] .note{border-radius:16px}
+[data-album-theme="polaroid"] .sync-toggle input:checked{background:#4f8a5a}
+
+/* Family Hub bar */
+.hub{padding-top:14px;padding-bottom:14px}
+.hubin{background:var(--card);border:1px solid var(--line);border-radius:30px;padding:14px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 3px 0 var(--line),0 20px 40px -28px var(--shade);min-width:0}
+.hub-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.hub .brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
+.hub-badge{flex:none;width:48px;height:48px;border-radius:16px;background:#c8643c;color:#fff;display:grid;place-items:center;transform:rotate(-4deg);box-shadow:0 4px 0 #a44e2c}
+.hub-badge svg{width:26px;height:26px}
+.hub-title{min-width:0;display:flex;flex-direction:column}
+.hub .brand h1{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;letter-spacing:.02em}
+.hub-sub{color:var(--muted);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.hub .tools{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;flex:none;width:auto;min-width:0}
+.hub .tools #themeBtn{border:1px solid var(--line);background:var(--well);border-radius:14px;width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center}
+.hub .tools #themePickerBtn.theme-picker{order:0;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 12px;border:1px solid var(--line);background:var(--well);border-radius:14px;min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden}
+.hub #themePickerBtn .theme-picker-label{min-width:0;overflow:hidden}
+.hub #themePickerBtn .theme-picker-label strong{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hub #langSeg{border-radius:14px;padding:3px;background:var(--well);border:1px solid var(--line);flex:none}
+.hub #langSeg button{height:36px;padding:0 8px;border-radius:11px;font-size:13px}
+.hub #langSeg button[aria-pressed="true"]{background:var(--card);color:var(--ink)}
+[data-album-theme="polaroid"] .hub #langSeg button[aria-pressed="true"]{background:#c8643c;color:#fff;box-shadow:0 2px 0 #a44e2c}
+.hub .account-wrap{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;padding:10px 0 0;border-top:1px dashed var(--line);min-width:0}
+.hub .account-group{background:var(--well);border-radius:20px}
+.hub .backup-group{background:var(--well);border-radius:20px}
+.hub .account-wrap .btn,.hub .cloud-account .btn{border-radius:999px;min-height:40px;padding:7px 14px;font-size:14px}
+.hub #collectionsBtn{flex:none}
+.theme-picker[data-theme="polaroid"] .theme-swatch{background:#fdf8f1;border-color:#c8643c}
+.preview-polaroid{background:radial-gradient(circle at 80% 10%,#ffe2aa,transparent 55%),#fdf8f1;box-shadow:inset 0 -7px #c8643c}
+@media(max-width:720px){
+  .hub-row{flex-wrap:wrap;row-gap:10px}
+  .hub .brand{flex:1 1 100%}
+  .hub .tools{width:100%;justify-content:space-between}
+  .hub .tools #themePickerBtn.theme-picker{flex:1 1 auto}
+  .hub .account-wrap{align-items:stretch}
+  .hub .backup-group .btn-drive{flex:1 1 auto}
+}
+@media(max-width:480px){
+  .hub{padding-top:10px;padding-bottom:10px}
+  .hubin{padding:12px;border-radius:24px}
+  .hub-badge{width:44px;height:44px;border-radius:15px}
+  .hub .brand h1{font-size:19px}
+  .hub-sub{font-size:13px}
+  .hub #themePickerBtn .theme-picker-label>span{display:none}
+  .hub #themePickerBtn .theme-swatch{width:22px;height:20px}
+  .hub .tools #themePickerBtn.theme-picker{padding:6px 9px;gap:6px}
+  .hub #langSeg button{padding:0 6px}
+  .hub .tools #themeBtn{width:40px;min-width:40px}
+}
+
+/* step pills, project bar and batch toolbar */
+[data-album-theme="polaroid"] .steps{background:var(--well);border:1px solid var(--line);border-radius:22px;padding:8px 10px}
+[data-album-theme="polaroid"] .steps button{border-radius:999px;background:var(--card);border-color:var(--line);color:var(--muted)}
+[data-album-theme="polaroid"] .steps button.on{background:#c8643c;border-color:#c8643c;color:#fff;box-shadow:0 3px 0 #a44e2c}
+[data-album-theme="polaroid"] .steps button.past:not(.on):not(:disabled){background:#eaf5f1;border-color:#c5e2d6;color:#2e6f5e}
+[data-album-theme="polaroid"][data-theme="dark"] .steps button.past:not(.on):not(:disabled){background:#1b322b;border-color:#2f5a4c;color:#a8dccb}
+#projectBar,#batchBar{margin-bottom:12px}
+[data-album-theme="polaroid"] .action-bar{background:var(--well);border:1px solid var(--line);border-radius:22px;padding:8px 12px}
+[data-album-theme="polaroid"] .action-bar .btn{border-radius:999px}
+[data-album-theme="polaroid"] #batchCount{color:#c8643c;font-weight:800}
+[data-album-theme="polaroid"][data-theme="dark"] #batchCount{color:#f0a27c}
+[data-album-theme="polaroid"] #projectName{font-family:var(--display)}
+@media(max-width:600px){#projectBar,#batchBar{margin-left:16px;margin-right:16px;width:auto}}
+
+/* hero: copy and actions, the hanging Polaroid wall, three step cards, then the options card */
+#s-pick.hero{padding:22px 18px;gap:20px;overflow:visible}
+.hero .start{padding:0;background:none;gap:14px;min-width:0}
+.hero .start h2{font-size:clamp(28px,6.6vw,42px);line-height:1.25;letter-spacing:.01em}
+.hero .lead{font-size:16.5px}
+.hero .pickrow .btn{min-height:56px;font-size:17px;border-radius:18px}
+.hero .pickrow .primary{min-height:58px;font-size:18px}
+.hero .wall{position:relative;display:block;width:100%;max-width:520px;aspect-ratio:10/9;margin:0 auto;padding:0;place-items:initial;border:1px solid #ecdcc3;border-radius:28px;overflow:hidden;background:radial-gradient(circle at 86% 8%,rgba(255,226,170,.85),transparent 42%),repeating-linear-gradient(180deg,transparent 0 27px,rgba(200,150,90,.14) 27px 28px),linear-gradient(160deg,#fff8ec,#f8e8cf);box-shadow:inset 0 0 0 6px rgba(255,255,255,.45),0 18px 40px -26px rgba(120,72,30,.5)}
+:root[data-theme="dark"] .hero .wall{border-color:#4a3b2e;background:radial-gradient(circle at 86% 8%,rgba(255,190,120,.2),transparent 42%),repeating-linear-gradient(180deg,transparent 0 27px,rgba(255,220,170,.06) 27px 28px),linear-gradient(160deg,#3a2e24,#2a211b);box-shadow:inset 0 0 0 6px rgba(255,255,255,.03),0 18px 40px -26px #000}
+.wall .string{position:absolute;left:3%;right:3%;height:7%;border-bottom:1.5px solid #b48a5a;border-radius:0 0 50% 50%/0 0 100% 100%;pointer-events:none}
+.wall .s1{top:2%}.wall .s2{top:51%}
+:root[data-theme="dark"] .wall .string{border-bottom-color:#c9a074}
+.wall .pol{position:absolute;width:39%;margin:0;background:#fff;padding:6px 6px 0;border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.04),0 14px 22px -12px rgba(80,48,20,.5);transition:transform .25s ease}
+:root[data-theme="dark"] .wall .pol{background:#f7f0e6;box-shadow:0 14px 22px -10px rgba(0,0,0,.7)}
+.hero .wall .pol svg{display:block;width:100%;height:auto;max-width:none;filter:none;border-radius:2px}
+.wall .pol figcaption{font-family:"Klee One","LXGW WenKai TC","Kaiti TC","STKaiti","BiauKai","DFKai-SB",cursive;color:#5d4a3a;text-align:center;font-size:clamp(11px,1.3vw + 6px,15px);line-height:1.2;padding:7px 2px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wall .p1{left:6%;top:6%;transform:rotate(-5deg)}
+.wall .p2{right:6%;top:5%;transform:rotate(4deg)}
+.wall .p3{left:9%;top:56%;transform:rotate(4deg)}
+.wall .p4{right:7%;top:55%;transform:rotate(-4deg)}
+.wall .pol:hover{transform:rotate(0) translateY(-3px) scale(1.03);z-index:2}
+.wall .clip{position:absolute;top:-13px;left:50%;width:12px;height:28px;margin-left:-6px;border:2.5px solid #8f98a0;border-radius:7px;z-index:1}
+.wall .clip::after{content:"";position:absolute;left:2px;right:2px;top:5px;bottom:3px;border:2px solid #8f98a0;border-top:0;border-radius:0 0 5px 5px}
+.wall .tape{position:absolute;top:-10px;left:50%;width:58px;height:20px;margin-left:-29px;background:rgba(240,214,160,.82);transform:rotate(-4deg);box-shadow:0 1px 2px rgba(0,0,0,.08);z-index:1}
+.wall .p3 .tape{transform:rotate(5deg)}
+.steps3{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.steps3 .st{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:22px;padding:16px;background:var(--card);box-shadow:0 3px 0 var(--line);min-width:0}
+.steps3 .num{flex:none;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;line-height:1;transform:rotate(-4deg)}
+.steps3 b{display:block;font-size:17px;line-height:1.4}
+.steps3 span:not(.num){display:block;color:var(--muted);font-size:14.5px;line-height:1.55}
+.steps3 .st1{background:#fff4ec;border-color:#f2d4c2}.steps3 .st1 .num{background:#c8643c;box-shadow:0 3px 0 #a44e2c}
+.steps3 .st2{background:#eef6fc;border-color:#cfe2f1}.steps3 .st2 .num{background:#3f86b8;box-shadow:0 3px 0 #2c6a95}
+.steps3 .st3{background:#eaf5f1;border-color:#c5e2d6}.steps3 .st3 .num{background:#4f8a5a;box-shadow:0 3px 0 #3a6c44}
+:root[data-theme="dark"] .steps3 .st1{background:#33231a;border-color:#5a3a2a}
+:root[data-theme="dark"] .steps3 .st2{background:#1c2c38;border-color:#33506a}
+:root[data-theme="dark"] .steps3 .st3{background:#1b322b;border-color:#2f5a4c}
+.hero .more{border:1px solid var(--line);border-radius:24px;background:var(--well);padding:18px;display:grid;gap:18px}
+.hero .trust svg{color:#4f8a5a}
+@media(min-width:700px){.steps3{grid-template-columns:repeat(3,minmax(0,1fr))}.hero .more{grid-template-columns:1fr 1fr;gap:28px;padding:22px 26px}}
+@media(min-width:820px){
+  #s-pick.hero{display:grid;grid-template-columns:1.05fr .95fr;column-gap:34px;row-gap:26px;padding:34px 34px 30px;align-items:center}
+  .hero .steps3,.hero .more{grid-column:1/-1}
+}
+@media(max-width:600px){#s-pick.hero{margin-left:0;margin-right:0}.hero .wall{border-radius:24px}}
+
+/* Polaroid print cards across Timeline, Places, Categories, Similar, Search and Favorites */
+[data-album-theme="polaroid"] .tile,[data-album-theme="polaroid"] .cat-card{background:#fff;color:#3b2a1e;padding:9px 9px 12px;border:1px solid #efe1cc;border-radius:6px;box-shadow:0 2px 0 #efe1cc,0 12px 24px -14px rgba(120,72,30,.45)}
+[data-album-theme="polaroid"] .tile figcaption{padding-top:10px;min-height:44px;color:#7a6553}
+[data-album-theme="polaroid"] .tile .tog{color:#3b2a1e}
+[data-album-theme="polaroid"] .tile.drop .tog{color:#a83a3a}
+[data-album-theme="polaroid"] .tile .thumb,[data-album-theme="polaroid"] .tile canvas{border-radius:2px}
+[data-album-theme="polaroid"][data-theme="dark"] .tile,[data-album-theme="polaroid"][data-theme="dark"] .cat-card{background:#352b23;color:#f6ebdd;border-color:#4f4034;box-shadow:0 2px 0 #1a1410,0 14px 26px -14px #000}
+[data-album-theme="polaroid"][data-theme="dark"] .tile figcaption{color:#d9c5b0}
+[data-album-theme="polaroid"][data-theme="dark"] .tile .tog{color:#f6ebdd}
+[data-album-theme="polaroid"][data-theme="dark"] .tile.drop .tog{color:#f6b0b0}
+[data-album-theme="polaroid"] .selection-check{top:12px;right:12px;width:30px;height:30px;background:#fffdf9;border:2px solid #c8643c;box-shadow:0 2px 6px rgba(80,48,20,.35)}
+[data-album-theme="polaroid"] .selection-check input{accent-color:#c8643c}
+[data-album-theme="polaroid"] .is-selected{outline:3px solid #c8643c!important;outline-offset:3px!important;border-radius:8px}
+[data-album-theme="polaroid"] .badge{background:#fdefd2;color:#8a5410;border-radius:999px}
+[data-album-theme="polaroid"] .mount>i{background:#e7a33e}
+[data-album-theme="polaroid"] #placesList details,[data-album-theme="polaroid"] #s-timeline details{border-radius:20px}
+
+/* mobile bottom quick bar */
+.quickbar{display:none}
+@media(max-width:640px){
+  .quickbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:15;padding:8px;background:rgba(255,253,249,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:24px;box-shadow:0 14px 30px -12px rgba(80,48,20,.45)}
+  :root[data-theme="dark"] .quickbar{background:rgba(39,32,26,.95);box-shadow:0 14px 30px -10px #000}
+  .quickbar .qb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;min-width:0;padding:6px 4px;border:1px solid;border-radius:18px;font-size:13px;font-weight:700;line-height:1.2;text-align:center}
+  .quickbar .qb span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .quickbar svg{width:20px;height:20px;flex:none}
+  .quickbar .qb:active{transform:translateY(2px)}
+  .qb-pick{background:#c8643c;border-color:#c8643c;color:#fff;box-shadow:0 3px 0 #a44e2c}
+  .qb-cloud{background:#e3f0fb;border-color:#a9cbe8;color:#1f5a8a}
+  .qb-fav{background:#fdefd2;border-color:#ecc98a;color:#8a5410}
+  :root[data-theme="dark"] .qb-cloud{background:#1c2f40;border-color:#3b6487;color:#b9daf5}
+  :root[data-theme="dark"] .qb-fav{background:#3a2a12;border-color:#7a5726;color:#f5cd84}
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  .act{bottom:calc(84px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(100px + env(safe-area-inset-bottom))}
+  body:has(dialog[open]) .quickbar,body:has(#lightbox:not([hidden])) .quickbar{display:none}
+}
 </style>
 </head>
 <body>
-<header class="wrap top">
-  <div class="brand"><img src="icons/icon-192.png" alt="" width="40" height="40"><h1 data-i18n="appName">相簿收納大師</h1></div>
-  <div id="cloudAccount" class="cloud-account"></div>
+<header class="wrap hub">
+ <div class="hubin">
+ <div class="hub-row">
+  <div class="brand">
+    <span class="hub-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.4-2h4.8l1.4 2h1.7A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/><circle cx="17" cy="9" r=".6" fill="currentColor"/></svg></span>
+    <div class="hub-title"><h1 data-i18n="appName">相簿收納大師</h1><p id="hubGreeting" class="hub-sub">今天要整理哪一本相簿呢？</p></div>
+  </div>
   <div class="tools">
+    <button id="themePickerBtn" class="theme-picker" type="button" aria-haspopup="dialog"><span class="theme-swatch" aria-hidden="true"></span><span class="theme-picker-label"><span data-i18n="albumThemeLabel">佈景主題</span><span aria-hidden="true">：</span><strong id="themePickerCurrent">暖陽拍立得牆</strong></span></button>
     <button id="themeBtn" type="button" aria-label="切換深色或淺色">
       <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
       <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.500M19.5 12H22M4.9 4.900l1.8 1.800M17.3 17.300l1.8 1.800M4.9 19.100l1.8-1.800M17.3 6.700l1.8-1.8"/></svg>
     </button>
-    <button id="collectionsBtn" type="button" data-i18n="collections">收藏夾</button>
     <div class="seg" id="langSeg" role="group" aria-label="Language"><button type="button" data-lang="zh">繁中</button><button type="button" data-lang="zh-Hans">簡中</button><button type="button" data-lang="en">EN</button></div>
   </div>
+ </div>
+ <div class="account-wrap"><div id="cloudAccount" class="cloud-account"></div><button id="collectionsBtn" class="btn btn-warm" type="button" data-i18n="collections">收藏夾</button></div>
+ </div>
 </header>
 <div class="wrap new-controls" id="topExportBar" hidden><button class="btn exportCsv" type="button" data-i18n="exportCsv">匯出原路徑 → 新路徑對照表（CSV）</button><button class="btn exportMd" type="button" data-i18n="exportMd">匯出整理統計報告（Markdown）</button></div>
+<div id="projectBar" class="wrap action-bar" hidden><strong id="projectName"></strong><button id="reselectBtn" class="btn btn-cloud" type="button" data-i18n="reselectProject">重新選取</button><button id="clearProjectBtn" class="btn btn-danger" type="button" data-i18n="clearProject">清空現有專案</button><button id="restartProjectBtn" class="btn btn-util" type="button" data-i18n="restartProject">重新開始</button></div>
 <nav class="wrap steps" aria-label="Views">
   <button type="button" data-step="pick" data-i18n="st1">選取</button><button type="button" data-step="scan" disabled data-i18n="st2">分析</button>
   <button type="button" data-step="timeline" disabled data-i18n="timeline">時間軸</button><button type="button" data-step="places" disabled data-i18n="places">地點與活動</button><button type="button" data-step="people" disabled data-i18n="st4">人物</button><button type="button" data-step="categories" disabled data-i18n="categories">智慧分類</button><button type="button" data-step="similar" disabled data-i18n="cleanup">相似與清理</button><button type="button" data-step="search" disabled data-i18n="imageSearch">以圖搜相簿</button><button type="button" data-step="done" disabled data-i18n="history">完成／紀錄</button>
 </nav>
+<div id="batchBar" class="wrap action-bar" hidden><button id="batchSelectModeBtn" class="btn btn-util" type="button" aria-pressed="false" data-i18n="selectMode">選取模式</button><button id="batchSelectAllBtn" class="btn btn-util" type="button" data-i18n="selectAll">全選</button><button id="batchDeselectBtn" class="btn btn-util" type="button" data-i18n="deselectAll">取消全選</button><strong id="batchCount" aria-live="polite"></strong><button id="batchFavBtn" class="btn btn-warm" type="button" data-i18n="batchFavorite">加入收藏</button><button id="batchDeleteBtn" class="btn btn-danger" type="button" data-i18n="batchDelete">移至待刪除</button></div>
 <main class="wrap">
-<section id="s-pick" class="panel">
-  <div class="cover">
-    <svg viewBox="0 -14 420 264" role="img" aria-labelledby="coverT"><title id="coverT" data-i18n="coverAlt">一本打開的相簿，照片用相角貼好</title>
-      <defs>
-        <g id="corners" fill="#f0ab3d"><path d="M-3-3h17l-17 17zM69-3v17L52-3zM-3 57V40l17 17zM69 57H52l17-17z"/></g>
-        <g id="hill"><path fill="#bfe0ea" d="M0 0h66v54H0z"/><circle cx="50" cy="14" r="7" fill="#f7c66b"/><path fill="#6fae8f" d="M0 40l20-18 16 14 12-9 18 15v12H0z"/><path fill="#3f8a70" d="M0 48l24-10 42 12v4H0z"/></g>
-        <g id="folk"><path fill="#f7e3cf" d="M0 0h66v54H0z"/><path fill="#17614f" d="M8 54c0-13 7-19 15-19s15 6 15 19z"/><path fill="#c9694f" d="M32 54c0-11 6-16 13-16s13 5 13 16z"/><circle cx="23" cy="24" r="9" fill="#d99b78"/><path d="M13 23c0-15 20-15 20 0-6-1-9-3-11-6-2 3-5 5-9 6z" fill="#3b2a25"/><circle cx="45" cy="29" r="8" fill="#e3ae8b"/><path d="M36 30c-2-15 20-15 18 0-3-2-4-4-5-7-3 3-8 4-13 7z" fill="#6b4331"/></g>
-        <g id="solo"><path fill="#d5e6ef" d="M0 0h66v54H0z"/><path fill="#e59b4c" d="M14 54c0-14 8-20 19-20s19 6 19 20z"/><circle cx="33" cy="22" r="11" fill="#d99b78"/><path d="M21 21c-1-18 25-18 24 0-7 0-12-3-14-7-2 4-6 6-10 7z" fill="#2e2320"/></g>
-      </defs>
-      <path d="M22 62h376a8 8 0 0 1 8 8v180H14V70a8 8 0 0 1 8-8z" fill="#2c7d68"/>
-      <path d="M30 56c70-8 140-6 180 10 40-16 110-18 180-10v194H30z" fill="#fff"/>
-      <path d="M210 66c-10-4-22-7-35-9v193h35zM210 66c10-4 22-7 35-9v193h-35z" fill="#17614f" opacity=".05"/>
-      <g transform="translate(52 82)"><use href="#hill"/><use href="#corners"/></g>
-      <g transform="translate(132 86) rotate(1)"><use href="#folk"/><use href="#corners"/></g>
-      <g transform="translate(52 164)"><use href="#solo"/><use href="#corners"/></g>
-      <g transform="translate(132 168) rotate(-1)"><use href="#hill"/><use href="#corners"/></g>
-      <g transform="translate(228 88) scale(1.95)"><use href="#folk"/><use href="#corners"/></g>
-      <rect x="252" y="208" width="84" height="8" rx="4" fill="#cfdcd5"/><rect x="252" y="224" width="52" height="8" rx="4" fill="#e3ebe7"/>
-      <g transform="translate(304 2) rotate(9)"><path d="M-5-5h76v72H-5z" fill="#0b2f26" opacity=".25" transform="translate(3 4)"/><path d="M-5-5h76v72H-5z" fill="#fff"/><use href="#solo"/></g>
-    </svg>
-  </div>
+<section id="s-pick" class="panel hero">
   <div class="start">
     <div id="iosGuide" class="note info" hidden><span data-i18n="iosIntro"></span> <button id="iosDismiss" class="link" type="button" data-i18n="close"></button></div>
     <div class="android-guide" hidden></div>
@@ -280,12 +499,19 @@ dialog h3{font-size:22px;margin-bottom:10px}
     <p id="pickNote" class="note"></p>
     <div id="undoBanner" class="note" hidden><strong id="undoBannerText"></strong><div class="new-controls"><button id="undoLast" class="btn primary" type="button" data-i18n="undoLast">復原上次搬移</button><button id="dismissUndo" class="btn" type="button" data-i18n="dismiss">忽略</button></div></div>
     <button id="lastDir" class="btn primary" type="button" hidden></button>
-    <ul class="trust">
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9.5 12l2 2 3.5-4"/></svg><div><b data-i18n="tr1">未登入純本機處理</b><span data-i18n="tr1b"></span></div></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6l1.5 1.500L8 5M4 12l1.5 1.500L8 11M4 18l1.5 1.500L8 17M12 6.500h8M12 12.500h8M12 18.500h8"/></svg><div><b data-i18n="tr2">你確認了才動手</b><span data-i18n="tr2b"></span></div></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-4"/></svg><div><b data-i18n="tr3">搬錯了可以復原</b><span data-i18n="tr3b"></span></div></li>
-    </ul>
   </div>
+  <div class="cover wall" role="img" aria-label="掛在繩子上的四張拍立得" data-i18n-aria="wallAlt">
+    <span class="string s1" aria-hidden="true"></span><span class="string s2" aria-hidden="true"></span>
+    <figure class="pol p1"><span class="clip"></span><svg viewBox="0 0 120 90" aria-hidden="true"><rect width="120" height="90" fill="#f6d9b0"/><circle cx="96" cy="20" r="11" fill="#fbeed2"/><path d="M0 66q30-10 60-2t60-4v30H0z" fill="#d9b47c"/><path d="M0 76q40-8 120 0v14H0z" fill="#b88d55"/><path d="M27 74q0-26 11-26t11 26z" fill="#c8643c"/><circle cx="38" cy="38" r="7" fill="#e7b48f"/><path d="M31 37q0-9 7-9t7 9q-3-4-7-4t-7 4z" fill="#3b2a22"/><path d="M47 74q0-28 11-28t11 28z" fill="#3f86b8"/><circle cx="58" cy="36" r="7.5" fill="#d9a27c"/><path d="M50 37q0-12 8-12t8 12l-1 5q-1-10-7-10t-7 10z" fill="#5a3a2a"/><path d="M71 74q0-18 7-18t7 18z" fill="#4f8a5a"/><circle cx="78" cy="49" r="5.5" fill="#f0c19c"/><path d="M72 48q0-7 6-7t6 7q-2-3-6-3t-6 3z" fill="#3b2a22"/><path d="M86 74q0-15 6-15t6 15z" fill="#e7a33e"/><circle cx="92" cy="53" r="4.8" fill="#e7b48f"/><path d="M87 52q0-6 5-6t5 6q-2-2-5-2t-5 2z" fill="#7a4a2e"/></svg><figcaption data-i18n="wall1">2026·秋 台中相調</figcaption></figure>
+    <figure class="pol p2"><span class="tape"></span><svg viewBox="0 0 120 90" aria-hidden="true"><rect width="120" height="90" fill="#cfe4f2"/><circle cx="18" cy="16" r="14" fill="#e3f0fb"/><circle cx="104" cy="12" r="9" fill="#e3f0fb"/><path d="M20 90q0-22 22-22t22 22z" fill="#e7a33e"/><circle cx="42" cy="46" r="18" fill="#f0c19c"/><path d="M24 45q0-25 18-25t18 25q-6-12-18-12t-18 12z" fill="#3b2a22"/><circle cx="36" cy="45" r="2" fill="#3b2a22"/><circle cx="48" cy="45" r="2" fill="#3b2a22"/><circle cx="31" cy="51" r="3" fill="#f2a08a" opacity=".7"/><circle cx="53" cy="51" r="3" fill="#f2a08a" opacity=".7"/><path d="M34 53q8 8 16 0z" fill="#a83a3a"/><path d="M64 90q0-20 18-20t18 20z" fill="#c8643c"/><circle cx="67" cy="45" r="5" fill="#5a3a2a"/><circle cx="97" cy="45" r="5" fill="#5a3a2a"/><circle cx="82" cy="52" r="15" fill="#f3cba8"/><path d="M67 51q0-21 15-21t15 21q-5-10-15-10t-15 10z" fill="#5a3a2a"/><path d="M75 51q2.5-3 5 0M84 51q2.5-3 5 0" stroke="#3b2a22" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="73" cy="56" r="2.6" fill="#f2a08a" opacity=".7"/><circle cx="91" cy="56" r="2.6" fill="#f2a08a" opacity=".7"/><path d="M77 57q5 7 10 0z" fill="#a83a3a"/></svg><figcaption data-i18n="wall2">孩子們的笑</figcaption></figure>
+    <figure class="pol p3"><span class="tape"></span><svg viewBox="0 0 120 90" aria-hidden="true"><rect width="120" height="90" fill="#e4f1e8"/><circle cx="92" cy="22" r="10" fill="#fbe3a8"/><path d="M0 50q25-22 50-6t70-12v58H0z" fill="#9cc79a"/><path d="M0 62q30-14 60-2t60-6v36H0z" fill="#64a06a"/><path d="M50 90q8-16 24-22t12-12q-16 3-28 13T38 90z" fill="#ead6ad"/><path d="M14 62l6-15 6 15z" fill="#3f6f45"/><rect x="19" y="62" width="2" height="4" fill="#6b4a2e"/><path d="M27 66l5-12 5 12z" fill="#4a7d50"/><rect x="31" y="66" width="2" height="3" fill="#6b4a2e"/><path d="M94 60l6-16 6 16z" fill="#3f6f45"/><rect x="99" y="60" width="2" height="4" fill="#6b4a2e"/><path d="M104 64l4-10 4 10z" fill="#4a7d50"/></svg><figcaption data-i18n="wall3">大坑步道</figcaption></figure>
+    <figure class="pol p4"><span class="clip"></span><svg viewBox="0 0 120 90" aria-hidden="true"><rect width="120" height="90" fill="#f3e3cf"/><rect x="84" y="10" width="26" height="22" rx="3" fill="#fbf3e6" stroke="#dcc29c"/><path d="M0 78h120v12H0z" fill="#dcc29c"/><path d="M22 90q0-30 18-30t18 30z" fill="#7a8f6a"/><circle cx="40" cy="45" r="10" fill="#e2ad88"/><path d="M30 44q0-13 10-13t10 13q-3-7-10-7t-10 7z" fill="#cfc8bf"/><g stroke="#5d4a3a" stroke-width="1.2" fill="none"><circle cx="36" cy="46" r="3"/><circle cx="44" cy="46" r="3"/><path d="M39 46h2"/></g><path d="M37 51q3 3 6 0" stroke="#7a4a2e" fill="none" stroke-width="1.3" stroke-linecap="round"/><path d="M60 90q0-30 17-30t17 30z" fill="#b86a8a"/><circle cx="77" cy="29" r="5" fill="#e4ddd4"/><circle cx="77" cy="43" r="10" fill="#edc09e"/><path d="M66 43q0-13 11-13t11 13q-3-7-11-7t-11 7z" fill="#e4ddd4"/><circle cx="73" cy="44" r="1.4" fill="#3b2a22"/><circle cx="81" cy="44" r="1.4" fill="#3b2a22"/><circle cx="70" cy="48" r="2.2" fill="#f2a08a" opacity=".7"/><circle cx="84" cy="48" r="2.2" fill="#f2a08a" opacity=".7"/><path d="M74 49q3 3 6 0" stroke="#7a4a2e" fill="none" stroke-width="1.3" stroke-linecap="round"/></svg><figcaption data-i18n="wall4">爺爺奶奶</figcaption></figure>
+  </div>
+  <ol class="steps3" aria-label="三個步驟" data-i18n-aria="stepsCardAria">
+    <li class="st st1"><span class="num" aria-hidden="true">1</span><div><b data-i18n="step1T">選照片</b><span data-i18n="step1D">挑一個資料夾，或直接選幾張照片。</span></div></li>
+    <li class="st st2"><span class="num" aria-hidden="true">2</span><div><b data-i18n="step2T">自動去重、分人物</b><span data-i18n="step2D">找出重複和模糊的照片，並依人物分組。</span></div></li>
+    <li class="st st3"><span class="num" aria-hidden="true">3</span><div><b data-i18n="step3T">安心歸檔</b><span data-i18n="step3D">看過清單再確認，搬錯了也能一鍵復原。</span></div></li>
+  </ol>
   <div class="more">
     <div>
       <fieldset class="opts">
@@ -297,9 +523,11 @@ dialog h3{font-size:22px;margin-bottom:10px}
       <div class="known"><span id="knownCount"></span><button id="knownBtn" class="link" type="button" data-i18n="manage">管理</button></div>
       <div class="cache"><span id="cacheInfo"></span><button id="clearCache" class="link" type="button" data-i18n="clearCache">清除分析快取</button></div>
     </div>
-    <div><h3 data-i18n="howTitle">整理的順序</h3>
-      <ol class="how"><li data-i18n="how1"></li><li data-i18n="how2"></li><li data-i18n="how3"></li></ol>
-    </div>
+    <ul class="trust">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9.5 12l2 2 3.5-4"/></svg><div><b data-i18n="tr1">未登入純本機處理</b><span data-i18n="tr1b"></span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 6l1.5 1.500L8 5M4 12l1.5 1.500L8 11M4 18l1.5 1.500L8 17M12 6.500h8M12 12.500h8M12 18.500h8"/></svg><div><b data-i18n="tr2">你確認了才動手</b><span data-i18n="tr2b"></span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-4"/></svg><div><b data-i18n="tr3">搬錯了可以復原</b><span data-i18n="tr3b"></span></div></li>
+    </ul>
   </div>
 </section>
 <section id="s-scan" class="panel" hidden>
@@ -400,6 +628,7 @@ dialog h3{font-size:22px;margin-bottom:10px}
   <span id="ver"></span>
 </footer>
 
+<dialog id="themePickerDlg" aria-labelledby="themePickerTitle"><h3 id="themePickerTitle" data-i18n="themePickerTitle">選擇佈景主題</h3><div class="theme-options" role="radiogroup" aria-label="選擇佈景主題" data-i18n-aria="themePickerTitle"><button type="button" class="theme-option" role="radio" aria-checked="true" data-theme-option="polaroid"><span class="theme-preview preview-polaroid" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-name" data-i18n="themePolaroid">暖陽拍立得牆</span><span class="theme-caption" data-i18n="themePolaroidCaption">暖陽手作拍立得牆・赤陶暖調</span><span class="theme-active"><span aria-hidden="true">✓ </span><span data-i18n="themeActive">使用中</span></span></button><button type="button" class="theme-option" role="radio" aria-checked="false" data-theme-option="linen"><span class="theme-preview preview-linen" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-name" data-i18n="themeLinen">典藏亞麻</span><span class="theme-caption" data-i18n="themeLinenCaption">溫潤象牙相紙・雙線相框</span><span class="theme-active"><span aria-hidden="true">✓ </span><span data-i18n="themeActive">使用中</span></span></button><button type="button" class="theme-option" role="radio" aria-checked="false" data-theme-option="walnut"><span class="theme-preview preview-walnut" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-name" data-i18n="themeWalnut">胡桃木藝廊</span><span class="theme-caption" data-i18n="themeWalnutCaption">美術館展牆・俐落直角與古銅金線</span><span class="theme-active"><span aria-hidden="true">✓ </span><span data-i18n="themeActive">使用中</span></span></button><button type="button" class="theme-option" role="radio" aria-checked="false" data-theme-option="darkroom"><span class="theme-preview preview-darkroom" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-name" data-i18n="themeDarkroom">暗房底片室</span><span class="theme-caption" data-i18n="themeDarkroomCaption">暖炭色暗房・底片格與琥珀安全燈</span><span class="theme-active"><span aria-hidden="true">✓ </span><span data-i18n="themeActive">使用中</span></span></button></div><div class="dialog-footer"><button id="themePickerClose" class="btn" type="button" data-i18n="close">關閉</button></div></dialog>
 <dialog id="iosDialog" aria-labelledby="iosDialogTitle"><h3 id="iosDialogTitle" data-i18n="iosTutorial"></h3><ol><li data-i18n="iosStepDelete"></li><li data-i18n="iosStepAlbums"></li><li data-i18n="iosStepFiles"></li></ol><div class="dlg-btns"><button id="iosCopy" class="btn" type="button" data-i18n="iosCopy"></button><button id="iosClose" class="btn" type="button" data-i18n="close"></button></div></dialog>
 <dialog id="termsDialog"><h3>使用條款與隱私權聲明（v1.0）</h3><ol><li>服務性質與適用對象：本網站為相簿整理與檢索輔助工具，僅供授權使用者或內部成員個人與團隊相簿管理之用。</li><li>本機優先處理：未登入狀態下，照片與影片的相似比對、人臉分群、智慧分類、以圖搜相簿與修圖皆於你的裝置瀏覽器本機運算，原檔不會離開裝置。</li><li>帳號登入與基本資料：使用 Google 或 LINE 登入時，本系統僅取得並保存你的登入識別碼、顯示名稱、頭像網址及 Email（若有提供），用於辨識身分與綁定整理紀錄。</li><li>操作紀錄雲端保存：登入後，你執行的檔案搬移、歸類、還原等路徑與時間點紀錄會同步保存於後端資料庫（Cloudflare D1），以便跨次查詢時間軸與回溯檔案分佈。</li><li>紀錄保存上限與自動清理：系統預設為每位使用者保留最近 50 次操作紀錄（或 90 天內），超出上限之舊紀錄將自動清理，請勿將本紀錄視為永久檔案清冊。</li><li>雲端預覽備份同步：登入並啟用同步時，系統會將整理後的影像預覽副本保存於雲端備份空間，供資料檢索與回溯使用，使用者可隨時於設定中關閉。</li><li>個人 Google Drive 備份：選擇備份至 Google Drive 時，照片係直接由你的裝置上傳至「你自己的 Google Drive」指定資料夾（最小權限 drive.file），本網站伺服器不經手亦不留存原檔。</li><li>系統管理與維護權限：系統管理代理得於維護系統運作與協助整理需要時，檢視帳號清單、操作紀錄與雲端同步預覽內容，未經授權不會對外公開或轉售。</li><li>人臉特徵與基準照責任：人臉辨識（InsightFace）與「記住的人物」特徵向量僅存於你的裝置本機（IndexedDB）；匯入他人基準照或進行人臉分類時，使用者應確保已取得當事人合理授權或屬合法私人整理範圍。</li><li>非破壞性搬移與 _待刪除 資料夾：系統整理時僅將檔案移至 _待刪除、人物、分類等資料夾，不會自動永久刪除你的原始檔案；實際刪除仍由使用者自行確認執行。</li><li>修圖與 AI 處理保留原檔：使用構圖拉正、調色、超解析度、去背摳圖或路人消除等功能時，均另存新檔而不覆蓋原圖；AI 判讀與生成結果僅供參考，不保證百分之百準確。</li><li>復原功能限制：時間軸還原仰賴資料夾內檔案尚未被外部程式改名、刪除或移位；若檔案已在系統外變動，部分項目可能無法自動復原。</li><li>重要檔案自行備份義務：執行大量檔案搬移前，建議先自行備份重要影音；因裝置斷電、磁碟異常、瀏覽器權限中斷或人為誤刪所致之檔案遺失，本網站不負賠償責任。</li><li>合法內容與著作權聲明：使用者保證所整理與同步之影像均具合法使用權利，不得利用本服務儲存、散布違法、侵權、侵害他人隱私或不當內容。</li><li>禁止濫用與未授權存取：禁止對本服務進行惡意爬蟲、逆向攻擊、冒用他人帳號或繞過權限控管；違反者系統管理代理得暫停或終止其帳號使用權。</li><li>本機儲存與 Cookie 使用：本網站使用 Cookie 維持登入工作階段，並使用瀏覽器 localStorage 與 IndexedDB 儲存設定、離線模型與分析快取，使用者可隨時於介面一鍵清除。</li><li>第三方登入與服務依賴：Google 登入、LINE 登入、Google Drive 與 Cloudflare 基礎設施受各第三方服務條款與可用性限制，若第三方服務異常，本地離線整理功能仍可獨立運作。</li><li>資料查詢與刪除權利：使用者可隨時停止使用、登出帳號，或向系統管理代理申請刪除其後端帳號紀錄與對應之雲端預覽備份；本機快取則可於網站設定自行清除。</li><li>服務變更與免責：本網站按「現況」提供，系統管理代理得視需要調整、暫停或更新功能與保存期限，並於重要變更時更新本聲明版本。</li><li>條款生效與準據法：勾選同意並登入即表示你已詳閱並接受上述全部條款；本聲明依中華民國（台灣）法律解釋與適用，如有疑問請洽系統管理代理。</li></ol><div id="termsActions"></div><button type="button" class="btn" id="termsClose" data-i18n="close">關閉</button></dialog>
 <dialog id="collectionsDlg" aria-labelledby="collectionsTitle"><h3 id="collectionsTitle" data-i18n="collectionsTitle">主題收藏夾</h3><div class="new-controls"><input id="collectionName" placeholder="收藏夾名稱" aria-label="收藏夾名稱" data-i18n-ph="collectionName" data-i18n-aria="collectionName"><button id="collectionCreate" class="btn" type="button" data-i18n="create">建立</button><button id="collectionClose" class="btn" type="button" data-i18n="close">關閉</button></div><div id="collectionsList"></div></dialog>
@@ -417,10 +646,15 @@ dialog h3{font-size:22px;margin-bottom:10px}
 </dialog>
 <div id="lightbox" role="dialog" aria-modal="true" aria-label="照片檢視" data-i18n-aria="lbAria" hidden>
   <div id="lbMedia"><img id="lbCompare" alt="建議保留" data-i18n-alt="keepBadge" hidden><img id="lbImg" alt=""><video id="lbVideo" controls playsinline hidden></video></div>
-  <div class="lb-nav"><button id="lbPrev" class="btn" type="button" data-i18n="lbPrev">上一張</button><button id="lbNext" class="btn" type="button" data-i18n="lbNext">下一張</button><button id="lbStudio" class="btn" type="button" data-i18n="lbStudio">AI 修圖／一鍵優化</button><button id="lbCompareBtn" class="btn" type="button" aria-pressed="false" data-i18n="lbCompare">並排比較</button></div>
+  <div class="lb-nav"><button id="lbPrev" class="btn" type="button" data-i18n="lbPrev">上一張</button><button id="lbNext" class="btn" type="button" data-i18n="lbNext">下一張</button><button id="lbStudio" class="btn" type="button" data-i18n="lbStudio">AI 修圖／一鍵優化</button><button id="lbSelect" class="btn btn-util" type="button" aria-pressed="false" data-i18n="selectPhoto">選取</button><button id="lbDelete" class="btn btn-danger" type="button" data-i18n="del">刪除</button><button id="lbCompareBtn" class="btn" type="button" aria-pressed="false" data-i18n="lbCompare">並排比較</button></div>
   <div id="lbCap"></div>
   <button id="lbClose" class="btn" type="button" data-i18n="close">關閉</button>
 </div>
+<nav id="mobileQuickBar" class="quickbar" aria-label="快速操作" data-i18n-aria="quickBarAria">
+  <button type="button" class="qb qb-pick" data-quick="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h4l2 2.5h7A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg><span id="qbPickLabel">選擇資料夾</span></button>
+  <button type="button" class="qb qb-cloud" data-quick="cloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.5 1.6A3.8 3.8 0 0 1 17.5 18.5z"/></svg><span data-i18n="quickCloud">雲端預覽</span></button>
+  <button type="button" class="qb qb-fav" data-quick="fav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg><span data-i18n="quickFav">收藏夾</span></button>
+</nav>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="insightface.js"></script>

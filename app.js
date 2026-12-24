@@ -174,9 +174,14 @@ const SKIP_ROOT = new Set(['_待刪除', '_待删除', '人物', '_to_delete', '
 const SIM_T = { strict: [5, 7], std: [9, 11], loose: [13, 16] };     // [max hamming distance, max mean grey difference]
 const FACE_T = { strict: 0.42, std: 0.5, loose: 0.56 };              // max descriptor distance
 
+
+Object.assign(I18N.zh,{albumThemeLabel:'佈景主題',themeLinen:'典藏亞麻',themePolaroid:'暖陽拍立得牆',themeWalnut:'胡桃木藝廊',themeDarkroom:'暗房底片室',reselectProject:'重新選取',clearProject:'清空現有專案',restartProject:'重新開始',selectMode:'選取模式',deselectAll:'取消全選',batchFavorite:'加入收藏',batchDelete:'移至待刪除',selectPhoto:'選取',selectedPhoto:'已選取',selectedCount:'已選 {n} 張',projectCount:'{name} · {n} 張',deleteProjectPhotos:'將 {n} 張照片從目前專案移至待刪除。原始檔案不會被刪除或移動。',removedProjectPhotos:'已從專案移除 {n} 張；原始檔案保留。',resetProjectConfirm:'清空目前專案並停止分析？原始檔案不會變動。',projectFiles:'已選檔案'});
+Object.assign(I18N['zh-Hans'],{albumThemeLabel:'布景主题',themeLinen:'典藏亚麻',themePolaroid:'暖阳拍立得墙',themeWalnut:'胡桃木艺廊',themeDarkroom:'暗房底片室',reselectProject:'重新选择',clearProject:'清空现有项目',restartProject:'重新开始',selectMode:'选择模式',deselectAll:'取消全选',batchFavorite:'加入收藏',batchDelete:'移至待删除',selectPhoto:'选择',selectedPhoto:'已选择',selectedCount:'已选 {n} 张',projectCount:'{name} · {n} 张',deleteProjectPhotos:'将 {n} 张照片从当前项目移至待删除。原始文件不会被删除或移动。',removedProjectPhotos:'已从项目移除 {n} 张；原始文件保留。',resetProjectConfirm:'清空当前项目并停止分析？原始文件不会改变。',projectFiles:'已选文件'});
+Object.assign(I18N.en,{albumThemeLabel:'Album theme',themeLinen:'Archival Linen',themePolaroid:'Sunlit Polaroid Wall',themeWalnut:'Walnut Gallery',themeDarkroom:'Warm Darkroom',reselectProject:'Choose again',clearProject:'Clear project',restartProject:'Start over',selectMode:'Select mode',deselectAll:'Deselect all',batchFavorite:'Add to collection',batchDelete:'Move to trash',selectPhoto:'Select',selectedPhoto:'Selected',selectedCount:'{n} selected',projectCount:'{name} · {n} photos',deleteProjectPhotos:'Remove {n} photos from this project and mark them pending deletion. Original files will not be deleted or moved.',removedProjectPhotos:'Removed {n} photos from the project; original files remain.',resetProjectConfirm:'Clear this project and stop analysis? Original files will not change.',projectFiles:'Selected files'});
+
 /* ---------- state ---------- */
 const S = {
-  lang: 'zh', step: 'pick', source: null, items: [], byId: new Map(), analyzed: false, cancel: false, faceReady: false,
+  lang: 'zh', step: 'pick', source: null, items: [], selected: new Set(), pendingDelete: new Set(), selectMode: false, byId: new Map(), analyzed: false, cancel: false, faceReady: false,
   engine: null, manualOverrides: new Map(), dirBlocked: false, groups: [], del: new Set(), reviewedDel: new Set(), shownGroups: 0, faces: [], clusters: [], showSingles: false, scanning: false, picking: false,
   log: [], stats: { del: 0, ppl: 0, copies: 0, err: 0 }, known: [],
   set: { sim: 'std', face: 'std', multi: 'group', sub: true, vids: true, faces: true },
@@ -582,7 +587,7 @@ function pickFiles(list) {
 }
 function scanProgress(frac, line, file) {
   $('#scanBar').style.width = Math.round(frac * 100) + '%'; $('#scanBarBox').setAttribute('aria-valuenow', Math.round(frac * 100));
-  $('#scanLine').textContent = line; $('#scanFile').textContent = file || '';
+  $('#scanLine').textContent = line; $('#scanFile').textContent = file || ''; updateProjectControls();
 }
 function setPaused(on) { S.paused = on; const b = $('#pauseBtn'); b.textContent = t(on ? 'resume' : 'pause'); b.setAttribute('aria-pressed', String(on)); }
 async function startScan() {
@@ -619,7 +624,7 @@ async function startScan() {
       await analyze(items[i], wantFaces);
       if (i % 8 === 7) await new Promise(r => setTimeout(r));
     }
-    if (S.cancel && !S.items.length) { stopped(); return; }
+    if (S.cancel) { stopped(); return; }
     scanProgress(1, t('grouping'));
     await buildGroups();
     S.faces = [];
@@ -636,7 +641,7 @@ async function startScan() {
   }
 }
 function resetRun() {
-  S.manualOverrides.clear(); S.items = []; S.byId = new Map(); S.groups = []; S.del = new Set(); S.reviewedDel = new Set(); S.faces = []; S.clusters = []; S.analyzed = false; S.showSingles = false;
+  S.manualOverrides.clear(); S.selected.clear(); S.pendingDelete.clear(); S.selectMode = false; S.items = []; S.byId = new Map(); S.groups = []; S.del = new Set(); S.reviewedDel = new Set(); S.faces = []; S.clusters = []; S.analyzed = false; S.showSingles = false;
   S.log = []; S.stats = { del: 0, ppl: 0, copies: 0, err: 0 }; S.shownGroups = 0;
 }
 
@@ -720,6 +725,7 @@ async function lightboxUrl(it) {
 }
 async function showLightbox() {
   const generation = ++lbGeneration, it = S.byId.get(lbIds[lbIndex]); if (!it) return;
+  $('#lbSelect').textContent = t(S.selected.has(it.id) ? 'selectedPhoto' : 'selectPhoto'); $('#lbSelect').setAttribute('aria-pressed', String(S.selected.has(it.id)));
   releaseLightboxMedia();
   try {
     const url = await lightboxUrl(it);
@@ -1232,13 +1238,13 @@ function renderDone() {
 
 /* Local categories, reverse search and collections. */
 const extra = { category: null, running: false, query: null, searchTab: 'people', collections: [] };
-const selectedIn = selector => $$(selector + ' input[type=checkbox]:checked').map(x => S.byId.get(+x.value)).filter(Boolean);
+const selectedIn = selector => [...new Set($$(selector + ' .selection-wrap').map(x => +x.dataset.photoId))].filter(id => S.selected.has(id)).map(id => S.byId.get(id)).filter(Boolean);
 const catLabel = key => AlbumSmartCategories.label(key, S.lang);
 function mediaTile(it, contextIds) {
-  const fig = el('figure', 'tile'), open = el('button', 'thumb'), canvas = cv(264, 264), label = el('label'), check = el('input');
+  const fig = el('figure', 'tile'), open = el('button', 'thumb'), canvas = cv(264, 264), label = el('span');
   open.type = 'button'; open.setAttribute('aria-label', it.name); open.append(canvas);
-  canvas.dataset.id = it.id; watchThumb(canvas); open.onclick = () => openLightbox(it.id, contextIds || [it.id]); check.type = 'checkbox'; check.value = it.id;
-  label.append(check, document.createTextNode(' ' + it.name)); fig.append(open, label, el('div', 'fname', it.path));
+  canvas.dataset.id = it.id; watchThumb(canvas); open.onclick = () => openLightbox(it.id, contextIds || [it.id]);
+  label.textContent = it.name; fig.append(open, label, el('div', 'fname', it.path));
   return fig;
 }
 async function classifyMissing(force = false) {
@@ -1275,7 +1281,7 @@ function renderCategoryItems() {
   const label = catLabel(extra.category), parts = [folders().cat, cleanName(label)], ids = items.map(it => it.id);
   root.append(el('h3', '', label));
   const controls = el('div', 'new-controls'), copy = el('button','btn primary',t('copyCategory')), all = el('button','btn',t('selectAll')), collect = el('button','btn',t('collect')), move = el('button','btn',t('moveInto', { f: parts.join('/') })), tiles = el('div','tiles');
-  for (const b of [copy,all,collect,move]) b.type = 'button'; copy.onclick = () => copyTimelineItems(selectedIn('#categoryItems').length ? selectedIn('#categoryItems') : items, parts); all.onclick = () => tiles.querySelectorAll('input').forEach(c => c.checked = true);
+  for (const b of [copy,all,collect,move]) b.type = 'button'; copy.onclick = () => copyTimelineItems(selectedIn('#categoryItems').length ? selectedIn('#categoryItems') : items, parts); all.onclick = () => { items.forEach(it => S.selected.add(it.id)); syncSelection(); };
   collect.onclick = () => addCollection(selectedIn('#categoryItems')); move.onclick = () => batchMove(selectedIn('#categoryItems'), parts);
   items.forEach(it => tiles.append(mediaTile(it, ids))); controls.append(copy,all,collect,move); root.append(controls,tiles);
 }
@@ -1354,7 +1360,7 @@ function initExtras() {
   $('#collectionClose').onclick=()=>$('#collectionsDlg').close(); $('#collectionCreate').onclick=async()=>{const input=$('#collectionName'),name=cleanName(input.value);if(!name||extra.collections.some(c=>c.name===name)){toast(t('nameTaken'));return;}extra.collections.push({name,paths:[]});input.value='';await saveCollections();renderCollections();};
   $('#queryFile').onchange=e=>setQuery(e.target.files[0]); const drop=$('#queryDrop'); drop.ondragover=e=>e.preventDefault(); drop.ondrop=e=>{e.preventDefault();setQuery(e.dataTransfer.files[0]);}; document.addEventListener('paste',e=>{if(S.step!=='search')return;const file=[...e.clipboardData.items].find(x=>x.type.startsWith('image/'))?.getAsFile();if(file){e.preventDefault();setQuery(file);}});
   $$('#searchTabs button').forEach(b=>b.onclick=()=>{extra.searchTab=b.dataset.search;renderSearch();}); for(const id of ['searchThreshold','searchRadius','searchFrom','searchTo','searchSize','searchCategory','searchKeyword','searchSort']) $('#'+id).oninput=renderSearch;
-  $('#searchAll').onclick=()=>$$('#searchResults input').forEach(c=>c.checked=true); $('#searchCollect').onclick=()=>addCollection(selectedIn('#searchResults')); $('#searchMove').onclick=async()=>{const input=el('input');input.placeholder=t('personName');input.setAttribute('aria-label',t('personName'));if(await ask({title:t('assignPerson'),body:input})){const name=cleanName(input.value);if(name)await batchMove(selectedIn('#searchResults'),[folders().people,name]);}};
+  $('#searchAll').onclick=()=>{$$('#searchResults .selection-wrap').forEach(w=>S.selected.add(+w.dataset.photoId));syncSelection();}; $('#searchCollect').onclick=()=>addCollection(selectedIn('#searchResults')); $('#searchMove').onclick=async()=>{const input=el('input');input.placeholder=t('personName');input.setAttribute('aria-label',t('personName'));if(await ask({title:t('assignPerson'),body:input})){const name=cleanName(input.value);if(name)await batchMove(selectedIn('#searchResults'),[folders().people,name]);}};
 }
 
 /* ---------- navigation, language ---------- */
@@ -1459,7 +1465,7 @@ function go(step) {
 }
 function renderPick() {
   const can = canDir();
-  $('#pickDir').hidden = !can; $('#pickFiles').classList.toggle('primary', !can);
+  $('#pickDir').hidden = !can; $('#pickFiles').classList.toggle('primary', !can); renderHub();
   // iOS first (no browser there can open folders), then plain http, then Brave.
   const key = S.dirBlocked ? 'noteBlocked' : dirApi() ? 'noteDirOk' : platform.isIOS ? 'noteIos' : !window.isSecureContext ? 'noteInsecure' : navigator.brave ? 'noteBrave' : 'noteNoDir';
   $('#pickNote').textContent = t(key);
@@ -1478,6 +1484,7 @@ function render() {
   else if (S.step === 'search') { renderCategories(); renderSearch(); if (S.items.some(it => !it.err && !it.gone && !Array.isArray(it.categories))) classifyMissing(); }
   else if (S.step === 'organize') renderOrganize();
   else if (S.step === 'done') renderDone();
+  updateProjectControls(); decoratePhotoCards();
 }
 function applyLang() {
   document.documentElement.lang = S.lang === 'zh' ? 'zh-Hant' : S.lang; document.title = t('appName');
@@ -1485,16 +1492,17 @@ function applyLang() {
   $$('[data-i18n-ph]').forEach(e => { e.placeholder = t(e.dataset.i18nPh); });
   $$('[data-i18n-aria]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.i18nAria)); });
   $$('[data-i18n-alt]').forEach(e => { e.alt = t(e.dataset.i18nAlt); });
+  applyAlbumTheme(false);
   setPaused(!!S.paused);
   $$('#langSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang))); window.AlbumCloud?.setLanguage(S.lang); $('#themeBtn').setAttribute('aria-label', t('themeAria'));
   $('.steps').setAttribute('aria-label', t('stepsAria')); $('#ver').textContent = t('version', { v: VERSION });
-  renderPlatformGuides(); render(); refreshHome();
+  renderHub(); renderPlatformGuides(); render(); refreshHome();
 }
 const darkMq = window.matchMedia('(prefers-color-scheme:dark)');
 function applyTheme() {
   const m = store.get('theme', 'light'), dark = m === 'dark' || (m === 'auto' && darkMq.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  $('meta[name=theme-color]').content = dark ? '#14201c' : '#eaf1ed';
+  $('meta[name=theme-color]').content = dark ? '#1c1612' : '#fdf8f1';
   $$('#themeSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === m)));
 }
 function setTheme(m) { store.set('theme', m); applyTheme(); }
@@ -1505,6 +1513,95 @@ function savedLang() { const v = store.get('uiLang', null); if (v) return v; con
 function setLang(lang) { S.lang = lang; store.set('uiLang', lang); applyLang(); }
 
 window.AlbumCloudContext = { getRoot: async () => S.source?.root || await DB.get('app_state', 'lastDirHandle'), getItems: scope => { let items = S.items.filter(it => !it.err && !it.gone); if (scope === 'classified') items = items.filter(it => it.categories?.length); if (scope === 'view') { const panel = document.querySelector('#s-' + S.step); const ids = new Set([...panel.querySelectorAll('canvas[data-id]')].map(c => +c.dataset.id)); items = items.filter(it => ids.has(it.id)); } return items; }, toast };
+
+
+function albumTheme() { try { const v=localStorage.getItem('ak_album_theme'); return ['linen','polaroid','walnut','darkroom'].includes(v) ? v : 'polaroid'; } catch(e) { return 'polaroid'; } }
+let currentAlbumTheme = albumTheme();
+const themeNameKeys = {linen:'themeLinen',polaroid:'themePolaroid',walnut:'themeWalnut',darkroom:'themeDarkroom'};
+function applyAlbumTheme(changed) { const v=currentAlbumTheme; document.documentElement.dataset.albumTheme=v; $('#themePickerBtn').dataset.theme=v; $('#themePickerCurrent').textContent=t(themeNameKeys[v]); $$('[data-theme-option]').forEach(card=>card.setAttribute('aria-checked',String(card.dataset.themeOption===v))); if(changed){ try{localStorage.setItem('ak_album_theme',v);}catch(e){} setTheme(v==='darkroom'?'dark':'light');} }
+Object.assign(I18N.zh,{themePickerTitle:'選擇佈景主題',themeLinenCaption:'溫潤象牙相紙・雙線相框',themePolaroidCaption:'暖陽手作拍立得牆・赤陶暖調',themeWalnutCaption:'美術館展牆・俐落直角與古銅金線',themeDarkroomCaption:'暖炭色暗房・底片格與琥珀安全燈',themeActive:'使用中'});
+Object.assign(I18N['zh-Hans'],{themePickerTitle:'选择布景主题',themeLinenCaption:'温润象牙相纸・双线相框',themePolaroidCaption:'暖阳手作拍立得墙・赤陶暖调',themeWalnutCaption:'美术馆展墙・利落直角与古铜金线',themeDarkroomCaption:'暖炭色暗房・底片格与琥珀安全灯',themeActive:'使用中'});
+Object.assign(I18N.en,{themePickerTitle:'Choose an album theme',themeLinenCaption:'Ivory paper and double-rule mats',themePolaroidCaption:'Sunlit hand-made print wall and terracotta',themeWalnutCaption:'Gallery wall and burnished gold lines',themeDarkroomCaption:'Warm charcoal, film frames and amber light',themeActive:'Active'});
+Object.assign(I18N.zh,{hubGreet:'今天要整理哪一本相簿呢？',hubGreetUser:'{name}，今天要整理哪一本相簿呢？',wallAlt:'掛在繩子上的四張拍立得：全家福、孩子們的笑、步道風景和爺爺奶奶',wall1:'2026·秋 台中相調',wall2:'孩子們的笑',wall3:'大坑步道',wall4:'爺爺奶奶',step1T:'選照片',step1D:'挑一個資料夾，或直接選幾張照片。',step2T:'自動去重、分人物',step2D:'找出重複和模糊的照片，並依人物分組。',step3T:'安心歸檔',step3D:'看過清單再確認，搬錯了也能一鍵復原。',stepsCardAria:'三個步驟',quickBarAria:'快速操作',quickCloud:'雲端預覽',quickFav:'收藏夾',quickCloudLogin:'登入後即可使用雲端預覽'});
+Object.assign(I18N['zh-Hans'],{hubGreet:'今天要整理哪一本相簿呢？',hubGreetUser:'{name}，今天要整理哪一本相簿呢？',wallAlt:'挂在绳子上的四张拍立得：全家福、孩子们的笑、步道风景和爷爷奶奶',wall1:'2026·秋 台中相调',wall2:'孩子们的笑',wall3:'大坑步道',wall4:'爷爷奶奶',step1T:'选照片',step1D:'挑一个文件夹，或直接选几张照片。',step2T:'自动去重、分人物',step2D:'找出重复和模糊的照片，并按人物分组。',step3T:'安心归档',step3D:'看过清单再确认，搬错了也能一键复原。',stepsCardAria:'三个步骤',quickBarAria:'快捷操作',quickCloud:'云端预览',quickFav:'收藏夹',quickCloudLogin:'登录后即可使用云端预览'});
+Object.assign(I18N.en,{hubGreet:'Which album shall we tidy today?',hubGreetUser:'Hi {name}, which album shall we tidy today?',wallAlt:'Four instant prints hanging on strings: a family portrait, laughing kids, a hiking trail and the grandparents',wall1:'Autumn 2026 · Taichung',wall2:'Kids laughing',wall3:'Dakeng Trail',wall4:'Grandpa & Grandma',step1T:'Pick photos',step1D:'Choose a folder, or just a few photos.',step2T:'Find duplicates, group people',step2D:'Spots duplicate and blurry shots and groups photos by person.',step3T:'File with confidence',step3D:'Review the list before anything moves, and undo in one tap.',stepsCardAria:'Three steps',quickBarAria:'Quick actions',quickCloud:'Cloud preview',quickFav:'Collections',quickCloudLogin:'Sign in to use cloud preview'});
+let hubUserName = '';
+window.AlbumHub = { setUser(name) { hubUserName = String(name || ''); renderHub(); } };
+/* Family Hub greeting and the mobile quick bar label: text only, never markup */
+function renderHub() {
+  const g = $('#hubGreeting'); if (g) g.textContent = hubUserName ? t('hubGreetUser', { name: hubUserName }) : t('hubGreet');
+  const q = $('#qbPickLabel'); if (q) q.textContent = t(canDir() ? 'pickDir' : 'pickFiles');
+}
+function quickAction(kind) {
+  if (kind === 'pick') {
+    if (S.step !== 'pick') { go('pick'); return; }
+    (canDir() ? $('#pickDir') : $('#pickFiles')).click();
+  } else if (kind === 'cloud') {
+    const b = $('#cloudAccount [data-action="cloud-preview"]') || $('#cloudAccount [data-action="login"]');
+    if (!b) return;
+    if (b.dataset.action === 'login') toast(t('quickCloudLogin'));
+    b.click();
+  } else if (kind === 'fav') $('#collectionsBtn').click();
+}
+const batchViews = new Set(['timeline','places','people','categories','similar','search','scan']);
+let selectionAnchor = null;
+function visiblePhotoIds() {
+  const panel=$('#s-'+S.step); if(!panel) return [];
+  return [...new Set([...panel.querySelectorAll('.selection-wrap')].filter(node=>node.getClientRects().length).map(node=>+node.dataset.photoId))].filter(id=>{const it=S.byId.get(id);return it&&!it.gone;});
+}
+function updateProjectControls(){
+  $('#projectBar').hidden=!(S.items.length||S.scanning); $('#batchBar').hidden=!(S.items.length&&batchViews.has(S.step));
+  const name=S.source?.root?.name || S.source?.files?.[0]?.webkitRelativePath?.split('/')[0] || t('projectFiles');
+  $('#projectName').textContent=t('projectCount',{name,n:S.items.filter(it=>!it.gone&&!it.err).length});
+  $('#batchCount').textContent=t('selectedCount',{n:S.selected.size});
+  $('#batchDeleteBtn').disabled=$('#batchFavBtn').disabled=!S.selected.size;
+  $('#batchSelectModeBtn').setAttribute('aria-pressed',String(S.selectMode));
+}
+function syncSelection(){
+  document.querySelectorAll('.selection-wrap').forEach(w=>{const selected=S.selected.has(+w.dataset.photoId);w.classList.toggle('is-selected',selected);const c=w.querySelector('.selection-check input');if(c)c.checked=selected;}); updateProjectControls();
+}
+function toggleSelection(id, range){
+  const ids=visiblePhotoIds(); if(range&&selectionAnchor!==null&&ids.includes(selectionAnchor)&&ids.includes(id)){const a=ids.indexOf(selectionAnchor),b=ids.indexOf(id);ids.slice(Math.min(a,b),Math.max(a,b)+1).forEach(x=>S.selected.add(x));}else if(S.selected.has(id))S.selected.delete(id);else S.selected.add(id); selectionAnchor=id;syncSelection();
+}
+function decoratePhotoCards(){
+  const panel=$('#s-'+S.step); if(!panel||!batchViews.has(S.step))return;
+  panel.querySelectorAll('canvas[data-id]').forEach(canvas=>{
+    if(canvas.closest('#categoryGrid, summary'))return;
+    let card=canvas.closest('.tile, .cat-card');if(!card||card.closest('.selection-wrap'))return;
+    const id=+canvas.dataset.id;if(!S.byId.has(id))return;
+    const wrap=el('div','selection-wrap');wrap.dataset.photoId=id;card.before(wrap);wrap.append(card);
+    const label=el('label','selection-check'),check=el('input');check.type='checkbox';check.setAttribute('aria-label',t('selectPhoto')+' '+S.byId.get(id).name);check.checked=S.selected.has(id);
+    check.addEventListener('click',e=>{e.stopPropagation();toggleSelection(id,e.shiftKey);});label.append(check);wrap.append(label);
+    card.addEventListener('click',e=>{if(S.selectMode && (e.target===canvas || e.target.closest('.thumb, .cat-card'))){e.preventDefault();e.stopImmediatePropagation();toggleSelection(id,e.shiftKey);}},true);
+  }); syncSelection();
+}
+async function deleteProjectItems(ids){
+  const items=ids.map(id=>S.byId.get(id)).filter(it=>it&&!it.gone); if(!items.length)return false;
+  if(!await ask({title:t('batchDelete'),body:t('deleteProjectPhotos',{n:items.length}),okText:t('batchDelete')}))return false;
+  for(const it of items){Reflect.set(it,'gone',true);S.pendingDelete.add(it.id);S.selected.delete(it.id);S.del.delete(it.id);}
+  S.groups=S.groups.map(g=>({...g,ids:g.ids.filter(id=>!S.byId.get(id)?.gone)})).filter(g=>g.ids.length>1);
+  render();toast(t('removedProjectPhotos',{n:items.length}));return true;
+}
+async function resetProject(){
+  if((S.items.length||S.scanning)&&!await ask({title:t('clearProject'),body:t('resetProjectConfirm'),okText:t('clearProject')}))return false;
+  if(S.scanning){S.cancel=true;S.paused=false;while(S.scanning)await new Promise(r=>setTimeout(r,50));}
+  if(!$('#lightbox').hidden)closeLightbox();else releaseLightboxMedia();
+  resetRun(); S.source=null; S.dir=null; S.folderName=''; S.known=[]; S.people=[]; S.dups=[]; S.moved=[]; S.facesDone=false; extra.category=null;extra.query=null;timelineState.matched=[]; selectionAnchor=null;
+  for(const id of ['timelineDate','timelinePlace','timelinePerson','timelineCategory','timelineQuery','searchKeyword','searchFrom','searchTo'])$('#'+id).value='';
+  scanProgress(0,'','');$('#scanEta').textContent='';go('pick');return true;
+}
+function initProjectControls(){
+  $('#batchSelectModeBtn').onclick=()=>{S.selectMode=!S.selectMode;updateProjectControls();};
+  $('#batchSelectAllBtn').onclick=()=>{visiblePhotoIds().forEach(id=>S.selected.add(id));syncSelection();};
+  $('#batchDeselectBtn').onclick=()=>{S.selected.clear();syncSelection();};
+  $('#batchDeleteBtn').onclick=()=>deleteProjectItems([...S.selected]);
+  $('#batchFavBtn').onclick=()=>addCollection([...S.selected].map(id=>S.byId.get(id)).filter(it=>it&&!it.gone));
+  $('#lbSelect').onclick=()=>{const id=lbIds[lbIndex];toggleSelection(id,false);$('#lbSelect').textContent=t(S.selected.has(id)?'selectedPhoto':'selectPhoto');$('#lbSelect').setAttribute('aria-pressed',String(S.selected.has(id)));};
+  $('#lbDelete').onclick=async()=>{const id=lbIds[lbIndex];if(await deleteProjectItems([id])){lbIds=lbIds.filter(x=>x!==id);if(!lbIds.length)closeLightbox();else{lbIndex%=lbIds.length;showLightbox();}}};
+  $('#clearProjectBtn').onclick=resetProject;$('#restartProjectBtn').onclick=resetProject;
+  $('#reselectBtn').onclick=async()=>{if(await resetProject()){if(canDir())pickDir();else $('#fileInput').click();}};
+  const observer=new MutationObserver(()=>{if(batchViews.has(S.step))decoratePhotoCards();});observer.observe(document.querySelector('main'),{childList:true,subtree:true});
+}
 
 /* ---------- start ---------- */
 function start(saved) {
@@ -1529,6 +1626,14 @@ function start(saved) {
   $('#optVideos').onchange = e => { S.set.vids = e.target.checked; saveSet(); };
   $('#optFaces').onchange = e => { S.set.faces = e.target.checked; saveSet(); };
   $$('#langSeg button').forEach(b => { b.onclick = () => setLang(b.dataset.lang); });
+  applyAlbumTheme(false);
+  const themeDlg=$('#themePickerDlg');
+  $('#themePickerBtn').onclick=()=>themeDlg.showModal();
+  $('#themePickerClose').onclick=()=>themeDlg.close();
+  themeDlg.addEventListener('click',e=>{ if(e.target===themeDlg){const r=themeDlg.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) themeDlg.close();} });
+  $$('[data-theme-option]').forEach(card=>{card.onclick=()=>{currentAlbumTheme=card.dataset.themeOption;applyAlbumTheme(true);};});
+  initProjectControls();
+  $$('#mobileQuickBar [data-quick]').forEach(b => { b.onclick = () => quickAction(b.dataset.quick); });
   $('#themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   $$('#themeSeg button').forEach(b => { b.onclick = () => setTheme(b.dataset.v); });
   darkMq.addEventListener('change', applyTheme); applyTheme();
@@ -1557,7 +1662,7 @@ function start(saved) {
   $('#pplAct').onclick = actPeople; $('#pplRemember').onclick = () => rememberPeople(false); $('#pplNext').onclick = () => go('done');
   $$('.exportCsv').forEach(b => b.onclick = () => exportReport('csv')); $$('.exportMd').forEach(b => b.onclick = () => exportReport('md'));
   $('#undoLast').onclick = undoSaved; $('#dismissUndo').onclick = async () => { await DB.del('app_state', 'lastUndo'); await refreshHome(); };
-  $('#undoBtn').onclick = undoAll; $('#restartBtn').onclick = () => { resetRun(); S.source = null; go('pick'); };
+  $('#undoBtn').onclick = undoAll; $('#restartBtn').onclick = () => resetProject();
   $('#lbClose').onclick = () => closeLightbox();   // not closeLightbox directly: the click event would arrive as fromHistory $('#lightbox').onclick = e => { if (e.target.id === 'lightbox') closeLightbox(); };
   $('#lbPrev').onclick = () => lightboxStep(-1); $('#lbNext').onclick = () => lightboxStep(1);
   $('#lbCompareBtn').onclick = () => { lbCompare = !lbCompare; showLightbox(); };
