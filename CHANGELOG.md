@@ -1,3 +1,7 @@
+# v3.2.1
+
+- 新增 iOS 捷徑整理檔與分類 ZIP，以及 Android 資料夾教學和搬移腳本。
+
 # v3.2.0
 
 - Add offline timeline, activity and place views with filters and archive plans.
