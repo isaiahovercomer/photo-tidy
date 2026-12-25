@@ -149,6 +149,8 @@
     const cancel = button(tr('cancelBackup'), () => controller?.abort()); cancel.disabled = true; driveDlg.d.onclose = () => controller?.abort();
     const start = button(tr('startBackup'), async () => {
       const items = window.AlbumCloudContext.getItems(select.value); if (!items.length) { status.textContent = tr('emptyScope'); return; }
+      // photos restored from the cache have no file yet: link the folder again first
+      if (window.AlbumCloudContext.ensureLive && !await window.AlbumCloudContext.ensureLive(items)) return;
       controller = new AbortController(); const signal = controller.signal; start.disabled = true; select.disabled = true; cancel.disabled = false;
       // An expired token gets one fresh token and one retry.
       const driveFetch = async (url, options = {}, retried = false) => {

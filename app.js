@@ -1,6 +1,6 @@
 'use strict';
 /* 主恢復相簿收納師 Lord's Recovery Album Keeper — everything runs on the device; nothing is uploaded. */
-const VERSION = '3.4.0';
+const VERSION = '3.4.1';
 const CACHE_V = 2;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -248,7 +248,18 @@ const DB = {
   put(s, k, v) { return this.run(s, 'readwrite', o => o.put(v, k)); },
   del(s, k) { return this.run(s, 'readwrite', o => o.delete(k)); },
   clear(s) { return this.run(s, 'readwrite', o => o.clear()); },
-  async all(s) { return (await this.run(s, 'readonly', o => o.getAll())) || []; }
+  async all(s) { return (await this.run(s, 'readonly', o => o.getAll())) || []; },
+  /* every key with its value, read in one transaction: [{ key, value }] */
+  async allEntries(s) {
+    const db = await this.open(); if (!db) return [];
+    return new Promise(res => {
+      try {
+        const tx = db.transaction(s, 'readonly'), o = tx.objectStore(s), kr = o.getAllKeys(), vr = o.getAll();
+        tx.oncomplete = () => { const keys = kr.result || [], vals = vr.result || []; res(keys.map((key, i) => ({ key, value: vals[i] }))); };
+        tx.onerror = tx.onabort = () => res([]);
+      } catch (e) { res([]); }
+    });
+  }
 };
 
 
@@ -298,8 +309,9 @@ async function refreshHome() {
       S.source = { type: 'dir', root: handle }; startScan();
     } catch (e) { toast(t('lastDirFail')); }
   };
-  const entries = await DB.all('cache'); let bytes = 0; for (const entry of entries) { try { bytes += JSON.stringify(entry).length * 2; } catch (e) {} }
+  const entries = await DB.allEntries('cache'); let bytes = 0; for (const entry of entries) { try { bytes += JSON.stringify(entry.value).length * 2; } catch (e) {} }
   $('#cacheInfo').textContent = t('cacheInfo', { n: entries.length, s: fmtBytes(bytes) });
+  await renderResumeBanner(entries);
 }
 
 /* ---------- dialogs ---------- */
@@ -332,7 +344,15 @@ function isImageName(n) { return IMG_RE.test(n); }
 function isVideoName(n) { return VID_RE.test(n); }
 function isMediaName(n) { return IMG_RE.test(n) || (S.set.vids && VID_RE.test(n)); }
 function kindOf(it, file) { return (isVideoName(it.name) || (file && (file.type || '').startsWith('video/'))) ? 'video' : 'photo'; }
-async function getFile(it) { return it.file || (it.file = await it.handle.getFile()); }
+/* Photos restored from the cache have no file until their folder is linked again. */
+const hasLive = it => !!(it && (it.file || it.handle));
+async function getFile(it) {
+  if (it.file) return it.file;
+  if (!it.handle) { const e = new Error('needs relink'); e.name = 'NeedRelinkError'; throw e; }
+  return (it.file = await it.handle.getFile());
+}
+/* What to show for a photo without its file: the cached thumbnail, the poster, a face, or a warm placeholder card. */
+const previewSrc = it => AlbumCacheResume.previewSrc(it);
 /* Width and height from the file header (JPEG, PNG), so large photos can be decoded small. */
 async function readDims(file) {
   try {
@@ -428,6 +448,16 @@ function posterFrom(source, w, h) {
   posterC.getContext('2d').drawImage(source, 0, 0, posterC.width, posterC.height);
   return posterC.toDataURL('image/jpeg', 0.72);
 }
+/* A tiny JPEG (long side 160 px, a few KB) kept in the cache, so a reloaded album shows pictures without its files. */
+const cacheThumbC = cv(8, 8);
+function makeCacheThumb(canvas) {
+  try {
+    const sc = Math.min(1, 160 / Math.max(canvas.width, canvas.height));
+    cacheThumbC.width = Math.max(8, Math.round(canvas.width * sc)); cacheThumbC.height = Math.max(8, Math.round(canvas.height * sc));
+    cacheThumbC.getContext('2d').drawImage(canvas, 0, 0, cacheThumbC.width, cacheThumbC.height);
+    return cacheThumbC.toDataURL('image/jpeg', 0.62);
+  } catch (e) { return null; }
+}
 
 function showScan(lane = MAIN_LANE) {   // the photo being looked at, on the scanning screen
   if (S.step !== 'scan') return;
@@ -501,7 +531,8 @@ const cacheKeyFor = (it, engine) => (engine === 'insightface' ? 'face_v2_if_' : 
 const engineDim = () => S.engine === 'insightface' ? 512 : 128;
 /* Cached faces count only when they came from the engine that is loaded now. */
 const usableFaces = c => S.set.faces && S.faceReady && c && c.engine === S.engine && Array.isArray(c.faces) ? c.faces : null;
-function fastFields(it) { return { v: CACHE_V, engine: S.engine, dim: engineDim(), w: it.w, h: it.h, sharp: it.sharp, luminance: it.luminance, histogram: it.histogram, hi: it.hi, lo: it.lo, gray: it.gray, dur: it.dur, poster: it.poster }; }
+function fastFields(it, prev) { return { v: CACHE_V, engine: S.engine, dim: engineDim(), w: it.w, h: it.h, sharp: it.sharp, luminance: it.luminance, histogram: it.histogram, hi: it.hi, lo: it.lo, gray: it.gray, dur: it.dur, poster: it.poster,
+  name: it.name, path: it.path, size: it.size, mtime: it.mtime, kind: it.kind, dateTime: it.dateTime, exif: it.exif, thumb: it.cachedThumb || (prev && prev.thumb) || it.poster || null }; }
 /* Phase 1 (wantFaces false): date, place, size, sharpness, colour and hashes. Faces come later in the background. */
 async function analyze(it, wantFaces, lane = MAIN_LANE) {
   let file;
@@ -513,14 +544,17 @@ async function analyze(it, wantFaces, lane = MAIN_LANE) {
   const c = await DB.get('cache', key), current = c && c.v === CACHE_V ? c : null;
   if (current && (current.faces || !wantFaces)) {
     it.w = c.w; it.h = c.h; it.sharp = c.sharp; it.hi = c.hi; it.lo = c.lo; it.gray = c.gray; it.dur = c.dur; it.poster = c.poster;
-    it.luminance = c.luminance; it.histogram = c.histogram; it.categories = c.categories; it.sceneVec = c.sceneVec; it.faces = usableFaces(c); return;
+    it.luminance = c.luminance; it.histogram = c.histogram; it.categories = c.categories; it.sceneVec = c.sceneVec; it.faces = usableFaces(c); it.cachedThumb = c.thumb || null;
+    // records from v3.4.0 have no name, date or thumbnail yet: add the cheap fields now so a later resume has them
+    if (!c.name || !c.path) DB.put('cache', key, { ...c, name: it.name, path: it.path, size: it.size, mtime: it.mtime, kind: it.kind, dateTime: it.dateTime, exif: it.exif });
+    return;
   }
   if (it.kind === 'video') {
     let info;
     try { info = await videoFrames(file, wantFaces ? [0.1, 0.35, 0.6, 0.85] : [0.5]); } catch (e) { it.err = true; return; }
     const { W, H, dur, frames } = info, mid = frames[Math.floor(frames.length / 2)] || frames[0];
     it.w = W; it.h = H; it.dur = dur;
-    intoWork(mid, W, H, lane); await fingerprintAsync(it, lane); it.poster = posterFrom(mid, W, H);
+    intoWork(mid, W, H, lane); await fingerprintAsync(it, lane); it.poster = posterFrom(mid, W, H); it.cachedThumb = makeCacheThumb(lane.work);
     it.faces = null;
     if (wantFaces) {
       const got = [];
@@ -532,18 +566,19 @@ async function analyze(it, wantFaces, lane = MAIN_LANE) {
     try { const dims = await readDims(file); bmp = await decode(file, 1280, dims); it.w = dims ? dims.w : bmp.width; it.h = dims ? dims.h : bmp.height; }
     catch (e) { it.err = true; return; }
     intoWork(bmp, bmp.width, bmp.height, lane); if (bmp.close) bmp.close();
-    await fingerprintAsync(it, lane); it.dur = 0; it.poster = null; it.faces = null;
+    await fingerprintAsync(it, lane); it.dur = 0; it.poster = null; it.faces = null; it.cachedThumb = makeCacheThumb(lane.work);
     if (wantFaces) { try { it.faces = await findFaces(lane); } catch (e) { it.faces = []; } }
   }
   // keep faces already in the cache: a fast pass must never throw away earlier face work
   const kept = it.faces == null && current && current.faces ? current : null;
   if (it.faces == null && kept) it.faces = usableFaces(kept);
-  DB.put('cache', key, { ...(c || {}), ...fastFields(it), engine: kept ? kept.engine : S.engine, dim: kept ? kept.dim : engineDim(), faces: it.faces != null ? it.faces : kept ? kept.faces : null });
+  DB.put('cache', key, { ...(c || {}), ...fastFields(it, c), engine: kept ? kept.engine : S.engine, dim: kept ? kept.dim : engineDim(), faces: it.faces != null ? it.faces : kept ? kept.faces : null });
 }
 /* Phase 2: faces for one item already analysed by Phase 1, saved straight into the cache. */
 async function analyzeFaces(it) {
   const key = cacheKeyFor(it, S.engine), c = await DB.get('cache', key), current = c && c.v === CACHE_V ? c : null;
   if (current && current.engine === S.engine && Array.isArray(current.faces)) { it.faces = current.faces; return; }
+  if (!hasLive(it)) return;
   const file = await getFile(it);
   if (it.kind === 'video') {
     const { W, H, frames } = await videoFrames(file, [0.1, 0.35, 0.6, 0.85]), got = [];
@@ -553,7 +588,9 @@ async function analyzeFaces(it) {
     const bmp = await decode(file, 1280, await readDims(file));
     intoWork(bmp, bmp.width, bmp.height, FACE_LANE); if (bmp.close) bmp.close();
     try { it.faces = await findFaces(FACE_LANE); } catch (e) { it.faces = []; }
+    if (!it.cachedThumb && !(current && current.thumb)) it.cachedThumb = makeCacheThumb(FACE_LANE.work);
   }
+  if (current && !current.thumb) current.thumb = it.cachedThumb || it.poster || null;   // keep (or add) the small cache thumbnail
   await DB.put('cache', key, { ...fastFields(it), ...(current || {}), v: CACHE_V, engine: S.engine, dim: engineDim(), faces: it.faces });
 }
 
@@ -651,7 +688,7 @@ function setPaused(on) {
   for (const b of [$('#pauseBtn'), $('#bgPauseBtn')]) { b.textContent = t(on ? 'resume' : 'pause'); b.setAttribute('aria-pressed', String(on)); }
   renderBgBar();
 }
-function togglePause() { const on = !S.paused; if (on) S.pausedAt = Date.now(); else S.pauseTime += Date.now() - (S.pausedAt || Date.now()); setPaused(on); }
+function togglePause() { const on = !S.paused; if (on) { S.pausedAt = Date.now(); saveSessionSnapshot(); } else S.pauseTime += Date.now() - (S.pausedAt || Date.now()); setPaused(on); }
 /* Stop button: in Phase 1 keep what is scanned so far (the rest waits as a next batch); in Phase 2 stop the face pass. */
 function stopActive() { if (S.scanning) S.cancel = true; else if (S.facePass) S.facePass.cancel = true; if (S.paused) togglePause(); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -722,6 +759,7 @@ async function scanBatch(gen) {
     try { await (isVideo(it) ? videoLock.run(() => analyze(it, false, lane)) : analyze(it, false, lane)); } catch (e) { console.warn('analyze', e); it.err = true; }
     if (!liveGen(gen)) return;
     S.items.push(it); S.byId.set(it.id, it); bg.done++; bg.fresh++; bg.file = it.path;
+    if (bg.done % 50 === 0) saveSessionSnapshot();
     bgProgress(); if (bg.done % 8 === 0) await sleep(0);
   }, { shouldStop: () => S.cancel || !liveGen(gen) });
   if (!liveGen(gen)) return;
@@ -731,6 +769,7 @@ async function scanBatch(gen) {
   S.batchOffset = range.start + done.size;
   const stopped = S.cancel;
   S.items.sort((a, b) => a.id - b.id);
+  saveSessionSnapshot();
   if (S.step === 'scan') scanProgress(1, t('grouping'));
   await buildGroups(); if (!liveGen(gen)) return;
   syncFaces(); await loadKnown(); if (!liveGen(gen)) return;
@@ -763,7 +802,7 @@ async function startFacePass() {
       if (!ok) { S.facesDone = false; toast(t('bgFacesModelFail')); return; }
     }
     S.facesDone = true;
-    const todo = S.items.filter(it => it.faces == null && !it.err && !it.gone);
+    const todo = S.items.filter(it => it.faces == null && !it.err && !it.gone);   // analyzeFaces skips photos restored from the cache without a file
     bg.total = todo.length; bg.started = Date.now(); bgProgress();
     for (let i = 0; i < todo.length; i++) {
       await waitPaused(gen, pass); if (pass.cancel || !liveGen(gen)) break;
@@ -875,7 +914,7 @@ function renderNextBatch() {
   const box = $('#nextBatchBanner'); if (!box) return;
   const remaining = Math.max(0, (S.allFiles || []).length - (S.batchOffset || 0));
   const albumView = S.analyzed && S.step !== 'pick' && S.step !== 'scan';
-  const missingFaces = S.set.faces && !S.facePass && !S.scanning && S.facesDone !== false ? S.items.filter(it => it.faces == null && !it.err && !it.gone).length : 0;
+  const missingFaces = S.set.faces && !S.facePass && !S.scanning && S.facesDone !== false ? S.items.filter(it => it.faces == null && !it.err && !it.gone && hasLive(it)).length : 0;
   box.hidden = !(albumView && !S.scanning && (remaining > 0 || missingFaces > 0));
   if (box.hidden) return;
   const next = $('#scanNextBatchBtn'); next.hidden = !remaining;
@@ -970,7 +1009,8 @@ async function drawThumb(c) {
   const it = S.byId.get(+c.dataset.id); if (!it) return;
   try {
     let src, sw, sh;
-    if (it.kind === 'video') { if (!it.poster) return; src = await loadImg(it.poster); sw = src.width; sh = src.height; }
+    if (!hasLive(it)) { src = await loadImg(previewSrc(it)); sw = src.width; sh = src.height; }
+    else if (it.kind === 'video') { if (!it.poster) return; src = await loadImg(it.poster); sw = src.width; sh = src.height; }
     else { src = await decode(await getFile(it), 360, it.w ? { w: it.w, h: it.h } : null); sw = src.width; sh = src.height; }
     const s = c.width, r = Math.max(s / sw, s / sh), w = sw * r, h = sh * r;
     c.getContext('2d').drawImage(src, (s - w) / 2, (s - h) / 2, w, h); if (src.close) src.close();
@@ -984,6 +1024,7 @@ function releaseLightboxMedia() {
   lbUrls.forEach(url => URL.revokeObjectURL(url)); lbUrls = [];
 }
 async function lightboxUrl(it) {
+  if (!hasLive(it)) return previewSrc(it);   // a data: URL; releasing it is harmless
   const file = await getFile(it);
   if (/\.hei[cf]$/i.test(file.name)) {
     const canvas = await decodeHeif(file);
@@ -999,7 +1040,7 @@ async function showLightbox() {
     const url = await lightboxUrl(it);
     if (generation !== lbGeneration) { URL.revokeObjectURL(url); return; }
     lbUrls.push(url);
-    const video = it.kind === 'video'; $('#lbImg').hidden = video; $('#lbVideo').hidden = !video;
+    const video = it.kind === 'video' && hasLive(it); $('#lbImg').hidden = video; $('#lbVideo').hidden = !video;
     (video ? $('#lbVideo') : $('#lbImg')).src = url;
     $('#lbCompare').hidden = true; $('#lbMedia').classList.remove('compare');
     const group = S.groups.find(g => g.ids.includes(it.id)), recommended = group && S.byId.get(group.keep);
@@ -1046,7 +1087,7 @@ function tileFor(it, g) {
   box.onchange = () => { S.manualOverrides.set(it.id, box.checked); S.reviewedDel.add(it.id); if (box.checked) S.del.add(it.id); else S.del.delete(it.id); fig.className = 'tile ' + (box.checked ? 'drop' : 'keep'); renderSimBar(); };
   lab.append(box, el('span', '', t('moveOut')));
   const meta = (it.w ? it.w + '×' + it.h + ' · ' : '') + fmtBytes(it.size || 0) + (it.kind === 'video' ? ' · ' + fmtDur(it.dur) : '');
-  const search = el('button', 'link', t('searchThis')); search.type = 'button'; search.onclick = async () => { go('search'); await setQuery(await getFile(it)); };
+  const search = el('button', 'link', t('searchThis')); search.type = 'button'; search.onclick = async () => { if (!await requireLive([it])) return; go('search'); await setQuery(await getFile(it)); };
   const collect = el('button', 'link', t('collect')); collect.type = 'button'; collect.onclick = () => addCollection([it]);
   cap.append(lab, search, collect, el('div', 'meta', meta), el('div', 'fname', it.path));
   fig.append(mount, cap);
@@ -1094,7 +1135,8 @@ async function copyText(text) {
 async function actSimilar() {
   const ids = [...S.del].filter(id => { const it = S.byId.get(id); return it && !it.gone; });
   if (!ids.length) return;
-  if (S.source.type !== 'dir') {
+  if (!await requireLive(ids.map(id => S.byId.get(id)))) return;
+  if (S.source?.type !== 'dir') {
     const grouped = new Map();
     for (const id of ids) { const it = S.byId.get(id), date = new Date(it.dateTime || it.mtime || 0), key = $('#copyGrouping').value === 'path' ? (it.path.includes('/') ? it.path.slice(0, it.path.lastIndexOf('/')) : t('rootFolder')) : (!(it.dateTime || it.mtime) || Number.isNaN(date.getTime()) ? t('unknownDate') : date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0')); if (!grouped.has(key)) grouped.set(key, []); grouped.get(key).push(it.name); }
     copyText([...grouped].sort((a, b) => a[0].localeCompare(b[0])).map(([key, names]) => key + '\n' + names.join('\n')).join('\n\n')); return;
@@ -1258,7 +1300,8 @@ function renderOrganize() {
 }
 async function moveOrganization() {
   const items = $$('.orgCheck:checked').map(c => S.byId.get(+c.value)), tab = S.orgTab || 'date'; if (!items.length) return;
-  if (S.source.type !== 'dir') { copyText(items.map(it => it.path).join('\n')); return; }
+  if (!await requireLive(items)) return;
+  if (S.source?.type !== 'dir') { copyText(items.map(it => it.path).join('\n')); return; }
   const target = tab === 'date' ? folders().month : folders().del;
   if (!await ask({ title: t('confirmSimTitle'), body: t('moveConfirm', { n: items.length, f: target }) })) return;
   if (!await ensureWrite()) { toast(t('needPerm')); return; }
@@ -1350,7 +1393,7 @@ function clusterCard(c) {
       const split = el('button', 'link', t('split')), move = el('button', 'link', t('moveTo')); split.type = move.type = 'button';
       split.onclick = () => { if (c.fids.length < 2) return; const target = { cid: Math.max(-1, ...S.clusters.map(x => x.cid)) + 1, fids: [], mean: null, name: '', auto: false, open: true }; S.clusters.push(target); transferFaces(c, target, [fid]); };
       move.onclick = async () => { const target = await chooseCluster(c); if (target) transferFaces(c, target, [fid]); };
-      const search = el('button', 'link', t('searchFace')); search.type = 'button'; search.onclick = async () => { go('search'); await setQuery(await getFile(S.byId.get(f.itemId))); const i = extra.query?.faces.findIndex(x => AlbumLensoSearch.cosine(x.desc, f.desc) > .7); if (i >= 0) { extra.query.faceIndex = i; renderQueryFaces(); renderSearch(); } };
+      const search = el('button', 'link', t('searchFace')); search.type = 'button'; search.onclick = async () => { if (!await requireLive([S.byId.get(f.itemId)])) return; go('search'); await setQuery(await getFile(S.byId.get(f.itemId))); const i = extra.query?.faces.findIndex(x => AlbumLensoSearch.cosine(x.desc, f.desc) > .7); if (i >= 0) { extra.query.faceIndex = i; renderQueryFaces(); renderSearch(); } };
       const collect = el('button', 'link', t('collect')); collect.type = 'button'; collect.onclick = () => addCollection([S.byId.get(f.itemId)]);
       cell.append(b, l, split, move, search, collect); all.append(cell);
     }
@@ -1411,7 +1454,8 @@ async function rememberPeople(silent) {
 }
 async function actPeople() {
   const plan = peoplePlan(); if (!plan.moves.length) return;
-  if (S.source.type !== 'dir') {
+  if (!await requireLive(plan.moves.concat(plan.copies).map(mv => S.byId.get(mv.id)))) return;
+  if (S.source?.type !== 'dir') {
     const lines = new Map(); for (const mv of plan.moves.concat(plan.copies)) { const k = mv.parts[1]; if (!lines.has(k)) lines.set(k, []); lines.get(k).push(S.byId.get(mv.id).name); }
     await rememberPeople(true); copyText([...lines].map(([k, v]) => k + '\n' + v.join('\n')).join('\n\n')); return;
   }
@@ -1518,14 +1562,15 @@ function mediaTile(it, contextIds) {
 }
 async function classifyMissing(force = false) {
   if (extra.running) return; extra.running = true;
-  const list = S.items.filter(it => !it.err && !it.gone && (force || !Array.isArray(it.categories)));
+  const list = S.items.filter(it => !it.err && !it.gone && (hasLive(it) || it.poster) && (force || !Array.isArray(it.categories)));
   $('#categoryProgress').max = Math.max(1, list.length); $('#categoryProgress').value = 0;
   let errors = 0;
   for (const [i, it] of list.entries()) {
     try {
-      const file = await getFile(it); let image;
+      let image;
       if (it.kind === 'video') { if (!it.poster) continue; image = await loadImg(it.poster); }
-      else image = await decode(file, 1280, await readDims(file));
+      else if (!hasLive(it)) continue;   // restored from the cache: classify once the folder is linked again
+      else { const file = await getFile(it); image = await decode(file, 1280, await readDims(file)); }
       const result = await AlbumSmartCategories.classify(image, it); if (image.close) image.close();
       Object.assign(it, result); const cached = await DB.get('cache', it.cacheKey) || {}; await DB.put('cache', it.cacheKey, { ...cached, categories: it.categories, sceneVec: it.sceneVec });
     } catch (e) { errors++; console.warn('category', e); }
@@ -1556,6 +1601,7 @@ function renderCategoryItems() {
 }
 async function batchMove(items, parts) {
   items = items.filter(it => !it.gone); if (!items.length) { toast(t('selectFirst')); return; }
+  if (!await requireLive(items)) return;
   if (S.source?.type !== 'dir') { toast(t('needFolder')); return; }
   if (!await ask({ title: t('confirmSimTitle'), body: t('moveConfirm', { n: items.length, f: parts.join('/') }) })) return;
   if (!await ensureWrite()) { toast(t('needPerm')); return; }
@@ -1673,9 +1719,9 @@ function renderTimeline() {
     section.append(header);if(timelineState.zoom==='year'){const b=el('button','btn',t('months'));b.type='button';b.onclick=()=>{$('#timelineDate').value=group.key;timelineState.zoom='month';renderTimeline();};section.append(b);}section.append(timelineGrid(group.items));root.append(section);}
 }
 function renderPlaces(){const root=$('#placesList');root.replaceChildren();const data=AlbumTimeline.buildLocationClusters(timelineLive(),{lang:S.lang,customEventNames:timelineState.names});for(const group of [...data.clusters,...data.noGpsEvents]){const details=el('details','timeline-group'),summary=el('summary','',`${group.label||group.title} · ${group.dateRangeLabel||''} · ${group.count}`);const cover=cv(160,160);cover.dataset.id=group.coverItem.id;watchThumb(cover);summary.prepend(cover);details.append(summary,timelineGrid(group.items));const wrap=el('div','place-group');wrap.append(details,groupButtons(group.items,group.label||group.title,group.dateStart));root.append(wrap);}if(data.noGpsEvents.length){const h=el('h3','',t('noGps'));const first=root.children[data.clusters.length];root.insertBefore(h,first||null);}}
-async function copyTimelineItems(items,parts){if(!items.length){toast(t('noItems'));return;}if(S.source?.type!=='dir'){toast(t('needFolder'));return;}if(!await ensureWrite()){toast(t('needPerm'));return;}let failed=0;for(const it of items){try{await copyItem(it,parts.map(x=>AlbumTimeline.sanitizeFolderSegment(x)));}catch(e){failed++;console.warn('copy',e);}}await persistUndo(true);toast(t('copiedCount',{n:items.length-failed}));}
+async function copyTimelineItems(items,parts){if(!items.length){toast(t('noItems'));return;}if(!await requireLive(items))return;if(S.source?.type!=='dir'){toast(t('needFolder'));return;}if(!await ensureWrite()){toast(t('needPerm'));return;}let failed=0;for(const it of items){try{await copyItem(it,parts.map(x=>AlbumTimeline.sanitizeFolderSegment(x)));}catch(e){failed++;console.warn('copy',e);}}await persistUndo(true);toast(t('copiedCount',{n:items.length-failed}));}
 /* Archive plans use the events of every live item, so a filtered subset keeps the same event ids and custom names. */
-async function archiveTimeline(){const items=timelineState.matched,plan=AlbumTimeline.buildArchivePlan(items,$('#archiveMode').value,timelineState.names,{events:liveEvents(timelineLive()),lang:S.lang});if(!plan.length){toast(t('noItems'));return;}if(S.source?.type!=='dir'){toast(t('needFolder'));return;}if(!await ask({title:t('archive'),body:t('archiveConfirm',{n:plan.length})}))return;if(!await ensureWrite()){toast(t('needPerm'));return;}const start=S.log.length;let failed=0;busy.show(t('moving',{i:0,n:plan.length}));for(const [i,row] of plan.entries()){busy.set(t('moving',{i:i+1,n:plan.length}),(i+1)/plan.length);try{await moveItem(row.item,[row.targetFolder]);}catch(e){failed++;console.warn('archive',e);}}busy.hide();await finishBatch(start,'exif');toast(t('archivedCount',{n:plan.length-failed}));renderTimeline();}
+async function archiveTimeline(){const items=timelineState.matched,plan=AlbumTimeline.buildArchivePlan(items,$('#archiveMode').value,timelineState.names,{events:liveEvents(timelineLive()),lang:S.lang});if(!plan.length){toast(t('noItems'));return;}if(!await requireLive(items))return;if(S.source?.type!=='dir'){toast(t('needFolder'));return;}if(!await ask({title:t('archive'),body:t('archiveConfirm',{n:plan.length})}))return;if(!await ensureWrite()){toast(t('needPerm'));return;}const start=S.log.length;let failed=0;busy.show(t('moving',{i:0,n:plan.length}));for(const [i,row] of plan.entries()){busy.set(t('moving',{i:i+1,n:plan.length}),(i+1)/plan.length);try{await moveItem(row.item,[row.targetFolder]);}catch(e){failed++;console.warn('archive',e);}}busy.hide();await finishBatch(start,'exif');toast(t('archivedCount',{n:plan.length-failed}));renderTimeline();}
 function initTimeline(){DB.get('app_state','timelineEventNames').then(names=>{timelineState.names=names||{};if(S.step==='timeline')renderTimeline();});$$('#timelineZoom button').forEach(b=>b.onclick=()=>{timelineState.zoom=b.dataset.zoom;renderTimeline();});for(const id of ['timelineDate','timelinePlace','timelinePerson','timelineCategory'])$('#'+id).oninput=renderTimeline;let typing=0;$('#timelineQuery').oninput=()=>{clearTimeout(typing);typing=setTimeout(renderTimeline,250);};$('#timelineClear').onclick=()=>{for(const id of ['timelineDate','timelinePlace','timelinePerson','timelineCategory','timelineQuery'])$('#'+id).value='';renderTimeline();};$('#timelineCopy').onclick=async()=>{const input=el('input');if(await ask({title:t('copyResults'),body:input}))await copyTimelineItems(timelineState.matched,[input.value]);};$('#timelineCollect').onclick=()=>addCollection(timelineState.matched);$('#archiveRun').onclick=archiveTimeline;$('#timelineCleanup').onclick=()=>go('similar');}
 
 /* 手機平台專屬說明及匯出。 */
@@ -1706,6 +1752,7 @@ async function exportIosZip(button,status){
   if(!S.items.length){toast(t('scanFirst'));return;}
   const data=guideData(),plan=iosPlan(data),total=data.items.reduce((n,it)=>n+(it.size||0),0);
   if(total>ZIP_MAX_BYTES||data.items.length>ZIP_MAX_FILES){const msg=t('zipTooLarge',{n:data.items.length,s:fmtBytes(total),max:fmtBytes(ZIP_MAX_BYTES),maxN:ZIP_MAX_FILES});status.textContent=msg;toast(msg);return;}
+  if(!await requireLive(data.items))return;
   button.disabled=true;
   try{const entries=[];for(let i=0;i<data.items.length;i++){const file=await getFile(data.items[i]),crc=AlbumPlatformGuides.crc32(new Uint8Array(await file.arrayBuffer()));entries.push({path:plan.folderMoves[i].toPath,blob:file,size:file.size,crc});status.textContent=t('zipProgress',{i:i+1,n:data.items.length});await new Promise(resolve=>setTimeout(resolve,0));}
     saveGuideFile(t('zipName'),new Blob(AlbumPlatformGuides.buildZip(entries,null,{asParts:true}),{type:'application/zip'}),'application/zip');status.textContent='';}
@@ -1746,6 +1793,7 @@ function renderPick() {
   $('#pickNote').classList.toggle('info', can);
   $('#optSub').closest('label').hidden = !can;
   if (!can) $('#lastDir').hidden = true;
+  if (S.items.length || S.scanning) $('#resumeCacheBanner').hidden = true;
   renderKnownCount();
 }
 function render() {
@@ -1788,7 +1836,7 @@ function saveSet() { store.set('set', S.set); }
 function savedLang() { const v = store.get('uiLang', null); if (v) return v; const old = store.get('lang', null); return old === 'zh-Hans' || old === 'en' ? old : null; }
 function setLang(lang) { S.lang = lang; store.set('uiLang', lang); applyLang(); }
 
-window.AlbumCloudContext = { getRoot: async () => S.source?.root || await DB.get('app_state', 'lastDirHandle'), getItems: scope => { let items = S.items.filter(it => !it.err && !it.gone); if (scope === 'classified') items = items.filter(it => it.categories?.length); if (scope === 'view') { const panel = document.querySelector('#s-' + S.step); const ids = new Set([...panel.querySelectorAll('canvas[data-id]')].map(c => +c.dataset.id)); items = items.filter(it => ids.has(it.id)); } return items; }, toast };
+window.AlbumCloudContext = { ensureLive: items => requireLive(items), getRoot: async () => S.source?.root || await DB.get('app_state', 'lastDirHandle'), getItems: scope => { let items = S.items.filter(it => !it.err && !it.gone); if (scope === 'classified') items = items.filter(it => it.categories?.length); if (scope === 'view') { const panel = document.querySelector('#s-' + S.step); const ids = new Set([...panel.querySelectorAll('canvas[data-id]')].map(c => +c.dataset.id)); items = items.filter(it => ids.has(it.id)); } return items; }, toast };
 
 
 function albumTheme() { try { const v=localStorage.getItem('ak_album_theme'); return ['linen','polaroid','walnut','darkroom'].includes(v) ? v : 'polaroid'; } catch(e) { return 'polaroid'; } }
@@ -1827,12 +1875,12 @@ function visiblePhotoIds() {
 }
 function updateProjectControls(){
   $('#projectBar').hidden=!(S.items.length||S.scanning); $('#batchBar').hidden=!(S.items.length&&batchViews.has(S.step));
-  const name=S.source?.root?.name || S.source?.files?.[0]?.webkitRelativePath?.split('/')[0] || t('projectFiles');
+  const name=S.source?.root?.name || S.source?.name || S.source?.files?.[0]?.webkitRelativePath?.split('/')[0] || t('projectFiles');
   $('#projectName').textContent=t('projectCount',{name,n:S.items.filter(it=>!it.gone&&!it.err).length});
   $('#batchCount').textContent=t('selectedCount',{n:S.selected.size});
   $('#batchDeleteBtn').disabled=$('#batchFavBtn').disabled=!S.selected.size;
   $('#batchSelectModeBtn').setAttribute('aria-pressed',String(S.selectMode));
-  renderBgBar(); renderNextBatch();
+  renderBgBar(); renderNextBatch(); updateRelinkButton();
 }
 function syncSelection(){
   document.querySelectorAll('.selection-wrap').forEach(w=>{const selected=S.selected.has(+w.dataset.photoId);w.classList.toggle('is-selected',selected);const c=w.querySelector('.selection-check input');if(c)c.checked=selected;}); updateProjectControls();
@@ -1868,7 +1916,7 @@ async function resetProject(){
   curationState.picks=[];curationState.memories=null;
   resetRun(); S.source=null; S.dir=null; S.folderName=''; S.known=[]; S.people=[]; S.dups=[]; S.moved=[]; S.facesDone=false; extra.category=null;extra.query=null;timelineState.matched=[]; selectionAnchor=null;
   for(const id of ['timelineDate','timelinePlace','timelinePerson','timelineCategory','timelineQuery','searchKeyword','searchFrom','searchTo'])$('#'+id).value='';
-  scanProgress(0,'','');$('#scanEta').textContent='';go('pick');renderBgBar();renderNextBatch();return true;
+  scanProgress(0,'','');$('#scanEta').textContent='';go('pick');renderBgBar();renderNextBatch();updateRelinkButton();refreshHome();return true;
 }
 function initProjectControls(){
   $('#batchSelectModeBtn').onclick=()=>{S.selectMode=!S.selectMode;updateProjectControls();};
@@ -1890,11 +1938,12 @@ let aiPanel = null;
 const livePhotos = items => (items || []).filter(it => it && !it.err && !it.gone && (it.kind !== 'video' || it.poster));
 const itemKey = it => it.path + '|' + it.size + '|' + it.mtime;
 /* A displayable URL for one item: the poster for a video, otherwise an object URL of the file (HEIC is converted). */
-async function imageUrlFor(it) { return it.kind === 'video' ? it.poster || '' : lightboxUrl(it); }
+async function imageUrlFor(it) { return !hasLive(it) ? previewSrc(it) : it.kind === 'video' ? it.poster || previewSrc(it) : lightboxUrl(it); }
 function releaseImageUrl(url) { if (url && url.startsWith('blob:')) URL.revokeObjectURL(url); }
 /* A decoded copy, at most `side` pixels on the long edge, for canvas work (story video, OCR). */
 async function imageFor(it, side = 1600) {
-  if (it.kind === 'video') return loadImg(it.poster);
+  if (!hasLive(it)) return loadImg(previewSrc(it));
+  if (it.kind === 'video') return loadImg(it.poster || previewSrc(it));
   const file = await getFile(it); return decode(file, side, await readDims(file));
 }
 function curationCtx() { return { t, getItem: id => S.byId.get(id), loadUrl: imageUrlFor, releaseUrl: releaseImageUrl, scoreOf: aesScore, dateLabel: timelineDateLabel }; }
@@ -2062,11 +2111,114 @@ function initChurch() {
   $('#lbExemplar').onclick = () => openChurchExemplar(S.byId.get(lbIds[lbIndex]));
 }
 
+/* ---------- v3.4.1: instant album resume from the cache, and linking the original files again ---------- */
+Object.assign(I18N.zh,{resumeProjectName:'本機快取相簿',resumeCacheTitle:'上次已分析 {n} 張照片（保留於本機快取）',resumeCacheBtn:'直接載入繼續整理（免重讀）',resumeCacheHint:'瀏覽時間軸、聚會與時光、精選佳作、極速挑片、收藏與標記刪除都可立即離線進行；僅在搬移原檔或高清匯出時才需重新授權資料夾。',resumeLoading:'正在從本機快取載入相簿…',resumeNone:'快取裡沒有可載入的照片，請重新選取資料夾。',resumeDone:'已從快取載入 {n} 張照片，可以直接繼續整理',resumeFail:'無法從快取載入，請重新選取資料夾。',relinkFolderBtn:'重新連結原資料夾',relinkHint:'{n} 張照片目前只有快取縮圖；搬移原檔或高清匯出前，請重新連結原資料夾。',relinkDone:'已重新連結 {n} 張原檔',relinkNone:'沒有找到相符的原檔，請選取當初分析的那個資料夾。',relinkReading:'正在比對原檔…已讀取 {n} 個',relinkTitle:'需要原始檔案',relinkBody:'這個動作需要讀取原始檔案，但有 {n} 張照片是從快取載入的。請重新連結資料夾／檔案，已勾選、標記刪除、收藏與場景設定都會保留。',relinkAction:'重新連結資料夾／檔案'});
+Object.assign(I18N['zh-Hans'],{resumeProjectName:'本机缓存相册',resumeCacheTitle:'上次已分析 {n} 张照片（保留于本机缓存）',resumeCacheBtn:'直接加载继续整理（免重读）',resumeCacheHint:'浏览时间轴、聚会与时光、精选佳作、极速挑片、收藏与标记删除都可立即离线进行；仅在搬移原文件或高清导出时才需重新授权文件夹。',resumeLoading:'正在从本机缓存加载相册…',resumeNone:'缓存里没有可加载的照片，请重新选择文件夹。',resumeDone:'已从缓存加载 {n} 张照片，可以直接继续整理',resumeFail:'无法从缓存加载，请重新选择文件夹。',relinkFolderBtn:'重新连接原文件夹',relinkHint:'{n} 张照片目前只有缓存缩略图；搬移原文件或高清导出前，请重新连接原文件夹。',relinkDone:'已重新连接 {n} 张原文件',relinkNone:'没有找到相符的原文件，请选择当初分析的那个文件夹。',relinkReading:'正在比对原文件…已读取 {n} 个',relinkTitle:'需要原始文件',relinkBody:'这个动作需要读取原始文件，但有 {n} 张照片是从缓存加载的。请重新连接文件夹／文件，已勾选、标记删除、收藏与场景设置都会保留。',relinkAction:'重新连接文件夹／文件'});
+Object.assign(I18N.en,{resumeProjectName:'Album from this device\'s cache',resumeCacheTitle:'{n} photos analysed last time (kept in this device\'s cache)',resumeCacheBtn:'Load and keep organising (no re-reading)',resumeCacheHint:'Timeline, Meetings & Time, Top Picks, Rapid cull, favourites and delete marks all work right away, offline. Only moving originals or full-size export asks for the folder again.',resumeLoading:'Loading the album from this device\'s cache…',resumeNone:'There is nothing in the cache to load. Please choose the folder again.',resumeDone:'Loaded {n} photos from the cache. Carry on organising.',resumeFail:'Could not load from the cache. Please choose the folder again.',relinkFolderBtn:'Relink original folder',relinkHint:'{n} photos only have cached thumbnails; relink the original folder before moving originals or exporting full size.',relinkDone:'Relinked {n} original files',relinkNone:'No matching originals found. Please pick the folder you analysed.',relinkReading:'Matching originals… {n} read',relinkTitle:'Original files needed',relinkBody:'This needs the original files, but {n} photos were loaded from the cache. Relink the folder or files; ticks, delete marks, favourites and scene edits all stay.',relinkAction:'Relink folder / files'});
+const resumeState = { busy: false };
+const sourceLabel = () => S.source?.root?.name || S.source?.name || S.source?.files?.[0]?.webkitRelativePath?.split('/')[0] || '';
+/* Remember which cached files make up the open album, so a reload or an app update can bring it straight back. */
+function saveSessionSnapshot(label) {
+  if (!S.items.length) return;
+  const snap = { savedAt: Date.now(), label: label || sourceLabel(), totalCount: S.items.length, cacheKeys: S.items.map(it => it.cacheKey).filter(Boolean) };
+  if (!snap.cacheKeys.length) return;
+  DB.put('app_state', 'lastSession', snap);
+}
+async function renderResumeBanner(entries) {
+  const box = $('#resumeCacheBanner'); if (!box) return;
+  const n = S.items.length || S.scanning ? 0 : AlbumCacheResume.countRestorable(entries || []);
+  box.hidden = !n; if (!n) return;
+  $('#resumeCacheTitle').textContent = t('resumeCacheTitle', { n });
+  $('#resumeCacheBtn').textContent = t('resumeCacheBtn'); $('#resumeCacheHint').textContent = t('resumeCacheHint');
+}
+/* Rebuild the album from IndexedDB alone (also records written by v3.4.0), then run the same steps a finished scan runs. */
+async function restoreFromCache() {
+  if (resumeState.busy || S.scanning || S.starting) return;
+  resumeState.busy = true; const btn = $('#resumeCacheBtn'); btn.disabled = true;
+  busy.show(t('resumeLoading'));
+  try {
+    const [entries, lastSession] = await Promise.all([DB.allEntries('cache'), DB.get('app_state', 'lastSession')]);
+    const engine = S.engine || null, out = AlbumCacheResume.buildRestoredItems(entries, { lastSession, engine });
+    if (!out.items.length) { busy.hide(); toast(t('resumeNone')); return; }
+    S.scanGen++; await stopBackground();
+    resetRun();
+    if (!S.engine && out.engine) S.engine = out.engine;   // cached faces are compared the way their engine needs
+    S.source = { type: 'cache', name: (lastSession && lastSession.label) || await DB.get('app_state', 'lastDirName') || t('resumeProjectName') };
+    S.items = out.items; for (const it of S.items) S.byId.set(it.id, it);
+    S.allFiles = S.items.slice(); S.batchOffset = S.items.length;
+    busy.set(t('grouping'), 0.5);
+    await buildGroups(); syncFaces(); await loadKnown(); buildClusters();
+    S.facesDone = S.items.some(it => Array.isArray(it.faces));
+    curationState.picks = []; curationState.memories = null;
+    S.analyzed = S.items.some(it => !it.err);
+    busy.hide();
+    go('timeline'); updateRelinkButton();
+    toast(t('resumeDone', { n: S.items.length }));
+  } catch (e) { console.warn('resume', e); busy.hide(); toast(t('resumeFail')); }
+  finally { resumeState.busy = false; btn.disabled = false; }
+}
+function updateRelinkButton() {
+  const b = $('#relinkFolderBtn'); if (!b) return;
+  const n = S.items.filter(it => !it.gone && AlbumCacheResume.needsRelink(it)).length;
+  b.hidden = !n; if (n) { b.textContent = t('relinkFolderBtn'); b.title = t('relinkHint', { n }); }
+}
+/* Attach freshly picked files to the restored photos; selections, delete marks, favourites and scene edits stay. */
+async function relinkLiveFiles(newItems) {
+  const res = AlbumCacheResume.matchLive(S.items, newItems);
+  if (res.renamed.length) {
+    const collections = await DB.get('app_state', 'collections') || [];
+    if (AlbumTimeline.remapCollectionPaths(collections, res.renamed)) { await DB.put('app_state', 'collections', collections); extra.collections = collections; }
+  }
+  updateRelinkButton();
+  toast(res.linked ? t('relinkDone', { n: res.linked }) : t('relinkNone'));
+  if (res.linked) { saveSessionSnapshot(); if (S.step !== 'pick' && S.step !== 'scan') refreshViews(false); }
+  return res;
+}
+/* Ask for the folder (or, without folder access, the files) and link what matches. */
+async function relinkPick() {
+  let incoming = [];
+  if (canDir()) {
+    let root;
+    try { root = await window.showDirectoryPicker({ mode: 'read' }); }
+    catch (e) { if (e && e.name !== 'AbortError') toast(t('pickFailed')); return null; }
+    busy.show(t('relinkReading', { n: 0 }));
+    try {
+      for await (const it of walk(root, '')) {
+        try { const f = await it.handle.getFile(); incoming.push({ ...it, file: f, size: f.size, mtime: f.lastModified, pathKind: 'dir' }); } catch (e) { /* unreadable: skip */ }
+        if (incoming.length % 50 === 0) busy.set(t('relinkReading', { n: incoming.length }), 0);
+      }
+    } finally { busy.hide(); }
+    S.source = { type: 'dir', root };
+    try { await DB.put('app_state', 'lastDirHandle', root); await DB.put('app_state', 'lastDirName', root.name); } catch (e) { /* optional */ }
+  } else {
+    const input = $('#relinkFileInput'); input.value = '';
+    const files = await new Promise(res => { input.onchange = () => res([...input.files]); input.oncancel = () => res([]); input.click(); });
+    if (!files.length) return null;
+    const seen = new Map();
+    incoming = files.map(f => { const k = seen.get(f.name) || 0; seen.set(f.name, k + 1); return { name: f.name, file: f, path: f.webkitRelativePath || (k ? f.name + '#' + k : f.name), size: f.size, mtime: f.lastModified, pathKind: f.webkitRelativePath ? 'relative' : 'name' }; });
+    if (S.source?.type !== 'dir') S.source = { type: 'files', files, name: sourceLabel() };
+  }
+  return relinkLiveFiles(incoming);
+}
+/* Moving originals, full-size editing and uploads need the real files: offer to link the folder again first. */
+async function requireLive(items) {
+  const missing = (items || []).filter(it => it && AlbumCacheResume.needsRelink(it));
+  if (!missing.length) return true;
+  if (!await ask({ title: t('relinkTitle'), body: t('relinkBody', { n: missing.length }), okText: t('relinkAction') })) return false;
+  await relinkPick();
+  return !(items || []).some(it => it && AlbumCacheResume.needsRelink(it));
+}
+function initResume() {
+  $('#resumeCacheBtn').onclick = restoreFromCache;
+  $('#relinkFolderBtn').onclick = () => relinkPick();
+  addEventListener('pagehide', () => saveSessionSnapshot());
+}
+
 /* ---------- start ---------- */
 function start(saved) {
   const keep = saved && saved.set ? saved : null;
   Object.assign(S.set, store.get('set', {}), keep ? keep.set : {}); S.lang = (keep && keep.lang) || AlbumPlatformGuides.resolveUiLang(savedLang(), navigator.languages, navigator.language);
-  initExtras(); initTimeline(); initCuration(); initChurch();
+  initExtras(); initTimeline(); initCuration(); initChurch(); initResume();
   $('#iosDismiss').onclick = () => { store.set('iosGuideDismissed', true); renderPlatformGuides(); };
   $('#iosClose').onclick = () => $('#iosDialog').close();
   $('#iosCopy').onclick = async () => { try { await navigator.clipboard.writeText([t('iosStepDelete'),t('iosStepAlbums'),t('iosStepFiles')].join('\n\n')); toast(t('copied')); } catch(e) { toast(t('copyManual')); } };
@@ -2075,7 +2227,7 @@ function start(saved) {
     try { await AlbumInsightFace.init(); const list=[...new Set(S.groups.flatMap(g=>g.ids))].map(id=>S.byId.get(id)).filter(it=>it.kind !== 'video'); for (let i=0;i<list.length;i++) { const it=list[i]; busy.set(t('scoring')+' '+(i+1)+'/'+list.length,(i+1)/list.length); try { const image=await decode(await getFile(it),1280,await readDims(await getFile(it))); try {it.faces=await AlbumInsightFace.detect(image);} finally {image.close?.();} } catch(e) { console.warn('face scoring',e); } } await buildGroups(); renderSimilar(); } catch(e) { toast(t('faceModelFail')); } finally { busy.hide(); button.disabled=false; }
   };
   $('#lbStudio').onclick = async () => {
-    const it=S.byId.get(lbIds[lbIndex]); if(!it || it.kind==='video') {toast(t('pickPhoto'));return;}
+    const it=S.byId.get(lbIds[lbIndex]); if(!it || it.kind==='video') {toast(t('pickPhoto'));return;} if(!await requireLive([it]))return;
     try {const file=await getFile(it), image=await decode(file,0,await readDims(file)); const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;canvas.getContext('2d').drawImage(image,0,0);image.close?.();
       window.AlbumKeeperStudio.openStudioModal({sourceCanvas:canvas,fileName:it.name,lang:S.lang,faces:(it.faces || []).filter(f=>f.box).map(f=>({box:{x:f.box[0]/(f.sourceWidth || canvas.width),y:f.box[1]/(f.sourceHeight || canvas.height),width:(f.box[2]-f.box[0])/(f.sourceWidth || canvas.width),height:(f.box[3]-f.box[1])/(f.sourceHeight || canvas.height)}})),onSaveToFolder:async(blob,name)=>{ const root=S.source?.root;if(!root || !await ensureWrite())throw new Error(t('needFolderAuth')); const dot=name.lastIndexOf('.'),base=dot>0?name.slice(0,dot):name,ext=dot>0?name.slice(dot):'';let candidate=name;for(let i=2;;i++){try{await root.getFileHandle(candidate);}catch(e){if(e.name==='NotFoundError')break;throw e;}candidate=base+'_'+i+ext;} await copyInto(blob,root,candidate); }});
     } catch(e) {toast(t('studioFail',{e:e.message}));}
@@ -2113,7 +2265,7 @@ function start(saved) {
   $('#scanNextBatchBtn').onclick = scanNextBatch; $('#resumeFacesBtn').onclick = () => { S.cancel = false; startFacePass(); renderNextBatch(); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) releaseWake(); else if (S.step === 'scan' || S.scanning || S.facePass) acquireWake(); });
   window.addEventListener('beforeunload', e => { if (S.step === 'scan' || S.scanning || S.facePass || S.log.length) { e.preventDefault(); e.returnValue = ''; } });
-  $('#knownBtn').onclick = manageKnown; $('#clearCache').onclick = async () => { await DB.clear('cache'); await refreshHome(); toast(t('cacheCleared')); };
+  $('#knownBtn').onclick = manageKnown; $('#clearCache').onclick = async () => { await DB.clear('cache'); await DB.del('app_state', 'lastSession'); await refreshHome(); toast(t('cacheCleared')); };
   const teb = $('#topExportBar'); if (teb) teb.hidden = (!S.items.length && !S.log.length);
   $$('.steps button').forEach(b => { b.onclick = () => { if (!b.disabled) go(b.dataset.step); }; });
   $$('#simSeg button').forEach(b => { b.onclick = async () => { S.set.sim = b.dataset.v; saveSet(); await buildGroups(); renderSimilar(); }; });

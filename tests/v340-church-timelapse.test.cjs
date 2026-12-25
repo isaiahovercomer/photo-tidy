@@ -259,7 +259,7 @@ test('故事短片：nostalgicCompare 依時間由舊到新、預設時光推拉
 });
 
 /* 7. integration */
-test('整合：index.html、app.js、sw.js 與 health.ts v3.4.0',()=>{
+test('整合：index.html、app.js、sw.js 與 health.ts v3.4.x',()=>{
  const html=read('index.html');
  const nav=html.slice(html.indexOf('<nav class="wrap steps"'),html.indexOf('</nav>',html.indexOf('<nav class="wrap steps"')));
  assert.match(nav,/data-step="timeline"[^>]*>時間軸<\/button><button[^>]*data-step="picks"[^>]*>精選佳作<\/button><button[^>]*data-step="places"[^>]*>地點與活動<\/button><button[^>]*data-step="church" disabled data-i18n="churchNav">聚會與時光<\/button>/);
@@ -270,9 +270,10 @@ test('整合：index.html、app.js、sw.js 與 health.ts v3.4.0',()=>{
  for(const sel of ['.church-grid','.cmp-wall','.tn-stage','.tn-divider','.tn-range','.ex-grid','[data-album-theme="walnut"] .cmp-col','[data-album-theme="linen"] .cmp-col','[data-album-theme="darkroom"] .cmp-col','[data-album-theme="polaroid"] .cmp-col',':root[data-theme="dark"] .tn-pol'])assert.ok(html.includes(sel),sel);
  const src=read('app.js');assert.match(src,/const ORDER = \[[^\]]*'places', 'church'/);assert.match(src,/batchViews = new Set\(\[[^\]]*'church'/);assert.match(src,/else if \(S\.step === 'church'\) renderChurch\(\);/);
  assert.match(src,/\$\('#lbExemplar'\)\.onclick/);assert.match(src,/AlbumChurchScenes\.mountChurchPanel/);assert.match(src,/AlbumChurchScenes\.openThenNowDialog/);assert.match(src,/nostalgicCompare: !!opts\.nostalgicCompare/);
- assert.match(src,/const VERSION = '3\.4\.0';/);
- const sw=read('sw.js');assert.match(sw,/const CACHE = 'album-keeper-v3\.4\.0-recovery';/);assert.match(sw,/'church-scenes\.js'/);
- assert.match(read('functions/api/health.ts'),/version: '3\.4\.0'/);assert.match(read('CHANGELOG.md'),/^# v3\.4\.0/);
+ // v3.4.1+ bumps the version; this test now checks that the v3.4.0 files stay cached and every version agrees
+ const v=src.match(/const VERSION = '(3\.4\.\d+)';/)[1],ve=v.replace(/\./g,'\\.');
+ const sw=read('sw.js');assert.match(sw,new RegExp("const CACHE = 'album-keeper-v"+ve+"-"));assert.match(sw,/'church-scenes\.js'/);
+ assert.match(read('functions/api/health.ts'),new RegExp("version: '"+ve+"'"));assert.match(read('CHANGELOG.md'),/^# v3\.4\.0/m);
  const cjs=read('church-scenes.js');assert.match(cjs,/root\.AlbumChurchScenes=factory\(\)/);assert.match(cjs,/module\.exports=factory\(\)/);
  for(const id of ['thenNowPanel'])assert.ok(cjs.includes("'"+id+"'"),id);
  assert.match(cjs,/type='range';range\.min='0';range\.max='100';range\.value='50'/);assert.match(cjs,/pointerdown/);assert.match(cjs,/clipPath='inset\(0 0 0 '\+pos\+'%\)'/);

@@ -15,6 +15,7 @@
 - `index.html`、`app.js`：頁面與全部邏輯（沒有建置步驟）。
 - `vendor/face-api.js`、`models/`：人臉偵測與特徵模型（@vladmandic/face-api，MIT）。
 - `church-scenes.js`：主恢復聚會行動 12 類分類、歷年同類對照與滄海桑田時光比對（v3.4.0）。
+- `cache-resume.js`：從本機快取秒速還原相簿、解析快取鍵與重新連結原檔（v3.4.1）。
 - `sw.js`、`manifest.webmanifest`、`icons/`、`og.png`：PWA 與連結預覽。
 
 ## 改版時

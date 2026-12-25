@@ -256,7 +256,7 @@ dialog, #termsDialog{width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 
 [data-album-theme="walnut"] .panel,[data-album-theme="walnut"] .tile,[data-album-theme="walnut"] .cat-card,[data-album-theme="walnut"] .btn,[data-album-theme="walnut"] .steps button{border-radius:4px;box-shadow:none}[data-album-theme="walnut"] .top{border-bottom:1px solid var(--line)}[data-album-theme="walnut"] .brand h1{font-family:Georgia,serif;letter-spacing:.03em}[data-album-theme="walnut"] .timeline-head{border-bottom:1px solid var(--line);padding-bottom:10px}@media(min-width:700px){[data-album-theme="walnut"] #s-pick{grid-template-columns:3fr 2fr}}
 [data-album-theme="darkroom"] .tile,[data-album-theme="darkroom"] .cat-card{border:2px dashed #6e5a48;border-radius:3px;padding:8px;background:var(--well)}[data-album-theme="darkroom"] .fname,[data-album-theme="darkroom"] .meta{font-family:monospace}[data-album-theme="darkroom"] .timeline-head{border-bottom:1px solid var(--amber)}
 .selection-wrap{position:relative;min-width:0}.selection-check{position:absolute;top:8px;right:8px;z-index:2;display:grid;place-items:center;width:32px;height:32px;background:var(--card);border:2px solid var(--cloth);border-radius:50%;box-shadow:0 2px 5px #0005}.selection-check input{width:19px;height:19px;accent-color:var(--cloth)}.is-selected{outline:3px solid var(--amber)!important;outline-offset:2px!important}
-@media(max-width:600px){.top{align-items:flex-start}.tools{width:100%}.theme-picker{flex:1;min-width:0}.action-bar strong{flex-basis:100%}.action-bar .btn{flex:1 1 auto}.tiles{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}body{overflow-x:hidden}}
+@media(max-width:600px){.top{align-items:flex-start}.tools{width:100%}.theme-picker{flex:1;min-width:0}.action-bar strong{flex-basis:100%}.action-bar .btn{flex:1 1 auto}.tiles{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}body{overflow-x:clip}}
 
 
 @media(max-width:720px){
@@ -284,8 +284,8 @@ dialog, #termsDialog{width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 
    Default album theme; linen, walnut and darkroom keep their own looks. */
 :root[data-album-theme="polaroid"][data-theme="light"]{--page:#fdf8f1;--card:#fffdf9;--well:#fbf3e6;--line:#efe1cc;--ink:#3b2a1e;--muted:#7a6553;--cloth:#c8643c;--cloth-deep:#a44e2c;--on-cloth:#fff;--soft:#f6efe4;--amber:#e7a33e;--warn:#7a4b0c;--warn-bg:#fdefd2;--shade:rgba(120,72,30,.18)}
 :root[data-album-theme="polaroid"][data-theme="dark"]{--page:#1c1612;--card:#27201a;--well:#2f261f;--line:#4a3b2e;--ink:#f6ebdd;--muted:#cdb8a3;--cloth:#c8643c;--cloth-deep:#a44e2c;--on-cloth:#fff;--soft:#3a2e25;--amber:#f0b45a;--warn:#f5cd84;--warn-bg:#3a2a12;--shade:rgba(0,0,0,.45)}
-:root[data-album-theme="polaroid"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 45% at 12% -6%,rgba(255,212,150,.55),transparent 70%),radial-gradient(45% 40% at 100% 4%,rgba(255,186,140,.30),transparent 70%),radial-gradient(50% 40% at 50% 110%,rgba(246,214,170,.35),transparent 70%)}
-:root[data-album-theme="polaroid"][data-theme="dark"] body::before{background:radial-gradient(60% 45% at 12% -6%,rgba(255,170,90,.16),transparent 70%),radial-gradient(45% 40% at 100% 4%,rgba(200,100,60,.14),transparent 70%)}
+:root[data-album-theme="polaroid"] body{background-color:var(--page);background-image:radial-gradient(60% 45% at 12% -6%,rgba(255,212,150,.55),transparent 70%),radial-gradient(45% 40% at 100% 4%,rgba(255,186,140,.30),transparent 70%),radial-gradient(50% 40% at 50% 110%,rgba(246,214,170,.35),transparent 70%);background-repeat:no-repeat;background-size:100% 100%;background-attachment:scroll}
+:root[data-album-theme="polaroid"][data-theme="dark"] body{background-color:var(--page);background-image:radial-gradient(60% 45% at 12% -6%,rgba(255,170,90,.16),transparent 70%),radial-gradient(45% 40% at 100% 4%,rgba(200,100,60,.14),transparent 70%)}
 [data-album-theme="polaroid"] .panel{border-radius:28px;border-color:var(--line);box-shadow:0 3px 0 var(--line),0 22px 44px -30px var(--shade)}
 [data-album-theme="polaroid"] dialog{border-radius:24px}
 [data-album-theme="polaroid"] .btn{border-radius:16px}
@@ -372,7 +372,6 @@ dialog, #termsDialog{width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 
 [data-album-theme="polaroid"] #batchCount{color:#c8643c;font-weight:800}
 [data-album-theme="polaroid"][data-theme="dark"] #batchCount{color:#f0a27c}
 [data-album-theme="polaroid"] #projectName{font-family:var(--display)}
-@media(max-width:600px){#projectBar,#batchBar{margin-left:16px;margin-right:16px;width:auto}}
 
 /* hero: copy and actions, the hanging Polaroid wall, three step cards, then the options card */
 #s-pick.hero{padding:22px 18px;gap:20px;overflow:visible}
@@ -789,6 +788,40 @@ dialog.tn-dlg[open]{display:flex}
 [data-album-theme="polaroid"][data-theme="dark"] .cmp-col{box-shadow:0 2px 0 #1a1410,0 12px 22px -14px #000}
 @media(max-width:420px){.church-chip{font-size:13px;padding:5px 10px}.tn-pair{gap:3px}.tn-arrow{font-size:16px}.church-cmp-controls>*{flex:1 1 100%}.tn-head h3{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.tn-pol:first-child,.tn-pol:last-child{transform:none}}
+
+/* v3.4.1 overflow guard: nothing may widen the page on narrow or large-font Android screens.
+   overflow-x:clip (not hidden) keeps position:sticky working; the warm background lives on body itself, so no fixed layer leaves a seam. */
+html{max-width:100%;overflow-x:clip;background:var(--page)}
+body{max-width:100%;overflow-x:clip;position:relative;min-height:100vh;min-height:100dvh}
+.wrap,header,main,.panel,.hubin,.hub-row,.hub .brand,.hub .tools,.account-wrap,.cloud-account,.account-group,.backup-group,#topExportBar,#projectBar,#batchBar,.action-bar,.new-controls{max-width:100%;min-width:0;box-sizing:border-box}
+.btn{max-width:100%;overflow-wrap:anywhere}
+.wrap,#topExportBar{max-width:min(1000px,100%)}
+.hubin{width:100%;margin-left:auto;margin-right:auto}
+#topExportBar{margin-bottom:12px}
+#topExportBar .btn{flex:1 1 240px;max-width:100%;white-space:normal;line-height:1.35;text-align:center}
+#projectBar,#batchBar{display:flex;flex-wrap:wrap;gap:8px;max-width:min(968px,calc(100% - 32px));margin-left:auto;margin-right:auto}
+#projectBar>strong,#batchBar>strong{min-width:0;overflow-wrap:anywhere}
+#projectBar .btn,#batchBar .btn{white-space:normal;line-height:1.3;text-align:center}
+@media(max-width:600px){#projectBar,#batchBar{margin-left:auto;margin-right:auto;width:auto}}
+@media(max-width:480px){
+  .hub .tools{flex-wrap:wrap;max-width:100%;row-gap:6px}
+  .hub .tools #themePickerBtn.theme-picker{flex:1 1 120px}
+  .hub #langSeg{max-width:100%;flex-shrink:1;min-width:0;padding:2px}
+  .hub #langSeg button{padding:0 5px;min-width:0}
+  .hub .account-group,.hub .backup-group{width:100%;max-width:100%;flex-wrap:wrap}
+  .hub .account-wrap .btn,.hub .cloud-account .btn{white-space:normal;max-width:100%}
+}
+@media(max-width:360px){.hub #langSeg button{padding:0 4px;font-size:12.5px}}
+/* v3.4.1 resume banner: one tap brings back the last analysed album from this device's cache */
+.resume-banner{display:flex;flex-direction:column;gap:10px;padding:16px 18px;border:2px solid #e9c48a;border-radius:20px;background:linear-gradient(160deg,#fff8ec,#fdf0dc);color:#4a3322;box-shadow:0 3px 0 #ecd3a6,0 16px 32px -24px rgba(120,70,20,.45);max-width:100%;min-width:0;overflow-wrap:anywhere}
+.resume-banner[hidden]{display:none}
+.resume-banner strong{font-family:var(--display);font-size:18px;line-height:1.4}
+.resume-banner p{margin:0;font-size:14px;line-height:1.55;color:#6b4f38}
+.resume-banner .btn{align-self:stretch;min-height:52px;white-space:normal;line-height:1.35;text-align:center}
+:root[data-theme="dark"] .resume-banner{background:linear-gradient(160deg,#3a2c20,#2c221a);border-color:#8a6232;color:#f6e6cf;box-shadow:0 3px 0 #5a4128}
+:root[data-theme="dark"] .resume-banner p{color:#dcc4a6}
+.relink-btn{border-color:#e0b46a;background:#fff4df;color:#7a4b0c}
+:root[data-theme="dark"] .relink-btn{background:#3a2c1c;color:#f5cd84;border-color:#8a6232}
 </style>
 </head>
 <body>
@@ -812,7 +845,7 @@ dialog.tn-dlg[open]{display:flex}
  </div>
 </header>
 <div class="wrap new-controls" id="topExportBar" hidden><button class="btn exportCsv" type="button" data-i18n="exportCsv">匯出原路徑 → 新路徑對照表（CSV）</button><button class="btn exportMd" type="button" data-i18n="exportMd">匯出整理統計報告（Markdown）</button></div>
-<div id="projectBar" class="wrap action-bar" hidden><strong id="projectName"></strong><button id="reselectBtn" class="btn btn-cloud" type="button" data-i18n="reselectProject">重新選取</button><button id="clearProjectBtn" class="btn btn-danger" type="button" data-i18n="clearProject">清空現有專案</button><button id="restartProjectBtn" class="btn btn-util" type="button" data-i18n="restartProject">重新開始</button></div>
+<div id="projectBar" class="wrap action-bar" hidden><strong id="projectName"></strong><button id="relinkFolderBtn" class="btn relink-btn" type="button" data-i18n="relinkFolderBtn" hidden>重新連結原資料夾</button><button id="reselectBtn" class="btn btn-cloud" type="button" data-i18n="reselectProject">重新選取</button><button id="clearProjectBtn" class="btn btn-danger" type="button" data-i18n="clearProject">清空現有專案</button><button id="restartProjectBtn" class="btn btn-util" type="button" data-i18n="restartProject">重新開始</button></div>
 <div id="bgScanBar" class="wrap bg-scan" role="region" aria-label="背景掃描進度" data-i18n-aria="bgBarAria" hidden>
  <div class="bg-scan-in">
   <span id="bgScanPhase" class="bg-scan-phase" data-phase="fast" aria-live="polite">快速掃描中</span>
@@ -833,6 +866,7 @@ dialog.tn-dlg[open]{display:flex}
 <main class="wrap">
 <section id="s-pick" class="panel hero">
   <div class="start">
+    <div id="resumeCacheBanner" class="resume-banner" role="region" aria-labelledby="resumeCacheTitle" hidden><strong id="resumeCacheTitle"></strong><button id="resumeCacheBtn" class="btn primary" type="button" data-i18n="resumeCacheBtn">直接載入繼續整理（免重讀）</button><p id="resumeCacheHint" data-i18n="resumeCacheHint">瀏覽時間軸、聚會與時光、精選佳作、極速挑片、收藏與標記刪除都可立即離線進行；僅在搬移原檔或高清匯出時才需重新授權資料夾。</p></div>
     <div id="iosGuide" class="note info" hidden><span data-i18n="iosIntro"></span> <button id="iosDismiss" class="link" type="button" data-i18n="close"></button></div>
     <div class="android-guide" hidden></div>
     <h2 data-i18n="pickTitle">把重要的照片，好好收進相簿</h2>
@@ -841,6 +875,7 @@ dialog.tn-dlg[open]{display:flex}
       <button id="pickDir" class="btn primary" type="button" data-i18n="pickDir">選擇資料夾</button>
       <button id="pickFiles" class="btn" type="button" data-i18n="pickFiles">選擇檔案</button>
       <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
+      <input type="file" id="relinkFileInput" accept="image/*,video/*" multiple hidden>
     </div>
     <p id="pickNote" class="note"></p>
     <div id="undoBanner" class="note" hidden><strong id="undoBannerText"></strong><div class="new-controls"><button id="undoLast" class="btn primary" type="button" data-i18n="undoLast">復原上次搬移</button><button id="dismissUndo" class="btn" type="button" data-i18n="dismiss">忽略</button></div></div>
@@ -1027,6 +1062,7 @@ dialog.tn-dlg[open]{display:flex}
 <script src="local-ai-search.js"></script>
 <script src="story-video.js"></script>
 <script src="church-scenes.js"></script>
+<script src="cache-resume.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
