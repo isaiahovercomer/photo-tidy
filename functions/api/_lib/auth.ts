@@ -11,7 +11,32 @@ export interface Env {
 export type Provider = 'google' | 'line';
 export interface Session { uid: string; provider: Provider; email: string | null; displayName: string; avatarUrl: string | null; exp: number }
 export interface DriveToken { uid: string; accessToken: string; exp: number }
-export interface OAuthState { provider: Provider; nonce: string; drive: boolean; exp: number }
+export interface OAuthState { provider: Provider; nonce: string; drive: boolean; exp: number; link?: boolean; linkUid?: string }
+export interface UserIdentity {
+  provider: Provider;
+  provider_user_id: string;
+  user_id: string;
+  email: string | null;
+  display_name: string | null;
+  avatar_url: string | null;
+  linked_at: number;
+  last_login_at: number;
+}
+export interface LoginProfile {
+  provider: Provider;
+  sub: string;
+  email: string | null;
+  displayName: string;
+  avatarUrl: string | null;
+}
+export interface ResolvedLogin {
+  uid: string;
+  provider: Provider;
+  email: string | null;
+  displayName: string;
+  avatarUrl: string | null;
+  mergedFrom?: string | null;
+}
 export type Context = { request: Request; env: Env };
 const encoder = new TextEncoder();
 function base64url(bytes: Uint8Array): string {
@@ -64,6 +89,204 @@ export async function getSession(request: Request, env: Env): Promise<Session | 
 }
 export function isOwnerSession(session: Session | null, env: Env): boolean {
   return !!session && session.provider === 'google' && (session.email || '').toLowerCase() === (env.OWNER_EMAIL || 'isaiah.overcomer@gmail.com').toLowerCase();
+}
+export async function listUserIdentities(env: Env, uid: string): Promise<UserIdentity[]> {
+  if (!env.DB || !uid) return [];
+  try {
+    const result = await env.DB.prepare(
+      'SELECT provider, provider_user_id, user_id, email, display_name, avatar_url, linked_at, last_login_at FROM user_identities WHERE user_id = ? ORDER BY linked_at ASC'
+    ).bind(uid).all<UserIdentity>();
+    if (result.results && result.results.length > 0) return result.results;
+  } catch (error) {
+    if (!/no such table/i.test(String(error))) throw error;
+  }
+  const row = await env.DB.prepare(
+    'SELECT id, provider, provider_user_id, email, display_name, avatar_url, created_at, last_active_at FROM users WHERE id = ?'
+  ).bind(uid).first<{ id: string; provider: Provider; provider_user_id: string; email: string | null; display_name: string | null; avatar_url: string | null; created_at: number; last_active_at: number }>();
+  if (!row) return [];
+  return [{
+    provider: row.provider,
+    provider_user_id: row.provider_user_id,
+    user_id: row.id,
+    email: row.email,
+    display_name: row.display_name,
+    avatar_url: row.avatar_url,
+    linked_at: row.created_at,
+    last_login_at: row.last_active_at
+  }];
+}
+export async function isOwnerAccount(env: Env, session: Session | null): Promise<boolean> {
+  if (!session) return false;
+  if (isOwnerSession(session, env)) return true;
+  const ownerEmail = (env.OWNER_EMAIL || 'isaiah.overcomer@gmail.com').toLowerCase();
+  const identities = await listUserIdentities(env, session.uid);
+  return identities.some(id => id.provider === 'google' && (id.email || '').toLowerCase() === ownerEmail);
+}
+export async function mergeUserAccounts(env: Env, intoUid: string, fromUid: string): Promise<boolean> {
+  if (!env.DB || !intoUid || !fromUid || intoUid === fromUid) return false;
+  const intoRow = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(intoUid).first<Record<string, any>>();
+  const fromRow = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(fromUid).first<Record<string, any>>();
+  if (!intoRow || !fromRow) return false;
+
+  try {
+    await env.DB.prepare('UPDATE user_identities SET user_id = ? WHERE user_id = ?').bind(intoUid, fromUid).run();
+  } catch (error) {
+    if (!/no such table/i.test(String(error))) throw error;
+  }
+  await env.DB.prepare('UPDATE operation_sessions SET user_id = ? WHERE user_id = ?').bind(intoUid, fromUid).run();
+
+  const mergedEmail = intoRow.email ?? fromRow.email ?? null;
+  const mergedTermsVersion = intoRow.terms_version ?? fromRow.terms_version ?? null;
+  const mergedTermsAcceptedAt = intoRow.terms_accepted_at ?? fromRow.terms_accepted_at ?? null;
+  const mergedCreatedAt = Math.min(Number(intoRow.created_at) || Date.now(), Number(fromRow.created_at) || Date.now());
+  const mergedLastActiveAt = Math.max(Number(intoRow.last_active_at) || 0, Number(fromRow.last_active_at) || 0);
+
+  try {
+    await env.DB.prepare(
+      'UPDATE users SET email = ?, terms_version = ?, terms_accepted_at = ?, created_at = ?, last_active_at = ? WHERE id = ?'
+    ).bind(mergedEmail, mergedTermsVersion, mergedTermsAcceptedAt, mergedCreatedAt, mergedLastActiveAt, intoUid).run();
+  } catch (error) {
+    if (/no such column/i.test(String(error))) {
+      await env.DB.prepare(
+        'UPDATE users SET email = ?, created_at = ?, last_active_at = ? WHERE id = ?'
+      ).bind(mergedEmail, mergedCreatedAt, mergedLastActiveAt, intoUid).run();
+    } else {
+      throw error;
+    }
+  }
+
+  await env.DB.prepare('DELETE FROM users WHERE id = ?').bind(fromUid).run();
+
+  if (env.BACKUP_BUCKET) {
+    const fromPrefix = `users/${fromUid}/`;
+    const toPrefix = `users/${intoUid}/`;
+    let cursor: string | undefined;
+    do {
+      const page = await env.BACKUP_BUCKET.list({ prefix: fromPrefix, limit: 1000, cursor });
+      for (const obj of page.objects) {
+        const targetKey = toPrefix + obj.key.slice(fromPrefix.length);
+        const existing = typeof env.BACKUP_BUCKET.head === 'function'
+          ? await env.BACKUP_BUCKET.head(targetKey)
+          : await env.BACKUP_BUCKET.get(targetKey);
+        if (!existing) {
+          const sourceObj = await env.BACKUP_BUCKET.get(obj.key);
+          if (sourceObj) {
+            await env.BACKUP_BUCKET.put(targetKey, sourceObj.body, {
+              httpMetadata: sourceObj.httpMetadata,
+              customMetadata: sourceObj.customMetadata
+            });
+          }
+        }
+        await env.BACKUP_BUCKET.delete(obj.key);
+      }
+      cursor = page.truncated ? page.cursor : undefined;
+    } while (cursor);
+  }
+  return true;
+}
+async function upsertIdentityRow(env: Env, uid: string, profile: LoginProfile, now: number): Promise<void> {
+  if (!env.DB) return;
+  try {
+    await env.DB.prepare(
+      `INSERT INTO user_identities (provider, provider_user_id, user_id, email, display_name, avatar_url, linked_at, last_login_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(provider, provider_user_id) DO UPDATE SET
+         user_id = excluded.user_id,
+         email = COALESCE(excluded.email, user_identities.email),
+         display_name = excluded.display_name,
+         avatar_url = excluded.avatar_url,
+         last_login_at = excluded.last_login_at`
+    ).bind(profile.provider, profile.sub, uid, profile.email, profile.displayName, profile.avatarUrl, now, now).run();
+  } catch (error) {
+    if (!/no such table/i.test(String(error))) throw error;
+  }
+}
+async function findUserIdByIdentity(env: Env, provider: Provider, sub: string): Promise<string | null> {
+  if (!env.DB) return null;
+  try {
+    const idRow = await env.DB.prepare(
+      'SELECT user_id FROM user_identities WHERE provider = ? AND provider_user_id = ?'
+    ).bind(provider, sub).first<{ user_id: string }>();
+    if (idRow?.user_id) return idRow.user_id;
+  } catch (error) {
+    if (!/no such table/i.test(String(error))) throw error;
+  }
+  const userRow = await env.DB.prepare(
+    'SELECT id FROM users WHERE provider = ? AND provider_user_id = ?'
+  ).bind(provider, sub).first<{ id: string }>();
+  return userRow?.id ?? null;
+}
+export async function resolveAndUpsertLogin(env: Env, profile: LoginProfile, linkUid?: string): Promise<ResolvedLogin> {
+  if (!env.DB) {
+    return {
+      uid: linkUid || `${profile.provider}:${profile.sub}`,
+      provider: profile.provider,
+      email: profile.email,
+      displayName: profile.displayName,
+      avatarUrl: profile.avatarUrl
+    };
+  }
+  const now = Date.now();
+  if (linkUid) {
+    const targetUser = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(linkUid).first<Record<string, any>>();
+    if (!targetUser) throw new Error('link target user not found');
+    const existingUid = await findUserIdByIdentity(env, profile.provider, profile.sub);
+    let mergedFrom: string | null = null;
+    if (existingUid && existingUid !== linkUid) {
+      await mergeUserAccounts(env, linkUid, existingUid);
+      mergedFrom = existingUid;
+    }
+    await upsertIdentityRow(env, linkUid, profile, now);
+    const googleEmail = profile.provider === 'google' && profile.email ? profile.email : null;
+    await env.DB.prepare(
+      'UPDATE users SET email = COALESCE(email, ?), last_active_at = ? WHERE id = ?'
+    ).bind(googleEmail, now, linkUid).run();
+    const surviving = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(linkUid).first<Record<string, any>>();
+    return {
+      uid: linkUid,
+      provider: (surviving?.provider as Provider) || profile.provider,
+      email: surviving?.email ?? profile.email ?? null,
+      displayName: surviving?.display_name || profile.displayName,
+      avatarUrl: surviving?.avatar_url ?? profile.avatarUrl ?? null,
+      mergedFrom
+    };
+  }
+
+  const existingUid = await findUserIdByIdentity(env, profile.provider, profile.sub);
+  if (existingUid) {
+    await upsertIdentityRow(env, existingUid, profile, now);
+    const emailUpdate = profile.provider === 'google' && profile.email ? profile.email : null;
+    await env.DB.prepare(
+      'UPDATE users SET email = COALESCE(?, email), last_active_at = ? WHERE id = ?'
+    ).bind(emailUpdate, now, existingUid).run();
+    const userRow = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(existingUid).first<Record<string, any>>();
+    return {
+      uid: existingUid,
+      provider: profile.provider,
+      email: userRow?.email ?? profile.email ?? null,
+      displayName: userRow?.display_name || profile.displayName,
+      avatarUrl: userRow?.avatar_url ?? profile.avatarUrl ?? null
+    };
+  }
+
+  const uid = `${profile.provider}:${profile.sub}`;
+  await env.DB.prepare(
+    `INSERT INTO users (id, provider, provider_user_id, email, display_name, avatar_url, created_at, last_active_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(provider, provider_user_id) DO UPDATE SET
+       email = COALESCE(excluded.email, users.email),
+       display_name = excluded.display_name,
+       avatar_url = excluded.avatar_url,
+       last_active_at = excluded.last_active_at`
+  ).bind(uid, profile.provider, profile.sub, profile.email, profile.displayName, profile.avatarUrl, now, now).run();
+  await upsertIdentityRow(env, uid, profile, now);
+  return {
+    uid,
+    provider: profile.provider,
+    email: profile.email,
+    displayName: profile.displayName,
+    avatarUrl: profile.avatarUrl
+  };
 }
 export function jsonResponse(data: unknown, status = 200, extraHeaders?: HeadersInit): Response {
   const headers = new Headers(extraHeaders); headers.set('Content-Type', 'application/json; charset=utf-8'); headers.set('Cache-Control', 'no-store');
