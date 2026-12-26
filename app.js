@@ -1,6 +1,6 @@
 'use strict';
 /* 主恢復相簿收納師 Lord's Recovery Album Keeper — everything runs on the device; nothing is uploaded. */
-const VERSION = '3.4.1';
+const VERSION = '3.4.2';
 const CACHE_V = 2;
 
 const $ = (s, r = document) => r.querySelector(s);

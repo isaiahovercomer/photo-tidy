@@ -1,9 +1,9 @@
-import { Context, getSession, isOwnerSession, jsonResponse } from '../_lib/auth';
+import { Context, getSession, isOwnerAccount, jsonResponse } from '../_lib/auth';
 import { analyzeFolderSuggestions, sanitizeOptionalPrefix, sanitizeUserId } from '../_lib/r2';
 export async function onRequestGet({ request, env }: Context): Promise<Response> {
   const session = await getSession(request, env);
   if (!session) return jsonResponse({ ok: false, error: 'unauthorized' }, 401);
-  if (!isOwnerSession(session, env)) return jsonResponse({ ok: false, error: 'forbidden' }, 403);
+  if (!await isOwnerAccount(env, session)) return jsonResponse({ ok: false, error: 'forbidden' }, 403);
   const bucket = env.BACKUP_BUCKET;
   if (!bucket) return jsonResponse({ ok: false, error: 'storage_unavailable' }, 503);
   const params = new URL(request.url).searchParams, userId = params.get('userId') || '';
@@ -19,6 +19,19 @@ export async function onRequestGet({ request, env }: Context): Promise<Response>
     const rows = env.DB ? (await env.DB.prepare('SELECT id, display_name, email, provider, avatar_url FROM users').bind().all<{ id: string; display_name: string; email: string | null; provider: string; avatar_url: string | null }>()).results : [];
     const byId = new Map(rows.map(row => [row.id, row]));
     for (const row of rows) ids.add(row.id);
+    const providersByUser = new Map<string, Set<string>>();
+    if (env.DB) {
+      try {
+        const idRows = await env.DB.prepare('SELECT user_id, provider FROM user_identities').bind().all<{ user_id: string; provider: string }>();
+        for (const r of idRows.results || []) {
+          let set = providersByUser.get(r.user_id);
+          if (!set) { set = new Set(); providersByUser.set(r.user_id, set); }
+          set.add(r.provider);
+        }
+      } catch (error) {
+        if (!/no such table/i.test(String(error))) throw error;
+      }
+    }
     const users = await Promise.all(Array.from(ids, async id => {
       const row = byId.get(id), hasBackup = backupIds.has(id);
       let itemCount = 0;
@@ -26,7 +39,9 @@ export async function onRequestGet({ request, env }: Context): Promise<Response>
         let next: string | undefined;
         do { const list = await bucket.list({ prefix: `users/${id}/`, limit: 1000, cursor: next }); itemCount += list.objects.length; next = list.truncated ? list.cursor : undefined; } while (next);
       }
-      return { id, displayName: row?.display_name ?? id, email: row?.email ?? null, provider: row?.provider ?? null, avatarUrl: row?.avatar_url ?? null, hasBackup, itemCount };
+      const set = providersByUser.get(id);
+      const providers = set && set.size > 0 ? Array.from(set).sort() : (row?.provider ? [row.provider] : []);
+      return { id, displayName: row?.display_name ?? id, email: row?.email ?? null, provider: row?.provider ?? null, providers, avatarUrl: row?.avatar_url ?? null, hasBackup, itemCount };
     }));
     return jsonResponse({ ok: true, mode: 'users', users });
   }
