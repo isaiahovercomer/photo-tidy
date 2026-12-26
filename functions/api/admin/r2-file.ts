@@ -1,9 +1,9 @@
-import { Context, getSession, isOwnerSession, jsonResponse } from '../_lib/auth';
+import { Context, getSession, isOwnerAccount, jsonResponse } from '../_lib/auth';
 import { assertValidAdminR2Key } from '../_lib/r2';
 export async function onRequestGet({ request, env }: Context): Promise<Response> {
   const session = await getSession(request, env);
   if (!session) return jsonResponse({ ok: false, error: 'unauthorized' }, 401);
-  if (!isOwnerSession(session, env)) return jsonResponse({ ok: false, error: 'forbidden' }, 403);
+  if (!await isOwnerAccount(env, session)) return jsonResponse({ ok: false, error: 'forbidden' }, 403);
   if (!env.BACKUP_BUCKET) return jsonResponse({ ok: false, error: 'storage_unavailable' }, 503);
   const key = new URL(request.url).searchParams.get('key') || '';
   try { assertValidAdminR2Key(key); } catch { return jsonResponse({ ok: false, error: 'invalid_key' }, 400); }
