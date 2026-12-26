@@ -822,6 +822,11 @@ body{max-width:100%;overflow-x:clip;position:relative;min-height:100vh;min-heigh
 :root[data-theme="dark"] .resume-banner p{color:#dcc4a6}
 .relink-btn{border-color:#e0b46a;background:#fff4df;color:#7a4b0c}
 :root[data-theme="dark"] .relink-btn{background:#3a2c1c;color:#f5cd84;border-color:#8a6232}
+/* Comfortable touch targets for the header, navigation and sync control. */
+.hub .tools #themeBtn{width:44px;min-width:44px;height:44px}
+.hub #langSeg button{min-width:44px;min-height:44px}
+.steps button{min-height:44px;min-width:44px}
+.sync-toggle{min-height:44px}
 </style>
 </head>
 <body>
@@ -1011,7 +1016,7 @@ body{max-width:100%;overflow-x:clip;position:relative;min-height:100vh;min-heigh
   <button id="termsLink" class="link" type="button" data-i18n="termsLink">使用條款與隱私權聲明</button>
   <span data-i18n="privacy">未登入時在本機處理；登入後可選擇同步雲端預覽或備份至 Google Drive。</span>
   <div class="theme"><span data-i18n="themeLabel">外觀</span><div class="seg" id="themeSeg" role="group"><button type="button" data-v="light" data-i18n="thLight">淺色</button><button type="button" data-v="dark" data-i18n="thDark">深色</button><button type="button" data-v="auto" data-i18n="thAuto">跟隨系統</button></div></div>
-  <span id="ver"></span>
+  <span id="ver"></span><time datetime="2026-12-25">2026-12-25</time>
 </footer>
 
 <dialog id="themePickerDlg" aria-labelledby="themePickerTitle"><h3 id="themePickerTitle" data-i18n="themePickerTitle">選擇佈景主題</h3><div class="theme-options" role="radiogroup" aria-label="選擇佈景主題" data-i18n-aria="themePickerTitle"><button type="button" class="theme-option" role="radio" aria-checked="true" data-theme-option="polaroid"><span class="theme-preview preview-polaroid" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-name" data-i18n="themePolaroid">暖陽拍立得牆</span><span class="theme-caption" data-i18n="themePolaroidCaption">暖陽手作拍立得牆・赤陶暖調</span><span class="theme-active"><span aria-hidden="true">✓ </span><span data-i18n="themeActive">使用中</span></span></button><button type="button" class="theme-option" role="radio" aria-checked="false" data-theme-option="linen"><span class="theme-preview preview-linen" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-name" data-i18n="themeLinen">典藏亞麻</span><span class="theme-caption" data-i18n="themeLinenCaption">溫潤象牙相紙・雙線相框</span><span class="theme-active"><span aria-hidden="true">✓ </span><span data-i18n="themeActive">使用中</span></span></button><button type="button" class="theme-option" role="radio" aria-checked="false" data-theme-option="walnut"><span class="theme-preview preview-walnut" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-name" data-i18n="themeWalnut">胡桃木藝廊</span><span class="theme-caption" data-i18n="themeWalnutCaption">美術館展牆・俐落直角與古銅金線</span><span class="theme-active"><span aria-hidden="true">✓ </span><span data-i18n="themeActive">使用中</span></span></button><button type="button" class="theme-option" role="radio" aria-checked="false" data-theme-option="darkroom"><span class="theme-preview preview-darkroom" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-name" data-i18n="themeDarkroom">暗房底片室</span><span class="theme-caption" data-i18n="themeDarkroomCaption">暖炭色暗房・底片格與琥珀安全燈</span><span class="theme-active"><span aria-hidden="true">✓ </span><span data-i18n="themeActive">使用中</span></span></button></div><div class="dialog-footer"><button id="themePickerClose" class="btn" type="button" data-i18n="close">關閉</button></div></dialog>
@@ -1050,19 +1055,19 @@ body{max-width:100%;overflow-x:clip;position:relative;min-height:100vh;min-heigh
 </nav>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="insightface.js"></script>
-<script src="smart-categories.js"></script>
-<script src="lenso-search.js"></script>
-<script src="cloud.js"></script>
-<script src="photo-studio.js"></script>
-<script src="timeline-views.js"></script>
-<script src="platform-guides.js"></script>
-<script src="scan-engine.js"></script>
-<script src="curation-tools.js"></script>
-<script src="local-ai-search.js"></script>
-<script src="story-video.js"></script>
-<script src="church-scenes.js"></script>
-<script src="cache-resume.js"></script>
-<script src="app.js"></script>
+<script src="insightface.js" defer></script>
+<script src="smart-categories.js" defer></script>
+<script src="lenso-search.js" defer></script>
+<script src="cloud.js" defer></script>
+<script src="photo-studio.js" defer></script>
+<script src="timeline-views.js" defer></script>
+<script src="platform-guides.js" defer></script>
+<script src="scan-engine.js" defer></script>
+<script src="curation-tools.js" defer></script>
+<script src="local-ai-search.js" defer></script>
+<script src="story-video.js" defer></script>
+<script src="church-scenes.js" defer></script>
+<script src="cache-resume.js" defer></script>
+<script src="app.js" defer></script>
 </body>
 </html>
