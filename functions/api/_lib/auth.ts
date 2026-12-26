@@ -87,8 +87,18 @@ export async function getSession(request: Request, env: Env): Promise<Session | 
   const session = await verifyToken<Session>(parseCookies(request).ak_session, env.SESSION_SECRET);
   return session && typeof session.uid === 'string' && (session.provider === 'google' || session.provider === 'line') ? session : null;
 }
+export const OWNER_ADMIN_EMAIL = 'isaiah.overcomer@gmail.com';
+// GEM28 owner lock: isaiah.overcomer@gmail.com is always the owner, even if OWNER_EMAIL is set to
+// something else or omitted; OWNER_EMAIL may only add, never replace, the owner.
+export function isOwnerEmail(email: string | null | undefined, env: Env): boolean {
+  const value = (email || '').trim().toLowerCase();
+  if (!value) return false;
+  if (value === OWNER_ADMIN_EMAIL) return true;
+  const extra = (env.OWNER_EMAIL || '').trim().toLowerCase();
+  return !!extra && value === extra;
+}
 export function isOwnerSession(session: Session | null, env: Env): boolean {
-  return !!session && session.provider === 'google' && (session.email || '').toLowerCase() === (env.OWNER_EMAIL || 'isaiah.overcomer@gmail.com').toLowerCase();
+  return !!session && session.provider === 'google' && isOwnerEmail(session.email, env);
 }
 export async function listUserIdentities(env: Env, uid: string): Promise<UserIdentity[]> {
   if (!env.DB || !uid) return [];
@@ -118,9 +128,8 @@ export async function listUserIdentities(env: Env, uid: string): Promise<UserIde
 export async function isOwnerAccount(env: Env, session: Session | null): Promise<boolean> {
   if (!session) return false;
   if (isOwnerSession(session, env)) return true;
-  const ownerEmail = (env.OWNER_EMAIL || 'isaiah.overcomer@gmail.com').toLowerCase();
   const identities = await listUserIdentities(env, session.uid);
-  return identities.some(id => id.provider === 'google' && (id.email || '').toLowerCase() === ownerEmail);
+  return identities.some(id => id.provider === 'google' && isOwnerEmail(id.email, env));
 }
 export async function mergeUserAccounts(env: Env, intoUid: string, fromUid: string): Promise<boolean> {
   if (!env.DB || !intoUid || !fromUid || intoUid === fromUid) return false;
