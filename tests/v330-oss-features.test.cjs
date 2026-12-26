@@ -208,7 +208,7 @@ test('HTML：新面板、按鈕、對話框與腳本順序',()=>{
  const search=html.slice(html.indexOf('<section id="s-search"'),html.indexOf('</section>',html.indexOf('id="aiSearchPanel"')+60));assert.match(search,/id="aiSearchPanel"/);
  const tl=html.slice(html.indexOf('<section id="s-timeline"'),html.indexOf('<section id="s-picks"'));assert.match(tl,/id="memoriesCard"/);
  const bb=html.slice(html.indexOf('id="batchBar"'),html.indexOf('<main'));assert.match(bb,/id="cullModeBtn" class="btn btn-cull"/);assert.match(bb,/id="batchStoryBtn" class="btn btn-story"/);
- const app=html.indexOf('<script src="app.js">');for(const f of NEW_FILES){const i=html.indexOf('<script src="'+f+'">');assert.ok(i>0&&i<app,f+' loads before app.js');}
+ const app=html.indexOf('<script src="app.js" defer>');for(const f of NEW_FILES){const i=html.indexOf('<script src="'+f+'" defer>');assert.ok(i>0&&i<app,f+' loads before app.js');}
  const src=read('app.js');assert.match(src,/const ORDER = \[[^\]]*'picks'/);assert.match(src,/batchViews = new Set\(\[[^\]]*'picks'/);assert.match(src,/renderMemories\(\);/);assert.match(src,/renderLightboxScore\(it\)/);
 });
 test('版本：sw.js、health、CSP 與 CHANGELOG',()=>{

@@ -1,3 +1,7 @@
+# v3.4.2 — 2026-12-25
+
+- 腳本改為依序延後載入，明確設定首頁與 Service Worker 的快取更新規則，並加大部分手機觸控區域。
+
 # v3.4.1
 
 - 修正 Android Chrome 右側白色直條與標題卡、「？」「EN」「備份到我的 Google Drive」被切掉：暖色背景改畫在 body 本身（不再用固定定位的 body::before），html／body 改用 overflow-x: clip（保留 sticky），頂部匯出列、專案列與批次列在 320／360 px 與 125% 字級都會自動換行，左右留白與標題卡一致。

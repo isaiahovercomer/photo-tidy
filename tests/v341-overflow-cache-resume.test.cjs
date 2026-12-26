@@ -157,7 +157,7 @@ test('index.html：#resumeCacheBanner 在 #s-pick 最上方、#relinkFolderBtn �
  assert.match(pick,/<div id="resumeCacheBanner" class="resume-banner"[^>]* hidden>/);assert.match(pick,/<button id="resumeCacheBtn" class="btn primary" type="button" data-i18n="resumeCacheBtn">直接載入繼續整理（免重讀）<\/button>/);
  assert.match(pick,/id="relinkFileInput"/);
  const bar=h.slice(h.indexOf('<div id="projectBar"'),h.indexOf('</div>',h.indexOf('<div id="projectBar"')));assert.match(bar,/<button id="relinkFolderBtn" class="btn relink-btn" type="button" data-i18n="relinkFolderBtn" hidden>重新連結原資料夾<\/button>/);
- const app=h.indexOf('<script src="app.js">'),cr=h.indexOf('<script src="cache-resume.js">');assert.ok(cr>0&&cr<app);
+ const app=h.indexOf('<script src="app.js" defer>'),cr=h.indexOf('<script src="cache-resume.js" defer>');assert.ok(cr>0&&cr<app);
  const c=css();assert.match(c,/\.resume-banner\{[^}]*border-radius:20px/);assert.match(c,/\.resume-banner\{[^}]*max-width:100%/);assert.match(c,/\.resume-banner \.btn\{[^}]*white-space:normal/);
  assert.match(read('sw.js'),/'cache-resume\.js'/);
 });
@@ -183,7 +183,7 @@ test('CSS：html／body overflow-x: clip、背景不用固定的 body::before、
 });
 
 /* 9. i18n, wording, version */
-test('三語 i18n、用字規範與版本 3.4.1',()=>{
+test('三語 i18n、用字規範與版本 3.4.2',()=>{
  const I=appI18n(),keys=['resumeProjectName','resumeCacheTitle','resumeCacheBtn','resumeCacheHint','resumeLoading','resumeNone','resumeDone','resumeFail','relinkFolderBtn','relinkHint','relinkDone','relinkNone','relinkReading','relinkTitle','relinkBody','relinkAction'];
  for(const l of ['zh','zh-Hans','en'])for(const k of keys)assert.ok(I[l][k],l+'.'+k);
  assert.equal(I.zh.resumeCacheTitle,'上次已分析 {n} 張照片（保留於本機快取）');assert.equal(I.zh.resumeCacheBtn,'直接載入繼續整理（免重讀）');
@@ -193,9 +193,9 @@ test('三語 i18n、用字規範與版本 3.4.1',()=>{
  for(const l of ['zh','zh-Hans','en'])for(const k of keys){assert.doesNotMatch(I[l][k],/[✝✞✟]/,l+'.'+k);}
  for(const k of keys){assert.ok(!I.zh[k].includes('借著'),k);assert.ok(!I.zh[k].includes('什麼'),k);}
  for(const f of ['app.js','index.html','cache-resume.js','CHANGELOG.md']){const s=read(f);assert.ok(!s.includes('借著'),f);assert.ok(!s.includes('什麼'),f);assert.doesNotMatch(s,/[✝✞✟]/,f);}
- assert.match(read('app.js'),/const VERSION = '3\.4\.1';/);
- assert.match(read('sw.js'),/const CACHE = 'album-keeper-v3\.4\.1-resume';/);
- assert.match(read('functions/api/health.ts'),/version: '3\.4\.1'/);
- assert.match(read('CHANGELOG.md'),/^# v3\.4\.1/);
+ assert.match(read('app.js'),/const VERSION = '3\.4\.2';/);
+ assert.match(read('sw.js'),/const CACHE = 'album-keeper-v3\.4\.2-resume';/);
+ assert.match(read('functions/api/health.ts'),/version: '3\.4\.2'/);
+ assert.match(read('CHANGELOG.md'),/^# v3\.4\.2/);assert.match(read('CHANGELOG.md'),/^# v3\.4\.1/m);
  const cr=read('cache-resume.js');assert.match(cr,/root\.AlbumCacheResume=factory\(\)/);assert.match(cr,/module\.exports=factory\(\)/);
 });

@@ -266,7 +266,7 @@ test('整合：index.html、app.js、sw.js 與 health.ts v3.4.x',()=>{
  assert.match(html,/<section id="s-church" class="panel" hidden>/);assert.match(html,/id="churchPanel"/);
  assert.match(html,/<dialog id="thenNowDlg" class="fs-dlg tn-dlg"/);assert.match(html,/<dialog id="churchExemplarDlg"/);assert.match(html,/<dialog id="churchManageDlg"/);
  const lb=html.slice(html.indexOf('<div id="lightbox"'),html.indexOf('<nav id="mobileQuickBar"'));assert.match(lb,/id="lbExemplar"[^>]*data-i18n="churchSetExemplar">設為場景範例</);
- const app=html.indexOf('<script src="app.js">'),cs=html.indexOf('<script src="church-scenes.js">');assert.ok(cs>0&&cs<app,'church-scenes.js loads before app.js');
+ const app=html.indexOf('<script src="app.js" defer>'),cs=html.indexOf('<script src="church-scenes.js" defer>');assert.ok(cs>0&&cs<app,'church-scenes.js loads before app.js');
  for(const sel of ['.church-grid','.cmp-wall','.tn-stage','.tn-divider','.tn-range','.ex-grid','[data-album-theme="walnut"] .cmp-col','[data-album-theme="linen"] .cmp-col','[data-album-theme="darkroom"] .cmp-col','[data-album-theme="polaroid"] .cmp-col',':root[data-theme="dark"] .tn-pol'])assert.ok(html.includes(sel),sel);
  const src=read('app.js');assert.match(src,/const ORDER = \[[^\]]*'places', 'church'/);assert.match(src,/batchViews = new Set\(\[[^\]]*'church'/);assert.match(src,/else if \(S\.step === 'church'\) renderChurch\(\);/);
  assert.match(src,/\$\('#lbExemplar'\)\.onclick/);assert.match(src,/AlbumChurchScenes\.mountChurchPanel/);assert.match(src,/AlbumChurchScenes\.openThenNowDialog/);assert.match(src,/nostalgicCompare: !!opts\.nostalgicCompare/);
