@@ -193,7 +193,7 @@ test('三語 i18n、用字規範與版本一致（3.4.x）',()=>{
  for(const l of ['zh','zh-Hans','en'])for(const k of keys){assert.doesNotMatch(I[l][k],/[✝✞✟]/,l+'.'+k);}
  for(const k of keys){assert.ok(!I.zh[k].includes('借著'),k);assert.ok(!I.zh[k].includes('什麼'),k);}
  for(const f of ['app.js','index.html','cache-resume.js','CHANGELOG.md']){const s=read(f);assert.ok(!s.includes('借著'),f);assert.ok(!s.includes('什麼'),f);assert.doesNotMatch(s,/[✝✞✟]/,f);}
- const v=read('app.js').match(/const VERSION = '(3\.4\.\d+)';/)[1],ve=v.replace(/\./g,'\\.');
+ const v=read('app.js').match(/const VERSION = '(3\.\d+\.\d+)';/)[1],ve=v.replace(/\./g,'\\.');
  assert.match(read('sw.js'),new RegExp("const CACHE = 'album-keeper-v"+ve+"-"));
  assert.match(read('functions/api/health.ts'),new RegExp("version: '"+ve+"'"));
  assert.match(read('CHANGELOG.md'),/^# v3\.4\.1/m);

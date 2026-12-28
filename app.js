@@ -1,6 +1,6 @@
 'use strict';
 /* 主恢復相簿收納師 Lord's Recovery Album Keeper — everything runs on the device; nothing is uploaded. */
-const VERSION = '3.4.3';
+const VERSION = '3.5.0';
 const CACHE_V = 2;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -175,9 +175,9 @@ const SIM_T = { strict: [5, 7], std: [9, 11], loose: [13, 16] };     // [max ham
 const FACE_T = { strict: 0.42, std: 0.5, loose: 0.56 };              // max descriptor distance
 
 
-Object.assign(I18N.zh,{albumThemeLabel:'佈景主題',themeLinen:'典藏亞麻',themePolaroid:'暖陽拍立得牆',themeWalnut:'胡桃木藝廊',themeDarkroom:'暗房底片室',reselectProject:'重新選取',clearProject:'清空現有專案',restartProject:'重新開始',selectMode:'選取模式',deselectAll:'取消全選',batchFavorite:'加入收藏',batchDelete:'移至待刪除',selectPhoto:'選取',selectedPhoto:'已選取',selectedCount:'已選 {n} 張',projectCount:'{name} · {n} 張',deleteProjectPhotos:'將 {n} 張照片從目前專案移至待刪除。原始檔案不會被刪除或移動。',removedProjectPhotos:'已從專案移除 {n} 張；原始檔案保留。',resetProjectConfirm:'清空目前專案並停止分析？原始檔案不會變動。',projectFiles:'已選檔案'});
-Object.assign(I18N['zh-Hans'],{albumThemeLabel:'布景主题',themeLinen:'典藏亚麻',themePolaroid:'暖阳拍立得墙',themeWalnut:'胡桃木艺廊',themeDarkroom:'暗房底片室',reselectProject:'重新选择',clearProject:'清空现有项目',restartProject:'重新开始',selectMode:'选择模式',deselectAll:'取消全选',batchFavorite:'加入收藏',batchDelete:'移至待删除',selectPhoto:'选择',selectedPhoto:'已选择',selectedCount:'已选 {n} 张',projectCount:'{name} · {n} 张',deleteProjectPhotos:'将 {n} 张照片从当前项目移至待删除。原始文件不会被删除或移动。',removedProjectPhotos:'已从项目移除 {n} 张；原始文件保留。',resetProjectConfirm:'清空当前项目并停止分析？原始文件不会改变。',projectFiles:'已选文件'});
-Object.assign(I18N.en,{albumThemeLabel:'Album theme',themeLinen:'Archival Linen',themePolaroid:'Sunlit Polaroid Wall',themeWalnut:'Walnut Gallery',themeDarkroom:'Warm Darkroom',reselectProject:'Choose again',clearProject:'Clear project',restartProject:'Start over',selectMode:'Select mode',deselectAll:'Deselect all',batchFavorite:'Add to collection',batchDelete:'Move to trash',selectPhoto:'Select',selectedPhoto:'Selected',selectedCount:'{n} selected',projectCount:'{name} · {n} photos',deleteProjectPhotos:'Remove {n} photos from this project and mark them pending deletion. Original files will not be deleted or moved.',removedProjectPhotos:'Removed {n} photos from the project; original files remain.',resetProjectConfirm:'Clear this project and stop analysis? Original files will not change.',projectFiles:'Selected files'});
+Object.assign(I18N.zh,{albumThemeLabel:'佈景主題',themeLinen:'典藏亞麻',themePolaroid:'暖陽拍立得牆',themeWalnut:'胡桃木藝廊',themeDarkroom:'暗房底片室',reselectProject:'重新選取',clearProject:'清空現有專案',restartProject:'重新開始',selectMode:'選取模式',deselectAll:'取消全選',batchFavorite:'加入收藏',batchDelete:'移至待刪除',selectPhoto:'選取',selectedPhoto:'已選取',selectedCount:'已選 {n} 張',projectCount:'{name} · {n}\u00a0張',deleteProjectPhotos:'將 {n} 張照片從目前專案移至待刪除。原始檔案不會被刪除或移動。',removedProjectPhotos:'已從專案移除 {n} 張；原始檔案保留。',resetProjectConfirm:'清空目前專案並停止分析？原始檔案不會變動。',projectFiles:'已選檔案'});
+Object.assign(I18N['zh-Hans'],{albumThemeLabel:'布景主题',themeLinen:'典藏亚麻',themePolaroid:'暖阳拍立得墙',themeWalnut:'胡桃木艺廊',themeDarkroom:'暗房底片室',reselectProject:'重新选择',clearProject:'清空现有项目',restartProject:'重新开始',selectMode:'选择模式',deselectAll:'取消全选',batchFavorite:'加入收藏',batchDelete:'移至待删除',selectPhoto:'选择',selectedPhoto:'已选择',selectedCount:'已选 {n} 张',projectCount:'{name} · {n}\u00a0张',deleteProjectPhotos:'将 {n} 张照片从当前项目移至待删除。原始文件不会被删除或移动。',removedProjectPhotos:'已从项目移除 {n} 张；原始文件保留。',resetProjectConfirm:'清空当前项目并停止分析？原始文件不会改变。',projectFiles:'已选文件'});
+Object.assign(I18N.en,{albumThemeLabel:'Album theme',themeLinen:'Archival Linen',themePolaroid:'Sunlit Polaroid Wall',themeWalnut:'Walnut Gallery',themeDarkroom:'Warm Darkroom',reselectProject:'Choose again',clearProject:'Clear project',restartProject:'Start over',selectMode:'Select mode',deselectAll:'Deselect all',batchFavorite:'Add to collection',batchDelete:'Move to trash',selectPhoto:'Select',selectedPhoto:'Selected',selectedCount:'{n} selected',projectCount:'{name} · {n}\u00a0photos',deleteProjectPhotos:'Remove {n} photos from this project and mark them pending deletion. Original files will not be deleted or moved.',removedProjectPhotos:'Removed {n} photos from the project; original files remain.',resetProjectConfirm:'Clear this project and stop analysis? Original files will not change.',projectFiles:'Selected files'});
 
 /* v3.2.3: background scan bar, two-phase scan, batches and the finish reminder. */
 Object.assign(I18N.zh,{bgScanBtn:'縮小到背景，先逛已掃好的照片',bgBarAria:'背景掃描進度',bgPhaseFast:'快速掃描中',bgPhaseFaces:'背景人臉辨識中',bgPhasePaused:'已暫停',bgExpand:'檢視進度',bgStop:'停止',bgNewItems:'有 {n} 張新分析完成 · 重新整理',bgFacesLine:'背景人臉辨識中：{i} / {n}',bgFacesModelFail:'人臉模型載入失敗，先略過人臉辨識；其他整理功能照常可用。',bgPeopleWaiting:'正在背景辨識人臉，人物會陸續出現在這裡。',bgResumeFaces:'繼續辨識人臉（還有 {n} 張）',nextBatchLead:'分批掃描',nextBatchBtn:'還有 {n} 張未掃描 · 繼續掃下一批（最多 {m} 張）',optBatchSize:'每次掃描張數',batchAll:'全部照片',batch200:'先掃前 200 張',batch500:'先掃前 500 張',batch1000:'先掃前 1000 張',optNotify:'完成時提醒（提示音與瀏覽器通知）',notifyFastTitle:'快速掃描完成',notifyFastBody:'已分析 {n} 張，可以開始整理了。',notifyFacesTitle:'人臉辨識完成',notifyFacesBody:'已為 {n} 張辨識人臉，人物分組已更新。'});
@@ -1767,7 +1767,7 @@ function renderPick() {
   const can = canDir();
   const lay = pickLayout(), pf = $('#pickFiles');
   $('#pickDir').hidden = lay.pickDirHidden; $('#pickPhotosOnly').hidden = lay.photoOnlyHidden; $('#iosSpeedTip').hidden = lay.tipHidden;
-  pf.classList.toggle('primary', lay.pickFilesPrimary); pf.dataset.i18n = lay.pickFilesKey; pf.textContent = t(lay.pickFilesKey); renderHub();
+  pf.classList.toggle('primary', lay.pickFilesPrimary); pf.classList.toggle('btn-l', lay.pickFilesPrimary); pf.classList.toggle('btn-m', !lay.pickFilesPrimary); pf.dataset.i18n = lay.pickFilesKey; pf.textContent = t(lay.pickFilesKey); renderHub();
   // iOS first (no browser there can open folders), then plain http, then Brave.
   const key = S.dirBlocked ? 'noteBlocked' : dirApi() ? 'noteDirOk' : platform.isIOS ? 'noteIos' : !window.isSecureContext ? 'noteInsecure' : navigator.brave ? 'noteBrave' : 'noteNoDir';
   $('#pickNote').textContent = t(key);
@@ -1797,6 +1797,7 @@ function applyLang() {
   $$('[data-i18n-ph]').forEach(e => { e.placeholder = t(e.dataset.i18nPh); });
   $$('[data-i18n-aria]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.i18nAria)); });
   $$('[data-i18n-alt]').forEach(e => { e.alt = t(e.dataset.i18nAlt); });
+  $$('[data-i18n-title]').forEach(e => { e.title = t(e.dataset.i18nTitle); });
   applyAlbumTheme(false);
   setPaused(!!S.paused);
   $$('#langSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang))); window.AlbumCloud?.setLanguage(S.lang); $('#themeBtn').setAttribute('aria-label', t('themeAria'));
@@ -1807,7 +1808,7 @@ const darkMq = window.matchMedia('(prefers-color-scheme:dark)');
 function applyTheme() {
   const m = store.get('theme', 'light'), dark = m === 'dark' || (m === 'auto' && darkMq.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  $('meta[name=theme-color]').content = dark ? '#1c1612' : '#fdf8f1';
+  $('meta[name=theme-color]').content = themeColor(document.documentElement.dataset.albumTheme, dark);
   $$('#themeSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === m)));
 }
 function setTheme(m) { store.set('theme', m); applyTheme(); }
@@ -1820,13 +1821,29 @@ function setLang(lang) { S.lang = lang; store.set('uiLang', lang); applyLang(); 
 window.AlbumCloudContext = { ensureLive: items => requireLive(items), getRoot: async () => S.source?.root || await DB.get('app_state', 'lastDirHandle'), getItems: scope => { let items = S.items.filter(it => !it.err && !it.gone); if (scope === 'classified') items = items.filter(it => it.categories?.length); if (scope === 'view') { const panel = document.querySelector('#s-' + S.step); const ids = new Set([...panel.querySelectorAll('canvas[data-id]')].map(c => +c.dataset.id)); items = items.filter(it => ids.has(it.id)); } return items; }, toast };
 
 
-function albumTheme() { try { const v=localStorage.getItem('ak_album_theme'); return ['linen','polaroid','walnut','darkroom'].includes(v) ? v : 'polaroid'; } catch(e) { return 'polaroid'; } }
+/* v3.5.0: Soft UI is the default album theme. The pre-paint script in index.html moves every browser to Soft UI once
+   (marker ak_theme_migrated_v350); after that, the theme the person picks here is saved and kept. */
+const ALBUM_THEMES = ['softui','linen','polaroid','walnut','darkroom'];
+const DEFAULT_ALBUM_THEME = 'softui';
+function savedAlbumTheme() { try { const v=localStorage.getItem('ak_album_theme'); return ALBUM_THEMES.includes(v) ? v : null; } catch(e) { return null; } }
+function albumTheme() { return savedAlbumTheme() || DEFAULT_ALBUM_THEME; }
 let currentAlbumTheme = albumTheme();
-const themeNameKeys = {linen:'themeLinen',polaroid:'themePolaroid',walnut:'themeWalnut',darkroom:'themeDarkroom'};
-function applyAlbumTheme(changed) { const v=currentAlbumTheme; document.documentElement.dataset.albumTheme=v; $('#themePickerBtn').dataset.theme=v; $('#themePickerCurrent').textContent=t(themeNameKeys[v]); $$('[data-theme-option]').forEach(card=>card.setAttribute('aria-checked',String(card.dataset.themeOption===v))); if(changed){ try{localStorage.setItem('ak_album_theme',v);}catch(e){} setTheme(v==='darkroom'?'dark':'light');} }
-Object.assign(I18N.zh,{themePickerTitle:'選擇佈景主題',themeLinenCaption:'溫潤象牙相紙・雙線相框',themePolaroidCaption:'暖陽手作拍立得牆・赤陶暖調',themeWalnutCaption:'美術館展牆・俐落直角與古銅金線',themeDarkroomCaption:'暖炭色暗房・底片格與琥珀安全燈',themeActive:'使用中'});
-Object.assign(I18N['zh-Hans'],{themePickerTitle:'选择布景主题',themeLinenCaption:'温润象牙相纸・双线相框',themePolaroidCaption:'暖阳手作拍立得墙・赤陶暖调',themeWalnutCaption:'美术馆展墙・利落直角与古铜金线',themeDarkroomCaption:'暖炭色暗房・底片格与琥珀安全灯',themeActive:'使用中'});
-Object.assign(I18N.en,{themePickerTitle:'Choose an album theme',themeLinenCaption:'Ivory paper and double-rule mats',themePolaroidCaption:'Sunlit hand-made print wall and terracotta',themeWalnutCaption:'Gallery wall and burnished gold lines',themeDarkroomCaption:'Warm charcoal, film frames and amber light',themeActive:'Active'});
+const themeNameKeys = {softui:'themeSoftui',linen:'themeLinen',polaroid:'themePolaroid',walnut:'themeWalnut',darkroom:'themeDarkroom'};
+const THEME_COLORS = {softui:['#EAE8E2','#161A23'],linen:['#FAF6F0','#171411'],polaroid:['#fdf8f1','#1c1612'],walnut:['#EFE9DF','#171411'],darkroom:['#151210','#151210']};
+function themeColor(album, dark) { const c=THEME_COLORS[album]||THEME_COLORS[DEFAULT_ALBUM_THEME]; return c[dark?1:0]; }
+function applyAlbumTheme(changed) {
+  const v=currentAlbumTheme, prev=document.documentElement.dataset.albumTheme;
+  document.documentElement.dataset.albumTheme=v; $('#themePickerBtn').dataset.theme=v; $('#themePickerCurrent').textContent=t(themeNameKeys[v]);
+  $$('[data-theme-option]').forEach(card=>card.setAttribute('aria-checked',String(card.dataset.themeOption===v)));
+  if(changed){
+    try{localStorage.setItem('ak_album_theme',v);}catch(e){}
+    // darkroom is a dark room; Soft UI is sculpted for both light and dark, so it keeps the current mode
+    if(v==='darkroom') setTheme('dark'); else if(v!=='softui'||prev==='darkroom') setTheme('light'); else applyTheme();
+  }
+}
+Object.assign(I18N.zh,{themeSoftui:'柔和立體 Soft UI',themeSoftuiCaption:'暖灰微立體・按下有觸感的柔光按鍵',exportMdShort:'匯出 Markdown',exportGroup:'匯出整理結果',batchSelectZone:'選取照片',batchActionZone:'照片動作',themePickerTitle:'選擇佈景主題',themeLinenCaption:'溫潤象牙相紙・雙線相框',themePolaroidCaption:'暖陽手作拍立得牆・赤陶暖調',themeWalnutCaption:'美術館展牆・俐落直角與古銅金線',themeDarkroomCaption:'暖炭色暗房・底片格與琥珀安全燈',themeActive:'使用中'});
+Object.assign(I18N['zh-Hans'],{themeSoftui:'柔和立体 Soft UI',themeSoftuiCaption:'暖灰微立体・按下有触感的柔光按键',exportMdShort:'导出 Markdown',exportGroup:'导出整理结果',batchSelectZone:'选择照片',batchActionZone:'照片操作',themePickerTitle:'选择布景主题',themeLinenCaption:'温润象牙相纸・双线相框',themePolaroidCaption:'暖阳手作拍立得墙・赤陶暖调',themeWalnutCaption:'美术馆展墙・利落直角与古铜金线',themeDarkroomCaption:'暖炭色暗房・底片格与琥珀安全灯',themeActive:'使用中'});
+Object.assign(I18N.en,{themeSoftui:'Soft UI Sculpted',themeSoftuiCaption:'Warm grey relief and tactile, pressable keys',exportMdShort:'Export Markdown',exportGroup:'Export results',batchSelectZone:'Select photos',batchActionZone:'Photo actions',themePickerTitle:'Choose an album theme',themeLinenCaption:'Ivory paper and double-rule mats',themePolaroidCaption:'Sunlit hand-made print wall and terracotta',themeWalnutCaption:'Gallery wall and burnished gold lines',themeDarkroomCaption:'Warm charcoal, film frames and amber light',themeActive:'Active'});
 Object.assign(I18N.zh,{hubGreet:'今天要整理哪一本相簿呢？',hubGreetUser:'{name}，今天要整理哪一本相簿呢？',wallAlt:'掛在繩子上的四張拍立得：全家福、孩子們的笑、步道風景和爺爺奶奶',wall1:'2026·秋 台中相調',wall2:'孩子們的笑',wall3:'大坑步道',wall4:'爺爺奶奶',step1T:'選照片',step1D:'挑一個資料夾，或直接選幾張照片。',step2T:'自動去重、分人物',step2D:'找出重複和模糊的照片，並依人物分組。',step3T:'安心歸檔',step3D:'看過清單再確認，搬錯了也能一鍵復原。',stepsCardAria:'三個步驟',quickBarAria:'快速操作',quickCloud:'雲端預覽',quickFav:'收藏夾',quickCloudLogin:'登入後即可使用雲端預覽'});
 Object.assign(I18N['zh-Hans'],{hubGreet:'今天要整理哪一本相簿呢？',hubGreetUser:'{name}，今天要整理哪一本相簿呢？',wallAlt:'挂在绳子上的四张拍立得：全家福、孩子们的笑、步道风景和爷爷奶奶',wall1:'2026·秋 台中相调',wall2:'孩子们的笑',wall3:'大坑步道',wall4:'爷爷奶奶',step1T:'选照片',step1D:'挑一个文件夹，或直接选几张照片。',step2T:'自动去重、分人物',step2D:'找出重复和模糊的照片，并按人物分组。',step3T:'安心归档',step3D:'看过清单再确认，搬错了也能一键复原。',stepsCardAria:'三个步骤',quickBarAria:'快捷操作',quickCloud:'云端预览',quickFav:'收藏夹',quickCloudLogin:'登录后即可使用云端预览'});
 Object.assign(I18N.en,{hubGreet:'Which album shall we tidy today?',hubGreetUser:'Hi {name}, which album shall we tidy today?',wallAlt:'Four instant prints hanging on strings: a family portrait, laughing kids, a hiking trail and the grandparents',wall1:'Autumn 2026 · Taichung',wall2:'Kids laughing',wall3:'Dakeng Trail',wall4:'Grandpa & Grandma',step1T:'Pick photos',step1D:'Choose a folder, or just a few photos.',step2T:'Find duplicates, group people',step2D:'Spots duplicate and blurry shots and groups photos by person.',step3T:'File with confidence',step3D:'Review the list before anything moves, and undo in one tap.',stepsCardAria:'Three steps',quickBarAria:'Quick actions',quickCloud:'Cloud preview',quickFav:'Collections',quickCloudLogin:'Sign in to use cloud preview'});
@@ -1864,7 +1881,8 @@ function updateProjectControls(){
   const name=S.source?.root?.name || S.source?.name || S.source?.files?.[0]?.webkitRelativePath?.split('/')[0] || t('projectFiles');
   $('#projectName').textContent=t('projectCount',{name,n:S.items.filter(it=>!it.gone&&!it.err).length});
   $('#batchCount').textContent=t('selectedCount',{n:S.selected.size});
-  $('#batchDeleteBtn').disabled=$('#batchFavBtn').disabled=!S.selected.size;
+  $('#batchDeleteBtn').disabled=$('#batchFavBtn').disabled=$('#batchDeselectBtn').disabled=!S.selected.size;
+  $('#batchBar').classList.toggle('has-selection',S.selected.size>0);
   $('#batchSelectModeBtn').setAttribute('aria-pressed',String(S.selectMode));
   renderBgBar(); renderNextBatch(); updateRelinkButton();
 }

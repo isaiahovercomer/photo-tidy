@@ -1,0 +1,463 @@
+/* 主恢復相簿收納師 Lord's Recovery Album Keeper — v3.5.0 softui.css
+   1. Button tiers for every album theme: L (main workflow CTA), M (standard action), S (utility chip).
+   2. Calmer toolbars for every theme: compact hub, project bar with export chips, two-zone batch bar.
+   3. 柔和立體 Soft UI, the default album theme. Its tokens are copied verbatim from 「這首我會」 web/neumorph.css. */
+
+/* ---------- 1. button tiers (all themes) ---------- */
+:root{
+  --btn-l-h:52px;--btn-l-fs:16.5px;--btn-l-fw:800;--btn-l-py:12px;--btn-l-px:26px;
+  --btn-m-h:42px;--btn-m-fs:14px;--btn-m-fw:650;--btn-m-py:8px;--btn-m-px:16px;
+  --btn-s-h:36px;--btn-s-fs:13px;--btn-s-fw:600;--btn-s-py:5px;--btn-s-px:12px;
+}
+.btn{min-height:var(--btn-m-h);padding:var(--btn-m-py) var(--btn-m-px);font-size:var(--btn-m-fs);font-weight:var(--btn-m-fw);line-height:1.3}
+:root body .btn.btn-l,:root body #pickPhotosOnly.btn,:root body #resumeCacheBtn.btn{min-height:var(--btn-l-h);padding:var(--btn-l-py) var(--btn-l-px);font-size:var(--btn-l-fs);font-weight:var(--btn-l-fw);line-height:1.3;letter-spacing:.02em}
+:root body .btn.btn-m,:root body #batchBar .bar-actions .btn{min-height:var(--btn-m-h);padding:var(--btn-m-py) var(--btn-m-px);font-size:var(--btn-m-fs);font-weight:var(--btn-m-fw);line-height:1.3}
+:root body .btn.btn-s,:root body .btn-sm,:root body #projectBar .btn,:root body .bg-scan-actions .btn{min-height:var(--btn-s-h);padding:var(--btn-s-py) var(--btn-s-px);font-size:var(--btn-s-fs);font-weight:var(--btn-s-fw);line-height:1.3}
+.btn.btn-l,.btn.btn-m,.btn.btn-s{white-space:normal;text-align:center}
+
+/* ---------- 2. toolbars (all themes) ---------- */
+/* hub: a calm brand + utility row, then one account bar and one cloud-backup row */
+.hub{padding-top:12px;padding-bottom:10px}
+.hubin{gap:10px;padding:12px 16px}
+.hub .tools{gap:8px}
+.hub .tools #themePickerBtn.theme-picker{min-height:var(--btn-s-h);height:auto;padding:4px 12px;font-size:var(--btn-s-fs)}
+.hub .tools #themeBtn{width:var(--btn-s-h);min-width:var(--btn-s-h);height:var(--btn-s-h)}
+.hub #langSeg{padding:3px}
+.hub #langSeg button{min-height:30px;height:30px;min-width:40px;padding:0 9px;font-size:var(--btn-s-fs)}
+.hub .account-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding-top:10px}
+.hub .cloud-account{display:contents}
+.hub .account-group{flex:1 1 auto;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:5px 6px;min-width:0}
+.hub .account-id{margin-right:4px;gap:8px}
+.hub .account-actions{display:inline-flex;flex-wrap:wrap;gap:6px}
+.hub .btn-logout{margin-left:0}
+.hub .backup-group{flex:0 1 auto;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:5px 6px;min-width:0}
+.hub .cloud-account img{width:28px;height:28px}
+.hub .account-name{font-size:14px}
+.hub .sync-toggle{min-height:var(--btn-s-h);font-size:var(--btn-s-fs);padding:0 6px}
+
+/* project bar: project name + count on the left, project-level pills and export chips on the right */
+#projectBar.project-bar{align-items:center;gap:8px;padding-top:8px;padding-bottom:8px}
+#projectBar #projectName{flex:1 1 220px;margin-right:auto;font-size:15px;line-height:1.4}
+#projectBar #relinkFolderBtn{order:1}#projectBar #reselectBtn{order:2}#projectBar #restartProjectBtn{order:3}#projectBar #clearProjectBtn{order:4}
+#projectBar #topExportBar{order:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 0 4px;padding:0 0 0 10px;border-left:1px solid var(--line);max-width:100%}
+#projectBar #topExportBar .btn{flex:0 1 auto;white-space:nowrap}
+#projectBar .btn{flex:0 1 auto}
+
+/* batch bar: selection controls on the left, photo actions on the right */
+#batchBar.batch-bar{justify-content:space-between;align-items:center;gap:8px 16px}
+#batchBar .bar-zone{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%}
+#batchBar .bar-actions{margin-left:auto;justify-content:flex-end}
+#batchBar .count-badge{margin:0 0 0 4px;flex:none;display:inline-flex;align-items:center;min-height:28px;padding:2px 12px;border-radius:999px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#batchBar .bar-actions .btn:disabled{opacity:.45;box-shadow:none;filter:saturate(.35)}
+.done-exports .btn{flex:0 1 auto}
+
+@media(max-width:640px){
+  .hub{padding-top:8px;padding-bottom:6px}
+  .hubin{padding:10px 12px;gap:8px;border-radius:22px}
+  .hub-row{flex-wrap:wrap;row-gap:8px;column-gap:8px}
+  .hub .tools{display:contents}
+  .hub .brand{order:0;flex:1 1 calc(100% - 80px);min-width:0;gap:10px}
+  .hub-badge{width:36px;height:36px;border-radius:12px}
+  .hub-badge svg{width:20px;height:20px}
+  .hub .brand h1{font-size:17px}
+  .hub-sub{font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hub .tools #themeBtn{order:1;align-self:center}
+  .hub .tools #themePickerBtn.theme-picker{order:2;flex:1 1 120px;min-width:0}
+  .hub .tools #langSeg{order:3;flex:none}
+  .hub #themePickerBtn .theme-picker-label>span{display:none}
+  .hub #themePickerBtn .theme-swatch{width:22px;height:20px}
+  .hub .account-wrap{padding-top:8px;gap:6px}
+  .hub .account-group,.hub .backup-group{flex:1 1 100%;width:100%;padding:4px;gap:6px;row-gap:6px}
+  .hub .account-id{order:0;flex:1 1 auto;margin-right:0}
+  .hub .btn-logout{order:1;margin-left:auto}
+  .hub .account-actions{order:2;flex:1 1 100%}
+  .hub .backup-group .btn-drive{flex:1 1 auto}
+  /* the bottom quick bar already carries 雲端預覽 and 收藏夾 on phones */
+  .hub .backup-group [data-action="cloud-preview"],.hub #collectionsBtn{display:none}
+  #projectBar #projectName{flex-basis:100%}
+  #projectBar #topExportBar{flex:1 1 100%;margin:2px 0 0;padding:8px 0 0;border-left:0;border-top:1px solid var(--line)}
+  #batchBar .bar-zone{flex:1 1 100%}
+  #batchBar .bar-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-left:0}
+  #batchBar .bar-actions .btn{width:100%}
+  .action-bar strong.count-badge{flex-basis:auto}
+  .action-bar .btn{flex:0 1 auto}
+}
+
+/* ---------- 3. 柔和立體 Soft UI (default album theme) ---------- */
+:root[data-album-theme="softui"][data-theme="light"]{
+  --nm-bg:#EAE8E2;--nm-card:#F2F0EB;--nm-hi:rgba(255,255,255,.88);--nm-lo:rgba(174,170,158,.42);--nm-lo-strong:rgba(160,155,142,.6);
+  --nm-groove:#E0DDD5;--nm-fg:#1B1F2A;--nm-muted:#646A78;--nm-accent:#F26430;--nm-accent-2:#F29F3D;--nm-accent-ink:#C2410C;
+  --nm-on-accent:#FFFFFF;--nm-line:rgba(120,116,104,.18);
+  --su-tint:11%;--su-cloud:#1F4E80;--su-warm:#8A4B06;--su-admin:#5E3769;--su-danger:#A12F42;--su-ok:#2F6B4F;
+  --su-backdrop:rgba(27,31,42,.42);
+  color-scheme:light}
+:root[data-album-theme="softui"][data-theme="dark"]{
+  --nm-bg:#161A23;--nm-card:#1E232F;--nm-hi:rgba(255,255,255,.06);--nm-lo:rgba(6,8,14,.65);--nm-lo-strong:rgba(4,5,10,.85);
+  --nm-groove:#131720;--nm-fg:#F5F3EE;--nm-muted:#9AA2B2;--nm-accent:#F26430;--nm-accent-2:#F2B33D;--nm-accent-ink:#F2B33D;
+  --nm-on-accent:#FFFFFF;--nm-line:rgba(255,255,255,.07);
+  --su-tint:20%;--su-cloud:#A9C8EE;--su-warm:#F2C27A;--su-admin:#DAB8E4;--su-danger:#F4A7B2;--su-ok:#9ED7B6;
+  --su-backdrop:rgba(4,5,10,.72);
+  color-scheme:dark}
+:root[data-album-theme="softui"]{
+  --nm-raise:7px 7px 16px var(--nm-lo),-7px -7px 16px var(--nm-hi);
+  --nm-raise-sm:4px 4px 9px var(--nm-lo),-4px -4px 9px var(--nm-hi);
+  --nm-sink:inset 4px 4px 8px var(--nm-lo),inset -4px -4px 8px var(--nm-hi);
+  --nm-sink-sm:inset 2px 2px 5px var(--nm-lo),inset -2px -2px 5px var(--nm-hi);
+  --nm-grad:linear-gradient(90deg,var(--nm-accent),var(--nm-accent-2));
+  /* derived: the quietest relief, for Size S chips */
+  --nm-raise-xs:2px 2px 5px var(--nm-lo),-2px -2px 5px var(--nm-hi);
+  --nm-cta-shadow:5px 5px 12px var(--nm-lo),-4px -4px 10px var(--nm-hi),0 0 18px rgba(242,100,48,.28);
+  /* white on the light end of the orange gradient is about 2:1, so CTA text uses a deep warm ink (5.2:1 or better) */
+  --su-cta-ink:#2A1608;
+  --su-cloud-base:#3B6EA8;--su-warm-base:#D98A1C;--su-admin-base:#7A4A86;--su-danger-base:#C2475A;
+  --nm-font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,sans-serif;
+  --nm-serif:"Noto Serif TC","Songti TC","PMingLiU",Georgia,serif;
+  --page:var(--nm-bg);--card:var(--nm-card);--well:var(--nm-groove);--ink:var(--nm-fg);--muted:var(--nm-muted);--line:var(--nm-line);
+  --cloth:var(--nm-accent-ink);--cloth-deep:#9A3412;--on-cloth:#fff;--soft:var(--nm-groove);--amber:var(--nm-accent-2);--shade:var(--nm-lo);
+  --warn:var(--su-warm);--warn-bg:color-mix(in srgb,var(--su-warm-base) var(--su-tint),var(--nm-card));
+  --drop:var(--su-danger);--drop-bg:color-mix(in srgb,var(--su-danger-base) var(--su-tint),var(--nm-card));
+  --body:var(--nm-font);--display:var(--nm-serif);
+  background:var(--nm-bg)}
+:root[data-album-theme="softui"][lang="zh-Hans"]{--body:"Noto Sans SC Hans","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;--display:var(--body)}
+:root[data-album-theme="softui"] body{background:var(--nm-bg);color:var(--nm-fg);transition:background-color .35s ease,color .35s ease}
+:root[data-album-theme="softui"] h1,:root[data-album-theme="softui"] h2,:root[data-album-theme="softui"] h3{color:var(--nm-fg);font-weight:800;letter-spacing:.01em}
+:root[data-album-theme="softui"] a,:root[data-album-theme="softui"] .link{color:var(--nm-accent-ink)}
+:root[data-album-theme="softui"] :focus-visible{outline:2px solid var(--nm-accent);outline-offset:3px}
+:root[data-album-theme="softui"] .lead,:root[data-album-theme="softui"] .muted{color:var(--nm-muted)}
+
+/* --- buttons: one neutral key, six functional tints, one accent CTA --- */
+:root[data-album-theme="softui"] .btn{border:0;border-radius:999px;background:var(--nm-card);color:var(--nm-fg);box-shadow:var(--nm-raise-sm);text-shadow:none;filter:none;transition:box-shadow .18s ease,color .18s ease,transform .12s ease,background-color .18s ease}
+:root[data-album-theme="softui"] .btn.btn-s,:root[data-album-theme="softui"] .btn-sm,:root[data-album-theme="softui"] #projectBar .btn,:root[data-album-theme="softui"] .bg-scan-actions .btn{box-shadow:var(--nm-raise-xs);border:0;border-radius:999px}
+:root[data-album-theme="softui"] .btn.btn-l,:root[data-album-theme="softui"] #pickPhotosOnly.btn,:root[data-album-theme="softui"] #resumeCacheBtn.btn{border-radius:16px}
+:root[data-album-theme="softui"] .btn:hover:not(:disabled){color:var(--nm-accent-ink);filter:none}
+:root[data-album-theme="softui"] .btn:active:not(:disabled),:root[data-album-theme="softui"] .btn.is-pressed{transform:translateY(1px);box-shadow:var(--nm-sink-sm)}
+:root[data-album-theme="softui"] .btn[aria-pressed="true"]{background:var(--nm-groove);color:var(--nm-accent-ink);box-shadow:var(--nm-sink-sm);font-weight:700}
+:root[data-album-theme="softui"] .btn:disabled{opacity:.5;box-shadow:none;cursor:not-allowed;transform:none}
+/* functional tints: Cloud/Sync, Collection, Admin, Danger, Neutral utility */
+:root[data-album-theme="softui"] .btn.btn-cloud,:root[data-album-theme="softui"] .btn-sm.btn-cloud{background:color-mix(in srgb,var(--su-cloud-base) var(--su-tint),var(--nm-card));color:var(--su-cloud)}
+:root[data-album-theme="softui"] .btn.btn-warm,:root[data-album-theme="softui"] .btn-sm.btn-warm,:root[data-album-theme="softui"] .btn.btn-gold,:root[data-album-theme="softui"] .btn.relink-btn{background:color-mix(in srgb,var(--su-warm-base) var(--su-tint),var(--nm-card));color:var(--su-warm)}
+:root[data-album-theme="softui"] .btn.btn-admin{background:color-mix(in srgb,var(--su-admin-base) var(--su-tint),var(--nm-card));color:var(--su-admin)}
+:root[data-album-theme="softui"] .btn.btn-danger{background:color-mix(in srgb,var(--su-danger-base) var(--su-tint),var(--nm-card));color:var(--su-danger)}
+:root[data-album-theme="softui"] .btn.btn-util{background:var(--nm-card);color:var(--nm-fg)}
+:root[data-album-theme="softui"] .btn.btn-cull,:root[data-album-theme="softui"] .btn-sm.btn-cull{background:var(--nm-card);color:var(--nm-fg);border:0}
+:root[data-album-theme="softui"] .btn.btn-story,:root[data-album-theme="softui"] .btn-sm.btn-story{background:var(--nm-card);color:var(--nm-accent-ink);border:0;font-weight:700}
+:root[data-album-theme="softui"][data-theme] .btn.btn-gold{background:color-mix(in srgb,var(--su-warm-base) var(--su-tint),var(--nm-card));color:var(--su-warm);border:0}
+:root[data-album-theme="softui"] .btn.btn-cloud:hover:not(:disabled){color:var(--su-cloud);background:color-mix(in srgb,var(--su-cloud-base) calc(var(--su-tint) + 6%),var(--nm-card))}
+:root[data-album-theme="softui"] .btn:is(.btn-warm,.btn-gold,.relink-btn):hover:not(:disabled){color:var(--su-warm);background:color-mix(in srgb,var(--su-warm-base) calc(var(--su-tint) + 6%),var(--nm-card))}
+:root[data-album-theme="softui"] .btn.btn-admin:hover:not(:disabled){color:var(--su-admin);background:color-mix(in srgb,var(--su-admin-base) calc(var(--su-tint) + 6%),var(--nm-card))}
+:root[data-album-theme="softui"] .btn.btn-danger:hover:not(:disabled){color:var(--su-danger);background:color-mix(in srgb,var(--su-danger-base) calc(var(--su-tint) + 6%),var(--nm-card))}
+/* Primary CTA: the source accent gradient, lit from within, with readable deep ink */
+:root[data-album-theme="softui"] .btn.primary,:root[data-album-theme="softui"] .btn.btn-primary,:root[data-album-theme="softui"] .btn.primary.btn-story{background:var(--nm-grad);color:var(--su-cta-ink);font-weight:800;box-shadow:var(--nm-cta-shadow);border:0}
+:root[data-album-theme="softui"] .btn.primary:hover:not(:disabled),:root[data-album-theme="softui"] .btn.btn-primary:hover:not(:disabled){color:var(--su-cta-ink);filter:brightness(1.04) saturate(1.05);box-shadow:6px 6px 14px var(--nm-lo),-5px -5px 12px var(--nm-hi),0 0 24px rgba(242,100,48,.36)}
+:root[data-album-theme="softui"] .btn.primary:active:not(:disabled),:root[data-album-theme="softui"] .btn.btn-primary:active:not(:disabled){transform:translateY(1px);box-shadow:inset 3px 3px 7px rgba(140,46,8,.38),inset -2px -2px 6px rgba(255,214,170,.45)}
+:root[data-album-theme="softui"] .btn.primary:disabled,:root[data-album-theme="softui"] .btn.btn-primary:disabled{background:var(--nm-groove);color:var(--nm-muted);box-shadow:none;opacity:.75}
+
+/* --- form controls: grooves, inset switches and lit checkboxes --- */
+:root[data-album-theme="softui"] :is(select,input[type=search],input[type=text],input[type=number],input[type=date],input:not([type]),textarea):not(.tn-range){background-color:var(--nm-groove);color:var(--nm-fg);border:0;box-shadow:var(--nm-sink-sm);border-radius:12px}
+:root[data-album-theme="softui"] select option{background:var(--nm-card);color:var(--nm-fg)}
+:root[data-album-theme="softui"] :is(input,select,textarea):focus-visible{outline:2px solid var(--nm-accent);outline-offset:2px}
+:root[data-album-theme="softui"] input[type=range]{accent-color:var(--nm-accent)}
+:root[data-album-theme="softui"] input[type=checkbox]:not([role=switch]){-webkit-appearance:none;appearance:none;width:22px;height:22px;margin:2px 0 0;border:0;border-radius:7px;background:var(--nm-groove);box-shadow:var(--nm-sink-sm);display:inline-grid;place-content:center;cursor:pointer;flex:none;transition:background .18s ease,box-shadow .18s ease}
+:root[data-album-theme="softui"] input[type=checkbox]:not([role=switch]):checked{background:var(--nm-grad);box-shadow:inset 1px 1px 2px rgba(255,255,255,.45),inset -1px -1px 2px rgba(140,46,8,.25),0 2px 7px rgba(242,100,48,.35)}
+:root[data-album-theme="softui"] input[type=checkbox]:not([role=switch]):checked::after{content:"";width:12px;height:7px;margin-top:-3px;border-left:2.5px solid var(--su-cta-ink);border-bottom:2.5px solid var(--su-cta-ink);transform:rotate(-45deg)}
+:root[data-album-theme="softui"] input[type=checkbox]:not([role=switch]):disabled{opacity:.5;cursor:not-allowed}
+:root[data-album-theme="softui"] .tog input[type=checkbox]:checked{background:#C2475A;box-shadow:inset 1px 1px 2px rgba(255,255,255,.3),0 2px 7px rgba(194,71,90,.35)}
+:root[data-album-theme="softui"] .tog input[type=checkbox]:checked::after{border-color:#fff}
+:root[data-album-theme="softui"] .sync-toggle{color:var(--nm-fg);font-weight:600}
+:root[data-album-theme="softui"] .sync-toggle input{-webkit-appearance:none;appearance:none;width:46px;height:26px;margin:0;flex:none;border-radius:999px;background:var(--nm-groove);box-shadow:var(--nm-sink-sm);position:relative;cursor:pointer;transition:background .25s ease}
+:root[data-album-theme="softui"] .sync-toggle input::after{content:"";position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:50%;background:var(--nm-card);box-shadow:2px 2px 4px var(--nm-lo-strong),-1px -1px 2px var(--nm-hi);transition:transform .32s cubic-bezier(.34,1.56,.64,1),background .2s ease}
+:root[data-album-theme="softui"] .sync-toggle input:checked{background:color-mix(in srgb,var(--nm-accent) 16%,var(--nm-groove))}
+:root[data-album-theme="softui"] .sync-toggle input:checked::after{transform:translateX(20px);background:radial-gradient(circle at 35% 30%,#FF9A62,#F26430 60%,#D94E1E);box-shadow:2px 3px 6px rgba(120,60,20,.35),inset 1px 1px 2px rgba(255,255,255,.45)}
+:root[data-album-theme="softui"] progress,:root[data-album-theme="softui"] .ai-progress{-webkit-appearance:none;appearance:none;height:10px;border:0;border-radius:999px;background:var(--nm-groove);box-shadow:var(--nm-sink-sm);overflow:hidden}
+:root[data-album-theme="softui"] progress::-webkit-progress-bar{background:var(--nm-groove);border-radius:999px}
+:root[data-album-theme="softui"] progress::-webkit-progress-value{background:var(--nm-grad);border-radius:999px}
+:root[data-album-theme="softui"] progress::-moz-progress-bar{background:var(--nm-grad);border-radius:999px}
+
+/* --- segmented controls and tabs: a raised bar whose chosen key stays pressed in --- */
+:root[data-album-theme="softui"] .seg{background:var(--nm-card);border:0;border-radius:999px;padding:4px;gap:2px;box-shadow:var(--nm-raise-xs)}
+:root[data-album-theme="softui"] .seg button{border:0;background:transparent;color:var(--nm-muted);border-radius:999px;font-weight:600;box-shadow:none}
+:root[data-album-theme="softui"] .seg button:hover{color:var(--nm-fg)}
+:root[data-album-theme="softui"] .seg button[aria-pressed="true"],:root[data-album-theme="softui"] .church-tabs button[aria-selected="true"]{background:var(--nm-groove);color:var(--nm-accent-ink);font-weight:800;box-shadow:var(--nm-sink-sm)}
+:root[data-album-theme="softui"] .hub #langSeg{background:var(--nm-card);border:0;box-shadow:var(--nm-raise-xs)}
+:root[data-album-theme="softui"] .hub #langSeg button{color:var(--nm-muted)}
+:root[data-album-theme="softui"] .hub #langSeg button[aria-pressed="true"]{background:var(--nm-groove);color:var(--nm-accent-ink);box-shadow:var(--nm-sink-sm)}
+
+/* --- hub --- */
+:root[data-album-theme="softui"] .hubin{background:var(--nm-card);border:0;border-radius:24px;box-shadow:var(--nm-raise)}
+:root[data-album-theme="softui"] .hub-badge{background:var(--nm-grad);color:#fff;transform:none;border-radius:14px;box-shadow:var(--nm-raise-sm),inset 1px 1px 2px rgba(255,255,255,.35)}
+:root[data-album-theme="softui"] .hub .brand h1{font-weight:900;letter-spacing:.03em}
+:root[data-album-theme="softui"] .hub-sub{color:var(--nm-muted)}
+:root[data-album-theme="softui"] .hub .tools #themePickerBtn.theme-picker{border:0;border-radius:999px;background:var(--nm-card);color:var(--nm-fg);box-shadow:var(--nm-raise-xs)}
+:root[data-album-theme="softui"] .hub .tools #themePickerBtn.theme-picker:active{box-shadow:var(--nm-sink-sm)}
+:root[data-album-theme="softui"] .hub .tools #themePickerBtn strong{color:var(--nm-accent-ink)}
+/* picker swatch: a miniature Soft UI tile (a content line over an orange pill); inner shading only, so nothing can be clipped */
+.theme-picker[data-theme="softui"] .theme-swatch{display:block;flex:none;width:28px;height:22px;box-sizing:border-box;border:1px solid rgba(150,144,130,.55);border-radius:7px;transform:none;background:linear-gradient(90deg,#F26430,#F29F3D) 50% 74%/64% 4px no-repeat,linear-gradient(#CFCAC0,#CFCAC0) 30% 32%/34% 2.5px no-repeat,linear-gradient(145deg,#FBFAF7 0%,#EAE8E2 60%,#DEDAD1 100%);box-shadow:inset 1px 1px 1px rgba(255,255,255,.95),inset -1px -1px 2px rgba(150,144,130,.35)}
+:root[data-theme="dark"] .theme-picker[data-theme="softui"] .theme-swatch{border-color:rgba(255,255,255,.14);background:linear-gradient(90deg,#F26430,#F2B33D) 50% 74%/64% 4px no-repeat,linear-gradient(#4A5263,#4A5263) 30% 32%/34% 2.5px no-repeat,linear-gradient(145deg,#2A303D 0%,#1E232F 60%,#161A23 100%);box-shadow:inset 1px 1px 1px rgba(255,255,255,.09),inset -1px -1px 2px rgba(0,0,0,.55)}
+.hub #themePickerBtn[data-theme="softui"] .theme-swatch{width:28px;height:22px}
+/* the day/night switch from 這首我會: an inset track with an orange knob */
+:root[data-album-theme="softui"] .hub .tools #themeBtn{position:relative;display:block;width:62px;min-width:62px;height:34px;padding:0;border:0;border-radius:999px;background:var(--nm-groove);box-shadow:var(--nm-sink-sm);color:var(--nm-muted)}
+:root[data-album-theme="softui"] .hub .tools #themeBtn::before{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FF9A62,#F26430 60%,#D94E1E);box-shadow:2px 3px 6px rgba(120,60,20,.35),inset 1px 1px 2px rgba(255,255,255,.45);transition:transform .38s cubic-bezier(.34,1.56,.64,1)}
+:root[data-album-theme="softui"][data-theme="dark"] .hub .tools #themeBtn::before{transform:translateX(28px)}
+:root[data-album-theme="softui"] .hub .tools #themeBtn svg{position:absolute;top:50%;width:15px;height:15px;transform:translateY(-50%);pointer-events:none}
+:root[data-album-theme="softui"] .hub .tools #themeBtn .i-moon{right:9px}
+:root[data-album-theme="softui"] .hub .tools #themeBtn .i-sun{left:9px}
+:root[data-album-theme="softui"] .hub .account-wrap{border-top:1px solid var(--nm-line)}
+:root[data-album-theme="softui"] .hub .account-group,:root[data-album-theme="softui"] .hub .backup-group{background:var(--nm-groove);border:0;border-radius:999px;box-shadow:var(--nm-sink-sm);padding:5px 6px}
+:root[data-album-theme="softui"] .hub .account-group{padding-left:8px}
+:root[data-album-theme="softui"] .hub .cloud-account img{box-shadow:var(--nm-raise-xs);border:2px solid var(--nm-card)}
+:root[data-album-theme="softui"] .hub .account-name{color:var(--nm-fg)}
+:root[data-album-theme="softui"] .provider-badge{background:color-mix(in srgb,var(--su-cloud-base) var(--su-tint),var(--nm-card));color:var(--su-cloud)}
+
+/* --- steps navigation: raised tabs, the current one pressed with an accent rule --- */
+:root[data-album-theme="softui"] .steps{background:transparent;border:0;border-radius:0;padding:10px 12px 14px;margin-bottom:8px;gap:10px}
+:root[data-album-theme="softui"] .steps button{position:relative;border:0;border-radius:999px;background:var(--nm-card);color:var(--nm-muted);box-shadow:var(--nm-raise-xs);font-weight:600;min-height:40px;padding:6px 16px}
+:root[data-album-theme="softui"] .steps button.past:not(.on):not(:disabled){background:var(--nm-card);color:var(--nm-fg);border:0}
+:root[data-album-theme="softui"] .steps button.on{background:var(--nm-groove);color:var(--nm-accent-ink);font-weight:800;box-shadow:var(--nm-sink-sm);border:0}
+:root[data-album-theme="softui"] .steps button.on::after{content:"";position:absolute;left:50%;bottom:5px;width:16px;height:3px;margin-left:-8px;border-radius:999px;background:var(--nm-grad)}
+:root[data-album-theme="softui"] .steps button:disabled{box-shadow:none;background:transparent;opacity:.5}
+:root[data-album-theme="softui"] .steps button:hover:not(:disabled):not(.on){color:var(--nm-accent-ink)}
+
+/* --- bars under the hub --- */
+:root[data-album-theme="softui"] .action-bar{background:var(--nm-card);border:0;border-radius:20px;padding:10px 14px;box-shadow:var(--nm-raise-sm)}
+:root[data-album-theme="softui"] #projectName{font-family:var(--nm-serif);font-weight:800;color:var(--nm-fg)}
+:root[data-album-theme="softui"] #projectBar #topExportBar{border-left-color:var(--nm-line)}
+:root[data-album-theme="softui"] #batchBar .count-badge{background:var(--nm-groove);color:var(--nm-muted);box-shadow:var(--nm-sink-sm)}
+:root[data-album-theme="softui"] #batchBar.has-selection .count-badge{color:var(--nm-accent-ink)}
+:root[data-album-theme="softui"] #batchBar .bar-actions .btn:disabled{box-shadow:none;opacity:.45}
+:root[data-album-theme="softui"] .bg-scan-in{background:var(--nm-card);border:0;border-radius:20px;box-shadow:var(--nm-raise-sm)}
+:root[data-album-theme="softui"] .bg-scan-phase,:root[data-album-theme="softui"] .bg-scan-phase[data-phase]{background:var(--nm-groove);color:var(--nm-accent-ink);border:0;box-shadow:var(--nm-sink-sm)}
+:root[data-album-theme="softui"] .bg-scan-phase[data-phase="faces"]{color:var(--su-cloud)}
+:root[data-album-theme="softui"] .bg-scan-phase[data-phase="paused"]{color:var(--nm-muted)}
+:root[data-album-theme="softui"] .bg-scan-track,:root[data-album-theme="softui"] .bar,:root[data-album-theme="softui"] .score-track{height:10px;background:var(--nm-groove);box-shadow:var(--nm-sink-sm);border-radius:999px}
+:root[data-album-theme="softui"] .score-track{height:7px}
+:root[data-album-theme="softui"] .bg-scan-track i,:root[data-album-theme="softui"] .bar i,:root[data-album-theme="softui"] .score-track i{background:var(--nm-grad);box-shadow:0 0 8px rgba(242,100,48,.35)}
+:root[data-album-theme="softui"] .bg-scan-pill{background:color-mix(in srgb,var(--su-cloud-base) var(--su-tint),var(--nm-card));color:var(--su-cloud);border:0;box-shadow:var(--nm-raise-xs)}
+:root[data-album-theme="softui"] .next-batch-in{background:var(--nm-card);border:0;border-left:4px solid var(--nm-accent);border-radius:18px;box-shadow:var(--nm-raise-sm)}
+:root[data-album-theme="softui"] .next-batch-in strong{color:var(--nm-accent-ink)}
+
+/* --- panels, notes and the hero --- */
+:root[data-album-theme="softui"] .panel{background:var(--nm-card);border:0;border-radius:24px;box-shadow:var(--nm-raise)}
+:root[data-album-theme="softui"] .note{background:var(--warn-bg);color:var(--su-warm);border-radius:16px;box-shadow:var(--nm-sink-sm)}
+:root[data-album-theme="softui"] .note.info{background:var(--nm-groove);color:var(--nm-fg)}
+:root[data-album-theme="softui"] .chip{background:var(--nm-groove);color:var(--nm-fg);box-shadow:var(--nm-sink-sm);border-radius:999px}
+:root[data-album-theme="softui"] #s-pick.hero{background:var(--nm-card)}
+:root[data-album-theme="softui"] .hero .start h2{font-weight:900;text-shadow:0 1px 0 var(--nm-hi)}
+:root[data-album-theme="softui"] .hero .pickrow{gap:14px;padding:4px 2px 6px}
+:root[data-album-theme="softui"] .hero .wall{border:0;border-radius:24px;background:radial-gradient(circle at 86% 8%,rgba(242,159,61,.16),transparent 45%),var(--nm-groove);box-shadow:var(--nm-sink)}
+:root[data-album-theme="softui"] .wall .string{border-bottom-color:color-mix(in srgb,var(--nm-muted) 70%,transparent)}
+:root[data-album-theme="softui"] .wall .pol{background:#FBFAF7;border-radius:6px;box-shadow:5px 6px 12px var(--nm-lo-strong),-3px -3px 8px var(--nm-hi)}
+:root[data-album-theme="softui"][data-theme="dark"] .wall .pol{background:#ECE9E2}
+:root[data-album-theme="softui"] .wall .tape{background:rgba(242,159,61,.55)}
+:root[data-album-theme="softui"] .steps3 .st{background:var(--nm-card);border:0;border-radius:20px;box-shadow:var(--nm-raise-sm)}
+:root[data-album-theme="softui"] .steps3 .num{background:var(--nm-card);color:var(--nm-accent-ink);transform:none;border-radius:50%;box-shadow:var(--nm-raise-xs);font-weight:900}
+:root[data-album-theme="softui"] .steps3 .st1 .num{background:var(--nm-grad);color:var(--su-cta-ink)}
+:root[data-album-theme="softui"] .steps3 span:not(.num){color:var(--nm-muted)}
+:root[data-album-theme="softui"] .hero .more{background:var(--nm-groove);border:0;border-radius:22px;box-shadow:var(--nm-sink)}
+:root[data-album-theme="softui"] .trust svg,:root[data-album-theme="softui"] .hero .trust svg{color:var(--nm-accent-ink)}
+:root[data-album-theme="softui"] .opts .opt-select select{background-color:var(--nm-card);box-shadow:var(--nm-raise-xs)}
+:root[data-album-theme="softui"] .ios-speed-tip{background:var(--nm-groove);color:var(--nm-fg);border:0;border-left:4px solid var(--nm-accent);border-radius:16px;box-shadow:var(--nm-sink-sm)}
+:root[data-album-theme="softui"] .ios-speed-tip svg{color:var(--nm-accent-ink)}
+:root[data-album-theme="softui"] .resume-banner{background:var(--nm-card);color:var(--nm-fg);border:0;border-left:4px solid var(--nm-accent);border-radius:20px;box-shadow:var(--nm-raise-sm)}
+:root[data-album-theme="softui"] .resume-banner p{color:var(--nm-muted)}
+:root[data-album-theme="softui"] .resume-banner strong{color:var(--nm-fg)}
+:root[data-album-theme="softui"] .resume-banner .btn{border-radius:16px}
+
+/* --- scanning --- */
+:root[data-album-theme="softui"] .scanpic{background:var(--nm-groove);border-radius:20px;box-shadow:var(--nm-sink);overflow:hidden}
+:root[data-album-theme="softui"] .scanpic.mount>i{display:none}
+:root[data-album-theme="softui"] .scanfile{color:var(--nm-muted)}
+
+/* --- photo cards: raised prints that press in when chosen --- */
+:root[data-album-theme="softui"] .tiles{gap:20px 16px}
+:root[data-album-theme="softui"] .tile,:root[data-album-theme="softui"] .cat-card{background:var(--nm-card);color:var(--nm-fg);padding:8px 8px 10px;border:0;border-radius:16px;box-shadow:var(--nm-raise-sm);transition:box-shadow .18s ease,transform .18s ease}
+:root[data-album-theme="softui"] .tile:hover,:root[data-album-theme="softui"] .cat-card:hover{transform:translateY(-2px);box-shadow:6px 6px 13px var(--nm-lo),-6px -6px 13px var(--nm-hi)}
+:root[data-album-theme="softui"] .tile:active,:root[data-album-theme="softui"] .cat-card:active{transform:none;box-shadow:var(--nm-sink-sm)}
+:root[data-album-theme="softui"] .tile .thumb,:root[data-album-theme="softui"] .tile canvas,:root[data-album-theme="softui"] .cat-card canvas{border-radius:10px;overflow:hidden;background:var(--nm-groove)}
+:root[data-album-theme="softui"] .tile figcaption{color:var(--nm-muted);padding-top:8px}
+:root[data-album-theme="softui"] .tile .tog{color:var(--nm-fg)}
+:root[data-album-theme="softui"] .tile.drop .tog{color:var(--su-danger)}
+:root[data-album-theme="softui"] .mount>i{background:var(--nm-accent-2)}
+:root[data-album-theme="softui"] .badge{background:var(--nm-card);color:var(--nm-fg);border-radius:999px;box-shadow:var(--nm-raise-xs)}
+:root[data-album-theme="softui"] .selection-check{top:12px;right:12px;width:32px;height:32px;background:var(--nm-card);border:0;box-shadow:3px 3px 7px rgba(0,0,0,.18),-2px -2px 5px var(--nm-hi)}
+:root[data-album-theme="softui"] .selection-check input[type=checkbox]{margin:0;width:20px;height:20px;border-radius:50%}
+:root[data-album-theme="softui"] .is-selected{outline:2px solid var(--nm-accent)!important;outline-offset:4px!important;border-radius:18px}
+:root[data-album-theme="softui"] .is-selected>.tile,:root[data-album-theme="softui"] .is-selected>.cat-card{box-shadow:var(--nm-sink-sm);transform:none}
+:root[data-album-theme="softui"] .grp,:root[data-album-theme="softui"] .cl{border-top-color:var(--nm-line)}
+:root[data-album-theme="softui"] .act{background:var(--nm-card);border-top:0;box-shadow:0 -10px 18px -14px var(--nm-lo-strong);border-radius:0 0 24px 24px}
+:root[data-album-theme="softui"] .cl-faces img,:root[data-album-theme="softui"] .fz img{box-shadow:var(--nm-raise-xs);border:2px solid var(--nm-card)}
+:root[data-album-theme="softui"] .cl-name input,:root[data-album-theme="softui"] .field select{border:0}
+
+/* --- timeline, places, memories --- */
+:root[data-album-theme="softui"] #s-timeline details,:root[data-album-theme="softui"] .android-guide details{background:var(--nm-groove);border:0;border-radius:18px;box-shadow:var(--nm-sink-sm)}
+:root[data-album-theme="softui"] #s-timeline details :is(select,input[type=search]){background-color:var(--nm-card);box-shadow:var(--nm-raise-xs)}
+:root[data-album-theme="softui"] #placesList details{background:var(--nm-card);border:0;border-radius:18px;box-shadow:var(--nm-raise-sm);margin:14px 0}
+:root[data-album-theme="softui"] #placesList summary canvas{border-radius:12px;box-shadow:var(--nm-raise-xs)}
+:root[data-album-theme="softui"] .timeline-head h3,:root[data-album-theme="softui"] .timeline-group h3{color:var(--nm-fg)}
+:root[data-album-theme="softui"] .memories-card{background:var(--nm-card);color:var(--nm-fg);border:0;border-radius:22px;box-shadow:var(--nm-raise-sm)}
+:root[data-album-theme="softui"] .memories-head h3{color:var(--nm-accent-ink)}
+:root[data-album-theme="softui"] .memories-head p{color:var(--nm-muted)}
+:root[data-album-theme="softui"] .memory-strip{padding:10px 12px 16px}
+:root[data-album-theme="softui"] .memory-pol{background:#FBFAF7;box-shadow:4px 5px 10px var(--nm-lo-strong),-3px -3px 7px var(--nm-hi)}
+:root[data-album-theme="softui"][data-theme="dark"] .memory-pol{background:#2A303D}
+:root[data-album-theme="softui"] .memory-pol figcaption{color:var(--nm-muted)}
+:root[data-album-theme="softui"][data-theme="light"] .memory-pol figcaption{color:#4A4F5C}
+:root[data-album-theme="softui"] .pick-rank{background:rgba(27,31,42,.78)}
+
+/* --- church scenes, comparison wall, then & now --- */
+:root[data-album-theme="softui"] .church-chip{background:var(--nm-card);color:var(--nm-fg);border:0;border-left:4px solid var(--scene);box-shadow:var(--nm-raise-xs)}
+:root[data-album-theme="softui"] .church-chip[aria-pressed="true"]{background:color-mix(in srgb,var(--scene) 16%,var(--nm-groove));color:var(--nm-fg);box-shadow:var(--nm-sink-sm);border-left-color:var(--scene)}
+:root[data-album-theme="softui"] .church-chip[aria-pressed="true"] .church-chip-count{background:var(--nm-card);color:var(--nm-fg)}
+:root[data-album-theme="softui"] .cmp-wall{padding:10px 12px 16px}
+:root[data-album-theme="softui"] .cmp-col,:root[data-album-theme="softui"] .tn-card{background:var(--nm-card);border:0;border-radius:18px;box-shadow:var(--nm-raise-sm)}
+:root[data-album-theme="softui"] .cmp-head{border-bottom-color:var(--nm-line)}
+:root[data-album-theme="softui"] .cmp-thumb{border-radius:8px}
+:root[data-album-theme="softui"] .cmp-more{background:var(--nm-groove);box-shadow:var(--nm-sink-sm);border-radius:8px}
+:root[data-album-theme="softui"] .tn-pol{background:#FBFAF7;box-shadow:3px 4px 9px var(--nm-lo-strong),-2px -2px 6px var(--nm-hi)}
+:root[data-album-theme="softui"][data-theme="dark"] .tn-pol{background:#2A303D}
+:root[data-album-theme="softui"] .ex-opt{background:var(--nm-card);border:0;border-left:5px solid var(--scene);box-shadow:var(--nm-raise-xs)}
+:root[data-album-theme="softui"] .ex-opt[aria-checked="true"]{background:color-mix(in srgb,var(--scene) 16%,var(--nm-groove));color:var(--nm-fg);box-shadow:var(--nm-sink-sm)}
+:root[data-album-theme="softui"] .ex-row{background:var(--nm-groove);border:0;box-shadow:var(--nm-sink-sm)}
+
+/* --- on-device AI search --- */
+:root[data-album-theme="softui"] .ai-panel{background:var(--nm-card);border:0;border-radius:22px;box-shadow:var(--nm-raise-sm)}
+:root[data-album-theme="softui"] .ai-chip{background:var(--nm-card);color:var(--nm-fg);border:0;box-shadow:var(--nm-raise-xs);min-height:34px}
+:root[data-album-theme="softui"] .ai-chip:hover{color:var(--nm-accent-ink)}
+:root[data-album-theme="softui"] .ai-chip:active{box-shadow:var(--nm-sink-sm)}
+:root[data-album-theme="softui"] .ai-opt{border-top-color:var(--nm-line)}
+:root[data-album-theme="softui"] .query-drop{border:0;background:var(--nm-groove);box-shadow:var(--nm-sink);border-radius:18px}
+
+/* --- dialogs --- */
+:root[data-album-theme="softui"] dialog{background:var(--nm-card);color:var(--nm-fg);border:0;border-radius:24px;box-shadow:16px 16px 40px var(--nm-lo-strong),-8px -8px 24px var(--nm-hi)}
+:root[data-album-theme="softui"] dialog::backdrop{background:var(--su-backdrop);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+:root[data-album-theme="softui"] dialog h3{border-bottom-color:var(--nm-line)}
+:root[data-album-theme="softui"] dialog>.dialog-footer{border-top-color:var(--nm-line)}
+:root[data-album-theme="softui"] .cloud-session,:root[data-album-theme="softui"] .admin-user-card{background:var(--nm-groove);border:0;border-radius:16px;box-shadow:var(--nm-sink-sm)}
+:root[data-album-theme="softui"] .admin-tabs{background:var(--nm-groove);box-shadow:var(--nm-sink-sm);border-radius:999px;padding:5px}
+:root[data-album-theme="softui"] .admin-tabs .btn[aria-selected="true"]{background:color-mix(in srgb,var(--su-admin-base) calc(var(--su-tint) + 8%),var(--nm-card));color:var(--su-admin);box-shadow:var(--nm-raise-xs)}
+:root[data-album-theme="softui"] .operation-count{background:var(--nm-card);color:var(--nm-muted)}
+:root[data-album-theme="softui"] .krow{border-bottom-color:var(--nm-line)}
+:root[data-album-theme="softui"] #copyBox{border:0;background:var(--nm-groove);box-shadow:var(--nm-sink-sm);border-radius:14px}
+:root[data-album-theme="softui"] #termsActions .terms-agree{border-color:var(--nm-line)}
+
+/* theme picker */
+@media(min-width:900px){.theme-options{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:899px){.theme-option[data-theme-option="softui"]{grid-column:1/-1}}
+:root[data-album-theme="softui"] .theme-options{gap:16px;padding:6px}
+:root[data-album-theme="softui"] .theme-option{background:var(--nm-card);color:var(--nm-fg);border:0;border-radius:18px;padding:10px;box-shadow:var(--nm-raise-sm)}
+:root[data-album-theme="softui"] .theme-option:hover{box-shadow:6px 6px 13px var(--nm-lo),-6px -6px 13px var(--nm-hi)}
+:root[data-album-theme="softui"] .theme-option[aria-checked="true"]{outline:0;background:var(--nm-groove);box-shadow:var(--nm-sink-sm),inset 0 0 0 2px var(--nm-accent)}
+:root[data-album-theme="softui"] .theme-option[aria-checked="true"] .theme-active{color:var(--nm-accent-ink)}
+:root[data-album-theme="softui"] .theme-caption{color:var(--nm-muted)}
+:root[data-album-theme="softui"] .theme-preview{border-radius:12px}
+.preview-softui{background:#EAE8E2;border-radius:12px;gap:9%;padding-bottom:16px;box-shadow:inset 0 0 0 1px rgba(160,155,142,.18)}
+.preview-softui i{width:22%;height:52%;padding:4px;border-radius:9px;background:linear-gradient(145deg,#aebbac 0 45%,#6b8675 46% 62%,#d4c6a9 63%) content-box,#F2F0EB;box-shadow:4px 4px 8px rgba(174,170,158,.62),-4px -4px 8px rgba(255,255,255,.95)}
+.preview-softui i:nth-child(2){background:linear-gradient(145deg,#e7c9a2 0 40%,#c8643c 41% 58%,#f3dcc0 59%) content-box,#E0DDD5;box-shadow:inset 3px 3px 6px rgba(174,170,158,.6),inset -3px -3px 6px rgba(255,255,255,.9)}
+.preview-softui b{position:absolute;left:50%;bottom:10px;width:40%;height:12px;margin-left:-20%;border-radius:999px;background:linear-gradient(90deg,#F26430,#F29F3D);box-shadow:2px 2px 5px rgba(174,170,158,.7),-2px -2px 5px #fff}
+
+/* --- lightbox, toast, footer --- */
+:root[data-album-theme="softui"] #lightbox{background:rgba(14,16,22,.94)}
+:root[data-album-theme="softui"] #lightbox .btn{background:#1E232F;color:#F5F3EE;border:0;box-shadow:4px 4px 9px rgba(0,0,0,.55),-3px -3px 8px rgba(255,255,255,.05)}
+:root[data-album-theme="softui"] #lightbox .btn:hover:not(:disabled){color:#F2B33D}
+:root[data-album-theme="softui"] #lightbox .btn:active,:root[data-album-theme="softui"] #lightbox .btn[aria-pressed="true"]{background:#131720;color:#F2B33D;box-shadow:inset 2px 2px 5px rgba(0,0,0,.65),inset -2px -2px 5px rgba(255,255,255,.05)}
+:root[data-album-theme="softui"] #lightbox .btn.btn-danger{color:#F4A7B2}
+:root[data-album-theme="softui"] #lightbox #lbClose{background:var(--nm-grad);color:var(--su-cta-ink);font-weight:800}
+:root[data-album-theme="softui"] .lb-score{background:var(--nm-card);color:var(--nm-fg);border-radius:18px;box-shadow:var(--nm-raise-sm)}
+:root[data-album-theme="softui"] .lb-score .aes-title,:root[data-album-theme="softui"] .lb-score .score-label,:root[data-album-theme="softui"] .lb-score .exif-sum dt{color:var(--nm-muted)}
+:root[data-album-theme="softui"] .lb-score .score-track{background:var(--nm-groove)}
+:root[data-album-theme="softui"] #toast{background:var(--nm-fg);color:var(--nm-bg);border-radius:999px;padding:10px 18px;box-shadow:var(--nm-raise)}
+:root[data-album-theme="softui"] footer{color:var(--nm-muted)}
+
+/* --- fullscreen studios --- */
+:root[data-album-theme="softui"] .ss-dlg,:root[data-album-theme="softui"] dialog.tn-dlg{background:#12151C;color:#F5F3EE}
+:root[data-album-theme="softui"] .ss-stage{background:radial-gradient(ellipse at center,#1E232F 0%,#0E1117 75%);box-shadow:inset 4px 4px 10px rgba(0,0,0,.6),inset -3px -3px 8px rgba(255,255,255,.04);border-radius:18px}
+:root[data-album-theme="softui"] .ss-dlg .btn:not(.primary):not(.btn-warm):not(.ss-close),:root[data-album-theme="softui"] dialog.tn-dlg .btn:not(.btn-story):not(.primary){background:#1E232F;color:#F5F3EE;border:0;box-shadow:4px 4px 9px rgba(0,0,0,.55),-3px -3px 8px rgba(255,255,255,.05)}
+:root[data-album-theme="softui"] .ss-dlg .btn.ss-close{background:var(--nm-grad);color:var(--su-cta-ink);border:0}
+:root[data-album-theme="softui"] .ss-dlg .seg,:root[data-album-theme="softui"] .tn-dlg .seg{background:#1E232F;box-shadow:3px 3px 7px rgba(0,0,0,.5),-2px -2px 6px rgba(255,255,255,.05)}
+:root[data-album-theme="softui"] .ss-dlg .seg button,:root[data-album-theme="softui"] .tn-dlg .seg button{color:#C9CEDA}
+:root[data-album-theme="softui"] .ss-dlg .seg button[aria-pressed="true"],:root[data-album-theme="softui"] .tn-dlg .seg button[aria-pressed="true"]{background:#131720;color:#F2B33D;box-shadow:inset 2px 2px 5px rgba(0,0,0,.65),inset -2px -2px 5px rgba(255,255,255,.05)}
+:root[data-album-theme="softui"] .ss-counter,:root[data-album-theme="softui"] .ss-cap-meta,:root[data-album-theme="softui"] .ss-hint{color:#AEB5C3}
+:root[data-album-theme="softui"] .tn-dlg .church-field{color:#D6DAE3}
+:root[data-album-theme="softui"] .tn-dlg .church-field select{background-color:#131720;color:#F5F3EE;box-shadow:inset 2px 2px 5px rgba(0,0,0,.65),inset -2px -2px 5px rgba(255,255,255,.05)}
+:root[data-album-theme="softui"] .tn-handle{background:var(--nm-grad);color:var(--su-cta-ink)}
+:root[data-album-theme="softui"] .tn-sfig{background:#ECE9E2}
+:root[data-album-theme="softui"] .cull-dlg{background:var(--nm-bg)}
+:root[data-album-theme="softui"] .cull-card{background:var(--nm-card);border-radius:18px;box-shadow:var(--nm-raise)}
+:root[data-album-theme="softui"] .cull-img{background:var(--nm-groove);border-radius:10px}
+:root[data-album-theme="softui"] .cull-name{color:var(--nm-muted)}
+:root[data-album-theme="softui"] .cull-dlg .cull-actions .btn{border-radius:18px;box-shadow:var(--nm-raise-sm)}
+:root[data-album-theme="softui"] .cull-dlg .cull-actions .btn:active{box-shadow:inset 3px 3px 7px rgba(0,0,0,.28)}
+:root[data-album-theme="softui"] .cull-dlg .cull-actions .btn.cull-trash{background:#B83A4C;color:#fff}
+:root[data-album-theme="softui"] .cull-dlg .cull-actions .btn.cull-keep{background:#2F6B4F;color:#fff}
+:root[data-album-theme="softui"] .cull-dlg .cull-actions .btn.cull-fav{background:var(--nm-grad);color:var(--su-cta-ink)}
+:root[data-album-theme="softui"] .sv-dlg{background:var(--nm-bg)}
+:root[data-album-theme="softui"] .sv-field input,:root[data-album-theme="softui"] .sv-field select{border:0}
+:root[data-album-theme="softui"] .sv-item{background:var(--nm-groove);border:0;border-radius:16px;box-shadow:var(--nm-sink-sm)}
+:root[data-album-theme="softui"] .sv-item.on{background:var(--nm-card);box-shadow:var(--nm-raise-xs)}
+:root[data-album-theme="softui"] .sv-thumb{border:3px solid var(--nm-card);border-radius:8px;box-shadow:var(--nm-raise-xs)}
+:root[data-album-theme="softui"] .sv-stage{background:var(--nm-groove);box-shadow:var(--nm-sink);border-radius:20px;padding:14px}
+:root[data-album-theme="softui"] .sv-canvas{border-radius:10px;box-shadow:var(--nm-raise-sm)}
+
+/* --- mobile bottom bar: the floating dock capsule from 這首我會 --- */
+@media(max-width:640px){
+  :root[data-album-theme="softui"] .quickbar{left:14px;right:14px;gap:6px;padding:7px;background:var(--nm-card);border:0;border-radius:26px;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:8px 8px 20px var(--nm-lo),-8px -8px 20px var(--nm-hi)}
+  :root[data-album-theme="softui"] .quickbar .qb{border:0;border-radius:20px;background:transparent;color:var(--nm-fg);box-shadow:none;min-height:52px}
+  :root[data-album-theme="softui"] .quickbar .qb:active{transform:none;background:var(--nm-groove);box-shadow:var(--nm-sink-sm)}
+  :root[data-album-theme="softui"] .quickbar .qb-pick{background:var(--nm-grad);color:var(--su-cta-ink);box-shadow:var(--nm-raise-xs),0 0 14px rgba(242,100,48,.25)}
+  :root[data-album-theme="softui"] .quickbar .qb-cloud svg{color:var(--su-cloud)}
+  :root[data-album-theme="softui"] .quickbar .qb-fav svg{color:var(--su-warm)}
+  :root[data-album-theme="softui"] .panel{box-shadow:var(--nm-raise-sm);border-radius:20px}
+  :root[data-album-theme="softui"] .hubin{box-shadow:var(--nm-raise-sm)}
+  :root[data-album-theme="softui"] .hub .account-group,:root[data-album-theme="softui"] .hub .backup-group{border-radius:18px}
+  :root[data-album-theme="softui"] .steps{padding:8px 10px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-album-theme="softui"] .hub .tools #themeBtn::before,:root[data-album-theme="softui"] .sync-toggle input::after{transition:none}
+}
+/* v3.5.0 layout refinements */
+.pickrow{align-items:center}
+.hub .backup-group #collectionsBtn{margin-left:2px}
+@media(max-width:640px){
+  .hub .backup-group .btn-drive{flex:0 1 auto;padding-left:12px;padding-right:12px}
+  .hub .sync-toggle{padding:0 2px;gap:6px;font-size:12.5px}
+  :root[data-album-theme="softui"] .hub .account-wrap{margin-top:2px;padding:6px;gap:6px;border-top:0;border-radius:18px;background:var(--nm-groove);box-shadow:var(--nm-sink-sm)}
+  :root[data-album-theme="softui"] .hub .account-group,:root[data-album-theme="softui"] .hub .backup-group{background:transparent;box-shadow:none;border-radius:0;padding:0 2px}
+  :root[data-album-theme="softui"] .hub .backup-group{padding-top:6px;border-top:1px solid var(--nm-line)}
+  :root[data-album-theme="softui"] .hub .account-group{padding-left:4px}
+}
+@media(max-width:640px){
+  .hub .backup-group .btn-drive{padding-left:11px;padding-right:11px}
+  :root[data-album-theme="softui"] .hub .account-wrap{padding:6px 4px}
+  :root[data-album-theme="softui"] .hub .backup-group{gap:4px;padding:6px 0 0}
+  :root[data-album-theme="softui"] .hub .sync-toggle input{width:42px;height:24px}
+  :root[data-album-theme="softui"] .hub .sync-toggle input::after{width:16px;height:16px}
+  :root[data-album-theme="softui"] .hub .sync-toggle input:checked::after{transform:translateX(18px)}
+}
+@media(min-width:641px){
+  .hub .account-group,.hub .backup-group{flex:1 1 100%}
+  .hub .backup-group #collectionsBtn{margin-left:auto}
+}
+/* v3.5.0 mobile polish: one tidy account row, a two-row project bar, a one-line selection zone */
+@media(max-width:640px){
+  /* the greeting right above already names the signed-in person, so on phones the name stays for screen readers only
+     and the account chips (整理紀錄 / 系統管理代理 / 登出) share one row */
+  .hub .account-group{position:relative}
+  .hub .account-id{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+  .hub .account-actions{display:contents}
+  .hub .btn-logout{order:1;margin-left:auto}
+  /* project bar: name + count with the export chips on the right, then the project pills */
+  #projectBar #projectName{flex:1 1 0;min-width:88px;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}
+  #projectBar #topExportBar{order:1;flex:none;flex-wrap:nowrap;margin:0 0 0 auto;padding:0;border:0}
+  #projectBar.project-bar::after{content:"";order:2;flex:1 0 100%;height:0;margin-bottom:-8px}
+  #projectBar #relinkFolderBtn{order:3}#projectBar #reselectBtn{order:4}#projectBar #restartProjectBtn{order:5}#projectBar #clearProjectBtn{order:6}
+}
+@media(max-width:400px){
+  :root body .hub .btn.btn-s{padding-left:9px;padding-right:9px}
+  :root body #projectBar .btn,:root body #batchBar .bar-select .btn{padding-left:10px;padding-right:10px}
+  #batchBar .bar-select{gap:5px}
+  #batchBar .count-badge{margin-left:2px;padding:2px 10px}
+}
+/* theme picker: 關閉 stays reachable on short phone screens */
+#themePickerDlg>.dialog-footer{position:sticky;bottom:-22px;z-index:2;margin:16px -20px -22px;padding:12px 20px 16px;background:var(--card);border-top:1px solid var(--line)}
+:root[data-album-theme="softui"] #themePickerDlg>.dialog-footer{border-top-color:var(--nm-line);box-shadow:0 -10px 18px -14px var(--nm-lo-strong)}
+@media(max-width:640px){#projectBar #projectName{word-break:keep-all}}
+@media(max-width:370px){:root body #projectBar #topExportBar .btn{padding-left:8px;padding-right:8px}#projectBar #topExportBar{gap:5px}}

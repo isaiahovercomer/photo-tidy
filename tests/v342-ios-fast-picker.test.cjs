@@ -102,9 +102,9 @@ test('樣式：暖色提示卡支援深色模式，按鈕與提示在 360／390 
  assert.doesNotMatch(block,/innerHTML|insertAdjacentHTML|outerHTML/);
 });
 
-test('版本 3.4.3 一致',()=>{
- assert.match(read('app.js'),/const VERSION = '3\.4\.3';/);
- assert.match(read('sw.js'),/const CACHE = 'album-keeper-v3\.4\.3-ios-heic';/);
- assert.match(read('functions/api/health.ts'),/version: '3\.4\.3'/);
- assert.match(read('CHANGELOG.md'),/^# v3\.4\.3 — /);
+test('版本 3.4.3 起一致（v3.5.0 起由 v350 測試鎖定新版號）',()=>{
+ const v=read('app.js').match(/const VERSION = '(3\.\d+\.\d+)';/)[1],ve=v.replace(/\./g,'\\.');
+ assert.match(read('sw.js'),new RegExp("const CACHE = 'album-keeper-v"+ve+"-"));assert.match(read('sw.js'),/'heic-meta\.js'/);
+ assert.match(read('functions/api/health.ts'),new RegExp("version: '"+ve+"'"));
+ assert.match(read('CHANGELOG.md'),/^# v3\.4\.3 — /m);
 });

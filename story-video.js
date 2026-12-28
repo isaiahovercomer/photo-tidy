@@ -257,7 +257,7 @@ function openStudio(dlg,ctx){
   left.append(grid,listHead,count,list);
   // preview
   const stage=mk('div','sv-stage'),canvas=mk('canvas','sv-canvas');canvas.setAttribute('role','img');canvas.setAttribute('aria-label',t('svPreview'));stage.append(canvas);
-  const actions=mk('div','sv-actions'),preview=btn('btn',t('svPreview')),exp=btn('btn primary btn-story',t('svExport'));actions.append(preview,exp);
+  const actions=mk('div','sv-actions'),preview=btn('btn btn-m',t('svPreview')),exp=btn('btn primary btn-story btn-l',t('svExport'));actions.append(preview,exp);
   const bar=mk('div','bar sv-bar'),fill=mk('i');bar.append(fill);bar.hidden=true;bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-label',t('svExport'));
   const status=mk('p','sv-status');status.setAttribute('role','status');
   right.append(stage,actions,bar,status);
