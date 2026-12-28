@@ -24,5 +24,7 @@ function buildMovePowerShellScript(moves){const {ok,skipped}=usable(moves),lines
 const UI_LANGS=['zh','zh-Hans','en'];
 function detectUiLang(languages,language){const first=String((languages&&languages[0])||language||'').toLowerCase();return /^zh(-|_|$)/.test(first)?'zh':'en';}
 function resolveUiLang(saved,languages,language){return UI_LANGS.includes(saved)?saved:detectUiLang(languages,language);}
-return {detectUiLang,resolveUiLang,detectPlatform,scriptSourcePath,buildIosPlanJson,crc32,buildZip,safeMove,psQuote,buildMoveShellScript,buildMovePowerShellScript};
+/* v3.4.3 選取按鈕配置：iOS 主按鈕改為「只選照片」（不含影片，系統挑選器較快），「選擇照片與影片」退為次要；能開資料夾的瀏覽器維持原樣。 */
+function pickerLayout(opts={}){const ios=!!opts.isIOS,dir=!!opts.canDir,photoFirst=ios&&!dir;return {pickDirHidden:!dir,photoOnlyHidden:!photoFirst,tipHidden:!ios,pickFilesPrimary:!dir&&!photoFirst,pickFilesKey:photoFirst?'pickFilesWithVideo':'pickFiles',quickKey:dir?'pickDir':photoFirst?'quickPickPhotos':'pickFiles',quickTarget:dir?'pickDir':photoFirst?'photoOnlyInput':'pickFiles',reselectInput:photoFirst?'photoOnlyInput':'fileInput'};}
+return {detectUiLang,resolveUiLang,detectPlatform,pickerLayout,scriptSourcePath,buildIosPlanJson,crc32,buildZip,safeMove,psQuote,buildMoveShellScript,buildMovePowerShellScript};
 });

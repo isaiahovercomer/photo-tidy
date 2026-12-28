@@ -1,6 +1,6 @@
 'use strict';
 /* 主恢復相簿收納師 Lord's Recovery Album Keeper — everything runs on the device; nothing is uploaded. */
-const VERSION = '3.4.2';
+const VERSION = '3.4.3';
 const CACHE_V = 2;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -353,8 +353,9 @@ async function getFile(it) {
 }
 /* What to show for a photo without its file: the cached thumbnail, the poster, a face, or a warm placeholder card. */
 const previewSrc = it => AlbumCacheResume.previewSrc(it);
-/* Width and height from the file header (JPEG, PNG), so large photos can be decoded small. */
+/* Width and height from the file header (JPEG, PNG, HEIC/HEIF after rotation), so large photos can be decoded small. */
 async function readDims(file) {
+  if (AlbumHeicMeta.isHeifFile(file)) return AlbumHeicMeta.heifDims(file);
   try {
     const buf = new DataView(await file.slice(0, 524288).arrayBuffer()); const n = buf.byteLength;
     if (n > 24 && buf.getUint32(0) === 0x89504e47) return { w: buf.getUint32(16), h: buf.getUint32(20) };
@@ -390,13 +391,12 @@ async function decodeHeif(file) {
     return canvas;
   } finally { images.forEach(x => x.free()); if (decoder.decoder) lib.heif_context_free(decoder.decoder); }
 }
+/* iPhone, iPad and Safari decode HEIC themselves; libheif is the fallback (and the only way elsewhere). */
+const heifNative = AlbumHeicMeta.newNativeState(), tryNativeHeif = AlbumHeicMeta.likelyNativeHeif(navigator.userAgent, navigator.maxTouchPoints);
 async function decode(file, maxSide, dims) {
-  if (/\.hei[cf]$/i.test(file.name)) {
-    const canvas = await decodeHeif(file);
-    const scale = maxSide ? Math.min(1, maxSide / Math.max(canvas.width, canvas.height)) : 1;
-    if (scale < 1) return createImageBitmap(canvas, { resizeWidth: Math.max(1, Math.round(canvas.width * scale)), resizeHeight: Math.max(1, Math.round(canvas.height * scale)), resizeQuality: 'medium' });
-    return createImageBitmap(canvas);
-  }
+  if (AlbumHeicMeta.isHeifFile(file)) return AlbumHeicMeta.decodeHeic({ file, maxSide, dims, tryNative: tryNativeHeif, state: heifNative, libheif: decodeHeif,
+    native: f => createImageBitmap(f, { imageOrientation: 'from-image' }),
+    resize: (src, w, h) => w ? createImageBitmap(src, { resizeWidth: w, resizeHeight: h, resizeQuality: 'medium' }) : createImageBitmap(src) });
   const opt = { imageOrientation: 'from-image' };
   if (maxSide && dims && Math.max(dims.w, dims.h) > maxSide) {
     if (dims.w >= dims.h) opt.resizeWidth = maxSide; else opt.resizeHeight = maxSide;
@@ -538,15 +538,18 @@ async function analyze(it, wantFaces, lane = MAIN_LANE) {
   let file;
   try { file = await getFile(it); } catch (e) { it.err = true; return; }
   it.size = file.size; it.mtime = file.lastModified; it.kind = kindOf(it, file);
-  it.exif = /\.jpe?g$/i.test(file.name) ? await readExif(file) : {};
+  it.exif = AlbumHeicMeta.hasExifFile(file) ? await readExif(file) : {};
   it.dateTime = it.exif.dateTime || file.lastModified;
   const key = it.cacheKey = cacheKeyFor(it, S.engine);
   const c = await DB.get('cache', key), current = c && c.v === CACHE_V ? c : null;
   if (current && (current.faces || !wantFaces)) {
     it.w = c.w; it.h = c.h; it.sharp = c.sharp; it.hi = c.hi; it.lo = c.lo; it.gray = c.gray; it.dur = c.dur; it.poster = c.poster;
     it.luminance = c.luminance; it.histogram = c.histogram; it.categories = c.categories; it.sceneVec = c.sceneVec; it.faces = usableFaces(c); it.cachedThumb = c.thumb || null;
-    // records from v3.4.0 have no name, date or thumbnail yet: add the cheap fields now so a later resume has them
-    if (!c.name || !c.path) DB.put('cache', key, { ...c, name: it.name, path: it.path, size: it.size, mtime: it.mtime, kind: it.kind, dateTime: it.dateTime, exif: it.exif });
+    // records from v3.4.0 have no name, date or thumbnail yet, and HEIC records before v3.4.3 have no EXIF or true size:
+    // add the cheap fields now (faces and everything else stay as they are) so a later resume has them
+    const dims = AlbumHeicMeta.isHeifFile(file) && it.kind === 'photo' ? await readDims(file) : null; if (dims) { it.w = dims.w; it.h = dims.h; }
+    if (!c.name || !c.path || c.dateTime !== it.dateTime || JSON.stringify(c.exif || {}) !== JSON.stringify(it.exif) || c.w !== it.w || c.h !== it.h)
+      DB.put('cache', key, { ...c, name: it.name, path: it.path, size: it.size, mtime: it.mtime, kind: it.kind, dateTime: it.dateTime, exif: it.exif, w: it.w, h: it.h });
     return;
   }
   if (it.kind === 'video') {
@@ -594,33 +597,8 @@ async function analyzeFaces(it) {
   await DB.put('cache', key, { ...fastFields(it), ...(current || {}), v: CACHE_V, engine: S.engine, dim: engineDim(), faces: it.faces });
 }
 
-/* Read EXIF from a bounded JPEG header; malformed metadata is ignored. */
-async function readExif(file) {
-  const result = {};
-  try {
-    const d = new DataView(await file.slice(0, 1048576).arrayBuffer());
-    if (d.getUint16(0) !== 0xffd8) return result;
-    let p = 2, base = 0;
-    while (p + 4 <= d.byteLength) { if (d.getUint8(p) !== 0xff) break; const marker = d.getUint8(p + 1); if (marker === 0xda || marker === 0xd9) break; const len = d.getUint16(p + 2); if (len < 2 || p + 2 + len > d.byteLength) break; if (marker === 0xe1 && len >= 8 && d.getUint32(p + 4) === 0x45786966 && d.getUint16(p + 8) === 0) { base = p + 10; break; } p += 2 + len; }
-    if (!base) return result;
-    const little = d.getUint16(base) === 0x4949, u16 = off => d.getUint16(off, little), u32 = off => d.getUint32(off, little);
-    if (u16(base + 2) !== 42) return result;
-    const sizes = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 };
-    const read = entry => {
-      const type = u16(entry + 2), count = u32(entry + 4), size = sizes[type]; if (!size || count > 10000) return null;
-      const off = count * size <= 4 ? entry + 8 : base + u32(entry + 8); if (off < base || off + count * size > d.byteLength) return null;
-      if (type === 2) { let str = ''; for (let i = 0; i < count && d.getUint8(off + i); i++) str += String.fromCharCode(d.getUint8(off + i)); return str; }
-      const values = []; for (let i = 0; i < count; i++) { const q = off + i * size; if (type === 3) values.push(u16(q)); else if (type === 4) values.push(u32(q)); else if (type === 5) values.push(u32(q) / (u32(q + 4) || 1)); else values.push(d.getUint8(q)); } return count === 1 ? values[0] : values;
-    };
-    const visit = (offset, kind) => { const at = base + offset, count = u16(at); if (count > 1024) return; for (let i = 0; i < count; i++) { const e = at + 2 + i * 12, tag = u16(e), value = read(e); if (kind === 'root') { if (tag === 0x10f) result.make = value; if (tag === 0x110) result.model = value; if (tag === 0x132 && !result.dateTime) result.dateTime = parseExifDate(value); if (tag === 0x8769 && value) visit(value, 'exif'); if (tag === 0x8825 && value) visit(value, 'gps'); } else if (kind === 'exif') { if (tag === 0x9003) result.dateTime = parseExifDate(value) || result.dateTime; if (tag === 0x8827) result.iso = value; if (tag === 0xa434) result.lensModel = value; } else { if (tag === 1) result.latRef = value; if (tag === 2) result.lat = value; if (tag === 3) result.lngRef = value; if (tag === 4) result.lng = value; } } };
-    visit(u32(base + 4), 'root');
-    const coord = (a, ref) => Array.isArray(a) && a.length >= 3 ? (a[0] + a[1] / 60 + a[2] / 3600) * (/^[SW]$/i.test(ref || '') ? -1 : 1) : null;
-    const lat = coord(result.lat, result.latRef), lng = coord(result.lng, result.lngRef); if (lat !== null && lng !== null) result.gps = { lat, lng };
-    delete result.lat; delete result.lng; delete result.latRef; delete result.lngRef;
-  } catch (e) { /* invalid EXIF */ }
-  return result;
-}
-function parseExifDate(value) { if (typeof value !== 'string') return null; const m = /^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/.exec(value); if (!m) return null; const n = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime(); return Number.isFinite(n) ? n : null; }
+/* Read EXIF from a bounded JPEG header or the HEIC/HEIF Exif item; malformed metadata is ignored. */
+const readExif = file => AlbumHeicMeta.readExif(file);
 /* ---------- face model (loaded only when needed) ---------- */
 function loadScript(src) {
   return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('script')); document.head.appendChild(s); });
@@ -1026,7 +1004,8 @@ function releaseLightboxMedia() {
 async function lightboxUrl(it) {
   if (!hasLive(it)) return previewSrc(it);   // a data: URL; releasing it is harmless
   const file = await getFile(it);
-  if (/\.hei[cf]$/i.test(file.name)) {
+  if (AlbumHeicMeta.isHeifFile(file)) {
+    if (heifNative.native) return URL.createObjectURL(file);   // this browser has already shown a HEIC correctly
     const canvas = await decodeHeif(file);
     return URL.createObjectURL(await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('image blob')), 'image/png')));
   }
@@ -1638,7 +1617,7 @@ async function setQuery(file, faceIndex = 0) {
   if (!file || !file.type.startsWith('image/')) { toast(t('pickImage')); return; }
   $('#searchStatus').textContent=t('queryAnalyzing');
   try {
-    const image=await decode(file,1280,await readDims(file)), q={ file, faces:[], faceIndex, exif:/\.jpe?g$/i.test(file.name)?await readExif(file):{} };
+    const image=await decode(file,1280,await readDims(file)), q={ file, faces:[], faceIndex, exif:AlbumHeicMeta.hasExifFile(file)?await readExif(file):{} };
     intoWork(image,image.width,image.height); await fingerprintAsync(q);
     try { q.faces=await AlbumInsightFace.detect(image); } catch(e) { console.warn('query faces',e); }
     try { Object.assign(q,await AlbumSmartCategories.classify(image,q)); } catch(e) { console.warn('query category',e); }
@@ -1786,7 +1765,9 @@ function go(step) {
 }
 function renderPick() {
   const can = canDir();
-  $('#pickDir').hidden = !can; $('#pickFiles').classList.toggle('primary', !can); renderHub();
+  const lay = pickLayout(), pf = $('#pickFiles');
+  $('#pickDir').hidden = lay.pickDirHidden; $('#pickPhotosOnly').hidden = lay.photoOnlyHidden; $('#iosSpeedTip').hidden = lay.tipHidden;
+  pf.classList.toggle('primary', lay.pickFilesPrimary); pf.dataset.i18n = lay.pickFilesKey; pf.textContent = t(lay.pickFilesKey); renderHub();
   // iOS first (no browser there can open folders), then plain http, then Brave.
   const key = S.dirBlocked ? 'noteBlocked' : dirApi() ? 'noteDirOk' : platform.isIOS ? 'noteIos' : !window.isSecureContext ? 'noteInsecure' : navigator.brave ? 'noteBrave' : 'noteNoDir';
   $('#pickNote').textContent = t(key);
@@ -1849,17 +1830,22 @@ Object.assign(I18N.en,{themePickerTitle:'Choose an album theme',themeLinenCaptio
 Object.assign(I18N.zh,{hubGreet:'今天要整理哪一本相簿呢？',hubGreetUser:'{name}，今天要整理哪一本相簿呢？',wallAlt:'掛在繩子上的四張拍立得：全家福、孩子們的笑、步道風景和爺爺奶奶',wall1:'2026·秋 台中相調',wall2:'孩子們的笑',wall3:'大坑步道',wall4:'爺爺奶奶',step1T:'選照片',step1D:'挑一個資料夾，或直接選幾張照片。',step2T:'自動去重、分人物',step2D:'找出重複和模糊的照片，並依人物分組。',step3T:'安心歸檔',step3D:'看過清單再確認，搬錯了也能一鍵復原。',stepsCardAria:'三個步驟',quickBarAria:'快速操作',quickCloud:'雲端預覽',quickFav:'收藏夾',quickCloudLogin:'登入後即可使用雲端預覽'});
 Object.assign(I18N['zh-Hans'],{hubGreet:'今天要整理哪一本相簿呢？',hubGreetUser:'{name}，今天要整理哪一本相簿呢？',wallAlt:'挂在绳子上的四张拍立得：全家福、孩子们的笑、步道风景和爷爷奶奶',wall1:'2026·秋 台中相调',wall2:'孩子们的笑',wall3:'大坑步道',wall4:'爷爷奶奶',step1T:'选照片',step1D:'挑一个文件夹，或直接选几张照片。',step2T:'自动去重、分人物',step2D:'找出重复和模糊的照片，并按人物分组。',step3T:'安心归档',step3D:'看过清单再确认，搬错了也能一键复原。',stepsCardAria:'三个步骤',quickBarAria:'快捷操作',quickCloud:'云端预览',quickFav:'收藏夹',quickCloudLogin:'登录后即可使用云端预览'});
 Object.assign(I18N.en,{hubGreet:'Which album shall we tidy today?',hubGreetUser:'Hi {name}, which album shall we tidy today?',wallAlt:'Four instant prints hanging on strings: a family portrait, laughing kids, a hiking trail and the grandparents',wall1:'Autumn 2026 · Taichung',wall2:'Kids laughing',wall3:'Dakeng Trail',wall4:'Grandpa & Grandma',step1T:'Pick photos',step1D:'Choose a folder, or just a few photos.',step2T:'Find duplicates, group people',step2D:'Spots duplicate and blurry shots and groups photos by person.',step3T:'File with confidence',step3D:'Review the list before anything moves, and undo in one tap.',stepsCardAria:'Three steps',quickBarAria:'Quick actions',quickCloud:'Cloud preview',quickFav:'Collections',quickCloudLogin:'Sign in to use cloud preview'});
+Object.assign(I18N.zh,{pickPhotosOnly:'只選照片（較快，不含影片）',pickFilesWithVideo:'選擇照片與影片',quickPickPhotos:'只選照片',iosSpeedTip:'iPhone 加速小提示：點開照片圖庫後，按左下角「選項」→ 格式改選「目前格式」可省去系統轉檔；建議每次先選 50～100 張，分析後會自動存在本機快取。'});
+Object.assign(I18N['zh-Hans'],{pickPhotosOnly:'只选照片（较快，不含视频）',pickFilesWithVideo:'选择照片与视频',quickPickPhotos:'只选照片',iosSpeedTip:'iPhone 加速小提示：打开照片图库后，点左下角「选项」→ 格式改选「当前」可省去系统转码；建议每次先选 50～100 张，分析后会自动保存在本机缓存。'});
+Object.assign(I18N.en,{pickPhotosOnly:'Photos only (faster, no videos)',pickFilesWithVideo:'Choose photos & videos',quickPickPhotos:'Photos only',iosSpeedTip:'iPhone speed tip: in the photo picker, tap "Options" (bottom-left) → choose "Current" format to skip transcoding; select 50–100 photos per batch and your progress is cached locally.'});
 let hubUserName = '';
 window.AlbumHub = { setUser(name) { hubUserName = String(name || ''); renderHub(); } };
 /* Family Hub greeting and the mobile quick bar label: text only, never markup */
 function renderHub() {
   const g = $('#hubGreeting'); if (g) g.textContent = hubUserName ? t('hubGreetUser', { name: hubUserName }) : t('hubGreet');
-  const q = $('#qbPickLabel'); if (q) q.textContent = t(canDir() ? 'pickDir' : 'pickFiles');
+  const q = $('#qbPickLabel'); if (q) q.textContent = t(pickLayout().quickKey);
 }
+/* v3.4.3: on iPhone and iPad a photos-only picker comes first; the system sheet opens faster without videos. */
+const pickLayout = () => AlbumPlatformGuides.pickerLayout({ isIOS: platform.isIOS, canDir: canDir() });
 function quickAction(kind) {
   if (kind === 'pick') {
     if (S.step !== 'pick') { go('pick'); return; }
-    (canDir() ? $('#pickDir') : $('#pickFiles')).click();
+    $('#' + pickLayout().quickTarget).click();
   } else if (kind === 'cloud') {
     const b = $('#cloudAccount [data-action="cloud-preview"]') || $('#cloudAccount [data-action="login"]');
     if (!b) return;
@@ -1927,7 +1913,7 @@ function initProjectControls(){
   $('#lbSelect').onclick=()=>{const id=lbIds[lbIndex];toggleSelection(id,false);$('#lbSelect').textContent=t(S.selected.has(id)?'selectedPhoto':'selectPhoto');$('#lbSelect').setAttribute('aria-pressed',String(S.selected.has(id)));};
   $('#lbDelete').onclick=async()=>{const id=lbIds[lbIndex];if(await deleteProjectItems([id])){lbIds=lbIds.filter(x=>x!==id);if(!lbIds.length)closeLightbox();else{lbIndex%=lbIds.length;showLightbox();}}};
   $('#clearProjectBtn').onclick=resetProject;$('#restartProjectBtn').onclick=resetProject;
-  $('#reselectBtn').onclick=async()=>{if(await resetProject()){if(canDir())pickDir();else $('#fileInput').click();}};
+  $('#reselectBtn').onclick=async()=>{if(await resetProject()){if(canDir())pickDir();else $('#'+pickLayout().reselectInput).click();}};
   const observer=new MutationObserver(()=>{if(batchViews.has(S.step))decoratePhotoCards();});observer.observe(document.querySelector('main'),{childList:true,subtree:true});
 }
 
@@ -2258,6 +2244,8 @@ function start(saved) {
   $('#pickDir').onclick = pickDir;
   $('#pickFiles').onclick = () => $('#fileInput').click();
   $('#fileInput').onchange = e => { const list = e.target.files; pickFiles(list); e.target.value = ''; };
+  $('#pickPhotosOnly').onclick = () => $('#photoOnlyInput').click();   // synchronous, so the tap still counts as a user action
+  $('#photoOnlyInput').onchange = e => { const list = e.target.files; pickFiles(list); e.target.value = ''; };
   $('#stopBtn').onclick = stopActive; $('#bgStopBtn').onclick = stopActive;
   $('#pauseBtn').onclick = togglePause; $('#bgPauseBtn').onclick = togglePause;
   $('#bgScanBtn').onclick = minimizeScan; $('#bgExpandBtn').onclick = expandScan;

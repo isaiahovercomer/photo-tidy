@@ -287,7 +287,7 @@ test('安全：新程式只用 createElement／textContent，沒有 innerHTML、
 test('文字規範：全站沒有「借著」「什麼」，新文案沒有十字圖示',()=>{
  const files=[];const walk=d=>{for(const e of fs.readdirSync(path.join(ROOT,d),{withFileTypes:true})){if(['.git','vendor','models','.wrangler','node_modules','icons'].includes(e.name))continue;const p=path.join(d,e.name);if(e.isDirectory())walk(p);else if(/\.(js|cjs|html|md|ts|json|webmanifest|sql|toml)$/.test(e.name))files.push(p);}};walk('.');
  assert.ok(files.length>20);
- for(const f of files){if(f.startsWith('tests'))continue;   // tests name the typos they guard against
+ for(const f of files){if(f.startsWith('tests')||f==='.pr-quality-gate.json'||f.startsWith(path.join('tools','pr-quality-gate')))continue;   // tests and the PR quality gate name the typos they guard against
  const s=read(f);assert.ok(!s.includes('借著'),f+' 借著');assert.ok(!s.includes('什麼'),f+' 什麼');}
  const I=appI18n();
  for(const l of ['zh','zh-Hans','en'])for(const [k,v] of Object.entries(I[l]))if(/^(church|tn|ex|reason|gap|tier|venue|svThenNow|svNostalgic)/.test(k))assert.ok(!CROSS.test(v.replace(/\+/g,'')),l+'.'+k+' '+v);

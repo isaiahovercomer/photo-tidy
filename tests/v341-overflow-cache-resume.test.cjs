@@ -183,7 +183,7 @@ test('CSS：html／body overflow-x: clip、背景不用固定的 body::before、
 });
 
 /* 9. i18n, wording, version */
-test('三語 i18n、用字規範與版本 3.4.2',()=>{
+test('三語 i18n、用字規範與版本一致（3.4.x）',()=>{
  const I=appI18n(),keys=['resumeProjectName','resumeCacheTitle','resumeCacheBtn','resumeCacheHint','resumeLoading','resumeNone','resumeDone','resumeFail','relinkFolderBtn','relinkHint','relinkDone','relinkNone','relinkReading','relinkTitle','relinkBody','relinkAction'];
  for(const l of ['zh','zh-Hans','en'])for(const k of keys)assert.ok(I[l][k],l+'.'+k);
  assert.equal(I.zh.resumeCacheTitle,'上次已分析 {n} 張照片（保留於本機快取）');assert.equal(I.zh.resumeCacheBtn,'直接載入繼續整理（免重讀）');

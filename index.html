@@ -417,6 +417,14 @@ dialog, #termsDialog{width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 
   .hero .steps3,.hero .more{grid-column:1/-1}
 }
 @media(max-width:600px){#s-pick.hero{margin-left:0;margin-right:0}.hero .wall{border-radius:24px}}
+/* v3.4.3 iOS fast picker: a sunlit paper tip card under the pick buttons */
+.ios-speed-tip{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:12px 14px;border:1px solid #f2d4c2;border-left:4px solid #c8643c;border-radius:16px;background:#fff4ec;color:#5a3a26;font-size:14.5px;line-height:1.6;box-shadow:0 2px 0 rgba(200,100,60,.12)}
+.ios-speed-tip svg{flex:none;width:20px;height:20px;margin-top:2px;color:#c8643c}
+.ios-speed-tip p{min-width:0;overflow-wrap:anywhere}
+:root[data-theme="dark"] .ios-speed-tip{background:#33231a;border-color:#5a3a2a;border-left-color:#e08a5e;color:#f6e3d3;box-shadow:none}
+:root[data-theme="dark"] .ios-speed-tip svg{color:#f0a27c}
+[data-album-theme="walnut"] .ios-speed-tip,[data-album-theme="darkroom"] .ios-speed-tip{border-radius:4px}
+.pickrow .btn{min-width:0;overflow-wrap:anywhere}
 
 /* Polaroid print cards across Timeline, Places, Categories, Similar, Search and Favorites */
 [data-album-theme="polaroid"] .tile,[data-album-theme="polaroid"] .cat-card{background:#fff;color:#3b2a1e;padding:9px 9px 12px;border:1px solid #efe1cc;border-radius:6px;box-shadow:0 2px 0 #efe1cc,0 12px 24px -14px rgba(120,72,30,.45)}
@@ -878,10 +886,13 @@ body{max-width:100%;overflow-x:clip;position:relative;min-height:100vh;min-heigh
     <p class="lead" data-i18n="pickLead"></p>
     <div class="pickrow">
       <button id="pickDir" class="btn primary" type="button" data-i18n="pickDir">選擇資料夾</button>
+      <button id="pickPhotosOnly" class="btn primary" type="button" data-i18n="pickPhotosOnly" hidden>只選照片（較快，不含影片）</button>
       <button id="pickFiles" class="btn" type="button" data-i18n="pickFiles">選擇檔案</button>
       <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
+      <input type="file" id="photoOnlyInput" accept="image/heic,image/heif,image/jpeg,image/png,image/webp,image/*" multiple hidden>
       <input type="file" id="relinkFileInput" accept="image/*,video/*" multiple hidden>
     </div>
+    <div id="iosSpeedTip" class="ios-speed-tip" role="note" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><p data-i18n="iosSpeedTip">iPhone 加速小提示：點開照片圖庫後，按左下角「選項」→ 格式改選「目前格式」可省去系統轉檔；建議每次先選 50～100 張，分析後會自動存在本機快取。</p></div>
     <p id="pickNote" class="note"></p>
     <div id="undoBanner" class="note" hidden><strong id="undoBannerText"></strong><div class="new-controls"><button id="undoLast" class="btn primary" type="button" data-i18n="undoLast">復原上次搬移</button><button id="dismissUndo" class="btn" type="button" data-i18n="dismiss">忽略</button></div></div>
     <button id="lastDir" class="btn primary" type="button" hidden></button>
@@ -1068,6 +1079,7 @@ body{max-width:100%;overflow-x:clip;position:relative;min-height:100vh;min-heigh
 <script src="story-video.js" defer></script>
 <script src="church-scenes.js" defer></script>
 <script src="cache-resume.js" defer></script>
+<script src="heic-meta.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>
