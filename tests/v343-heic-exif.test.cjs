@@ -92,8 +92,14 @@ test('損毀與惡意 HEIC：不拋錯、不無限迴圈，回傳空 EXIF',async
 });
 
 test('JPEG：EXIF 結果與 v3.4.2 的 readExif 完全相同',async()=>{
- let old;try{old=execSync('git show HEAD:app.js',{cwd:ROOT,encoding:'utf8',maxBuffer:64<<20});}catch(e){old=null;}
- if(!old)return;   // no git history (e.g. an exported copy): nothing to compare with
+ for(const little of [true,false]){
+  const file=fakeBlob(jpeg(tiff(little)),{name:'a.jpg',type:'image/jpeg'});
+  const exif=await H.readExif(file);
+  for(const [k,v] of Object.entries(EXPECT))assert.equal(exif[k],v,k);
+  assert.ok(Math.abs(exif.gps.lat-(25+2/60+1.8/3600))<1e-9);
+ }
+ let old;try{old=execSync('git show 6e38937fe49ee5476eb565ae75581f04cae6485b:app.js',{cwd:ROOT,encoding:'utf8',maxBuffer:64<<20,stdio:['ignore','pipe','ignore']});}catch(e){old=null;}
+ if(!old)return;   // shallow or exported copy: expected JPEG values were still checked above
  const ctx={};vm.runInNewContext(fnSource(old,'readExif')+'\n'+fnSource(old,'parseExifDate'),ctx);
  const samples=[jpeg(tiff(true)),jpeg(tiff(false)),Buffer.from([0xff,0xd8,0xff,0xd9]),Buffer.from('plain'),jpeg(tiff().subarray(0,120))];
  for(const s of samples){const file={size:s.length,slice:(a,b)=>({arrayBuffer:async()=>{const c=s.subarray(a,b);return c.buffer.slice(c.byteOffset,c.byteOffset+c.length);}})};
