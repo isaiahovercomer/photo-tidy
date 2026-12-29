@@ -9,7 +9,7 @@ export interface Env {
   OWNER_EMAIL?: string;
 }
 export type Provider = 'google' | 'line';
-export interface Session { uid: string; provider: Provider; email: string | null; displayName: string; avatarUrl: string | null; exp: number }
+export interface Session { uid: string; provider: Provider; email: string | null; displayName: string; avatarUrl: string | null; exp: number; sv?: number }
 export interface DriveToken { uid: string; accessToken: string; exp: number }
 export interface OAuthState { provider: Provider; nonce: string; drive: boolean; exp: number; link?: boolean; linkUid?: string }
 export interface UserIdentity {
@@ -83,9 +83,42 @@ export function setCookieHeader(name: string, value: string, maxAge: number, pat
   return `${name}=${value}; Max-Age=${Math.max(0, Math.floor(maxAge))}; Path=${path}; HttpOnly; Secure; SameSite=Lax`;
 }
 export function clearCookieHeader(name: string, path = '/'): string { return setCookieHeader(name, '', 0, path); }
-export async function getSession(request: Request, env: Env): Promise<Session | null> {
+export class AccountRevokedError extends Error {
+  constructor() { super('account_revoked'); this.name = 'AccountRevokedError'; }
+}
+export function revokedResponse(): Response { return jsonResponse({ ok: false, error: 'account_revoked' }, 403); }
+interface UserSecurity { revoked: boolean; sv: number }
+// One D1 lookup per request (cached per Request). Missing columns / query failures => not revoked, sv 1.
+export async function getUserSecurity(env: Env, uid: string): Promise<UserSecurity> {
+  const fallback = { revoked: false, sv: 1 };
+  if (!env.DB || !uid) return fallback;
+  try {
+    const row = await env.DB.prepare('SELECT is_revoked, session_version FROM users WHERE id = ?').bind(uid).first<{ is_revoked: number | null; session_version: number | null }>();
+    if (!row) return fallback;
+    return { revoked: Number(row.is_revoked) === 1, sv: Number(row.session_version) > 0 ? Number(row.session_version) : 1 };
+  } catch { return fallback; }
+}
+const securityCache = new WeakMap<Request, Promise<Session | null>>();
+async function loadSession(request: Request, env: Env): Promise<Session | null> {
   const session = await verifyToken<Session>(parseCookies(request).ak_session, env.SESSION_SECRET);
-  return session && typeof session.uid === 'string' && (session.provider === 'google' || session.provider === 'line') ? session : null;
+  if (!session || typeof session.uid !== 'string' || !(session.provider === 'google' || session.provider === 'line')) return null;
+  const sec = await getUserSecurity(env, session.uid);
+  if (sec.revoked && !await isOwnerAccount(env, session)) throw new AccountRevokedError();
+  const tokenSv = typeof session.sv === 'number' && Number.isFinite(session.sv) ? session.sv : 1;
+  if (tokenSv < sec.sv) return null;
+  return session;
+}
+// Throws AccountRevokedError for revoked non-owner accounts (api/_middleware maps it to 403).
+export function getSession(request: Request, env: Env): Promise<Session | null> {
+  let p = securityCache.get(request);
+  if (!p) { p = loadSession(request, env); securityCache.set(request, p); }
+  return p;
+}
+// Used by OAuth callbacks: reject revoked accounts, return the session_version to embed in the new token.
+export async function checkLoginAllowed(env: Env, login: { uid: string; provider: Provider; email: string | null }): Promise<number> {
+  const sec = await getUserSecurity(env, login.uid);
+  if (sec.revoked && !await isOwnerAccount(env, { uid: login.uid, provider: login.provider, email: login.email } as Session)) throw new AccountRevokedError();
+  return sec.sv;
 }
 export const OWNER_ADMIN_EMAIL = 'isaiah.overcomer@gmail.com';
 // GEM28 owner lock: isaiah.overcomer@gmail.com is always the owner, even if OWNER_EMAIL is set to

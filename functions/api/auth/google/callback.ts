@@ -1,4 +1,4 @@
-import { Context, Session, clearCookieHeader, getSession, redirect, resolveAndUpsertLogin, setCookieHeader, signToken } from '../../_lib/auth';
+import { Context, checkLoginAllowed, Session, clearCookieHeader, getSession, redirect, resolveAndUpsertLogin, setCookieHeader, signToken } from '../../_lib/auth';
 import { checkState, failure } from '../../_lib/oauth';
 export async function onRequestGet(context: Context): Promise<Response> {
   const { request, env } = context;
@@ -30,13 +30,15 @@ export async function onRequestGet(context: Context): Promise<Response> {
       },
       isLink ? state.linkUid : undefined
     );
+    const sv = await checkLoginAllowed(env, resolved);
     const session: Session = {
       uid: resolved.uid,
       provider: isLink ? resolved.provider : 'google',
       email: resolved.email,
       displayName: resolved.displayName,
       avatarUrl: resolved.avatarUrl,
-      exp: Date.now() + 30 * 86400000
+      exp: Date.now() + 30 * 86400000,
+      sv
     };
     const cookies = [setCookieHeader('ak_session', await signToken(session, env.SESSION_SECRET), 30 * 86400), clearCookieHeader('ak_gdrive'), clearCookieHeader('ak_oauth_state', '/api/auth')];
     if (typeof token.scope === 'string' && token.scope.split(' ').includes('https://www.googleapis.com/auth/drive.file')) {
