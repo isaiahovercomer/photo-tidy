@@ -10,13 +10,13 @@
 <meta property="og:title" content="主恢復相簿收納師 Lord's Recovery Album Keeper">
 <meta property="og:description" content="主恢復相簿收納師：柔和立體 Soft UI，純本機安心整理照片，自動分類 12 類主恢復聚會，支援滄海桑田時光比對與一鍵故事短片。">
 <meta property="og:url" content="https://album-keeper.pages.dev/">
-<meta property="og:image" content="https://album-keeper.pages.dev/og.png?v=3.5.1">
+<meta property="og:image" content="https://album-keeper.pages.dev/og.png?v=3.5.2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="主恢復相簿收納師">
 <meta name="twitter:description" content="主恢復相簿收納師：柔和立體 Soft UI，純本機安心整理照片，自動分類 12 類主恢復聚會，支援滄海桑田時光比對與一鍵故事短片。">
-<meta name="twitter:image" content="https://album-keeper.pages.dev/og.png?v=3.5.1">
+<meta name="twitter:image" content="https://album-keeper.pages.dev/og.png?v=3.5.2">
 <meta name="theme-color" content="#EAE8E2">
 <script>/* set the theme before the first paint: light unless the person chose otherwise; Soft UI is the default album theme (v3.5.0).
    One-time v3.5.0 migration: every browser moves to Soft UI once, keeping its light/dark choice (darkroom was a dark theme, so it stays dark);
@@ -25,9 +25,9 @@
 var m="light";try{m=JSON.parse(localStorage.getItem("pt.theme"))||"light"}catch(e){}
 var d=m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";
 var a="softui";try{a=localStorage.getItem("ak_album_theme")||a}catch(e){}if(["softui","linen","polaroid","walnut","darkroom"].indexOf(a)<0)a="softui";document.documentElement.dataset.albumTheme=a})();</script>
-<link rel="manifest" href="manifest.webmanifest?v=3.5.1">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=3.5.1">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3.5.1">
+<link rel="manifest" href="manifest.webmanifest?v=3.5.2">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=3.5.2">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3.5.2">
 <style>
 @font-face{font-family:"Noto Sans SC Hans";src:url("./vendor/fonts/NotoSansSC-Hans-subset.woff2") format("woff2");font-display:swap}
 html[lang="zh-Hans"]{--body:"Noto Sans SC Hans","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;--display:var(--body)}
@@ -843,6 +843,8 @@ body{max-width:100%;overflow-x:clip;position:relative;min-height:100vh;min-heigh
 .sync-toggle{min-height:44px}
 </style>
 <link rel="stylesheet" href="softui.css">
+<link rel="canonical" href="https://album-keeper.pages.dev/">
+<meta property="og:locale" content="zh_TW">
 </head>
 <body>
 <header class="wrap hub">
@@ -1034,7 +1036,7 @@ body{max-width:100%;overflow-x:clip;position:relative;min-height:100vh;min-heigh
   <span data-i18n="privacy">未登入時在本機處理；登入後可選擇同步雲端預覽或備份至 Google Drive。</span>
   <div class="theme"><span data-i18n="themeLabel">外觀</span><div class="seg" id="themeSeg" role="group"><button type="button" data-v="light" data-i18n="thLight">淺色</button><button type="button" data-v="dark" data-i18n="thDark">深色</button><button type="button" data-v="auto" data-i18n="thAuto">跟隨系統</button></div></div>
   <span id="ver"></span><time datetime="2026-12-28">2026-12-28</time>
-</footer>
+ <a class="gem39-help-link" href="help.html">使用說明</a> </footer>
 
 <dialog id="themePickerDlg" aria-labelledby="themePickerTitle"><h3 id="themePickerTitle" data-i18n="themePickerTitle">選擇佈景主題</h3><div class="theme-options" role="radiogroup" aria-label="選擇佈景主題" data-i18n-aria="themePickerTitle"><button type="button" class="theme-option" role="radio" aria-checked="true" data-theme-option="softui"><span class="theme-preview preview-softui" aria-hidden="true"><i></i><i></i><i></i><b></b></span><span class="theme-option-name" data-i18n="themeSoftui">柔和立體 Soft UI</span><span class="theme-caption" data-i18n="themeSoftuiCaption">暖灰微立體・按下有觸感的柔光按鍵</span><span class="theme-active"><span aria-hidden="true">✓ </span><span data-i18n="themeActive">使用中</span></span></button><button type="button" class="theme-option" role="radio" aria-checked="false" data-theme-option="polaroid"><span class="theme-preview preview-polaroid" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-name" data-i18n="themePolaroid">暖陽拍立得牆</span><span class="theme-caption" data-i18n="themePolaroidCaption">暖陽手作拍立得牆・赤陶暖調</span><span class="theme-active"><span aria-hidden="true">✓ </span><span data-i18n="themeActive">使用中</span></span></button><button type="button" class="theme-option" role="radio" aria-checked="false" data-theme-option="linen"><span class="theme-preview preview-linen" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-name" data-i18n="themeLinen">典藏亞麻</span><span class="theme-caption" data-i18n="themeLinenCaption">溫潤象牙相紙・雙線相框</span><span class="theme-active"><span aria-hidden="true">✓ </span><span data-i18n="themeActive">使用中</span></span></button><button type="button" class="theme-option" role="radio" aria-checked="false" data-theme-option="walnut"><span class="theme-preview preview-walnut" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-name" data-i18n="themeWalnut">胡桃木藝廊</span><span class="theme-caption" data-i18n="themeWalnutCaption">美術館展牆・俐落直角與古銅金線</span><span class="theme-active"><span aria-hidden="true">✓ </span><span data-i18n="themeActive">使用中</span></span></button><button type="button" class="theme-option" role="radio" aria-checked="false" data-theme-option="darkroom"><span class="theme-preview preview-darkroom" aria-hidden="true"><i></i><i></i><i></i></span><span class="theme-option-name" data-i18n="themeDarkroom">暗房底片室</span><span class="theme-caption" data-i18n="themeDarkroomCaption">暖炭色暗房・底片格與琥珀安全燈</span><span class="theme-active"><span aria-hidden="true">✓ </span><span data-i18n="themeActive">使用中</span></span></button></div><div class="dialog-footer"><button id="themePickerClose" class="btn btn-m" type="button" data-i18n="close">關閉</button></div></dialog>
 <dialog id="iosDialog" aria-labelledby="iosDialogTitle"><h3 id="iosDialogTitle" data-i18n="iosTutorial"></h3><ol><li data-i18n="iosStepDelete"></li><li data-i18n="iosStepAlbums"></li><li data-i18n="iosStepFiles"></li></ol><div class="dlg-btns"><button id="iosCopy" class="btn" type="button" data-i18n="iosCopy"></button><button id="iosClose" class="btn" type="button" data-i18n="close"></button></div></dialog>
