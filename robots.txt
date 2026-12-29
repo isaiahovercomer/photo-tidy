@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://album-keeper.pages.dev/sitemap.xml
