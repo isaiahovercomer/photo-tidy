@@ -1,5 +1,6 @@
 import { Context, checkLoginAllowed, Session, clearCookieHeader, getSession, redirect, resolveAndUpsertLogin, setCookieHeader, signToken } from '../../_lib/auth';
 import { checkState, failure } from '../../_lib/oauth';
+import { recordLoginGeo } from '../../_lib/loginGeo';
 export async function onRequestGet(context: Context): Promise<Response> {
   const { request, env } = context;
   const state = await checkState(context, 'line');
@@ -31,6 +32,7 @@ export async function onRequestGet(context: Context): Promise<Response> {
       isLink ? state.linkUid : undefined
     );
     const sv = await checkLoginAllowed(env, resolved);
+    if (!isLink) await recordLoginGeo(request, env, 'line');
     const session: Session = {
       uid: resolved.uid,
       provider: isLink ? resolved.provider : 'line',
