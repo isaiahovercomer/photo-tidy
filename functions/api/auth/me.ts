@@ -1,6 +1,8 @@
-import { Context, DriveToken, getSession, getUserAccountState, isOwnerAccount, jsonResponse, listUserIdentities, parseCookies, verifyToken } from '../_lib/auth';
+import { AccountRevokedError, Context, DriveToken, getSession, getUserAccountState, isOwnerAccount, jsonResponse, listUserIdentities, parseCookies, verifyToken } from '../_lib/auth';
 export async function onRequestGet({ request, env }: Context): Promise<Response> {
-  const session = await getSession(request, env);
+  let session;
+  try { session = await getSession(request, env); }
+  catch (error) { if (error instanceof AccountRevokedError) return jsonResponse({ ok: true, user: null, revoked: true }); throw error; }
   if (!session) return jsonResponse({ ok: true, user: null });
   const [drive, state, identities, isOwner] = await Promise.all([
     verifyToken<DriveToken>(parseCookies(request).ak_gdrive, env.SESSION_SECRET),
