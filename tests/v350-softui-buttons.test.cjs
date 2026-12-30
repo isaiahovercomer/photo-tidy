@@ -117,11 +117,11 @@ test('三語 i18n、用字規範、零交叉圖示、零 innerHTML',()=>{
  assert.doesNotMatch(css(),/@import|url\(\s*["']?https?:/,'no external assets');
 });
 
-test('版本 3.5.2 一致，softui.css 進入離線快取',()=>{
- assert.match(read('app.js'),/const VERSION = '3\.5\.2';/);
- assert.match(read('sw.js'),/const CACHE = 'album-keeper-v3\.5\.2-brand';/);
+test('版本 3.5.3 一致，softui.css 進入離線快取',()=>{
+ assert.match(read('app.js'),/const VERSION = '3\.5\.3';/);
+ assert.match(read('sw.js'),/const CACHE = 'album-keeper-v3\.5\.3-brand';/);
  assert.match(read('sw.js'),/const SHELL = \[[^\]]*'softui\.css'/);
- assert.match(read('functions/api/health.ts'),/version: '3\.5\.2'/);
- assert.match(read('CHANGELOG.md'),/^# v3\.5\.2 — 2026-12-29/);
+ assert.match(read('functions/api/health.ts'),/version: '3\.5\.3'/);
+ assert.match(read('CHANGELOG.md'),/^# v3\.5\.3 — 2026-12-30/);
  const html=read('index.html');assert.ok(html.indexOf('<link rel="stylesheet" href="softui.css">')>html.indexOf('</style>'),'loaded after the inline styles');
 });
